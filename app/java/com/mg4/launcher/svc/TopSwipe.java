@@ -25,6 +25,9 @@ import com.mg4.launcher.ui.Prefs;
  * 0.4.6 (SWI69): la spia fendinebbia della SystemUI è una finestra a sé nell'angolo in alto a sinistra (x = 20 px,
  * 56/117 px): la striscia lascia libero quell'angolo (stessa misura usata dalla home, CarFeatures.systemLightInset),
  * così la spia resta com'è e si tocca come sempre.
+ * 0.4.8 (dalla SWI68 1.0.8, punto 8): il comando di Android per le impostazioni rapide risponde "fatto" ma il sistema SAIC
+ * non mostra niente: si apre la tendina del launcher ({@link com.mg4.launcher.ui.TopPanel}). Log: una riga all'avvio,
+ * una a ogni cambio dell'opzione e una a ogni uso. Con il menu rapido acceso l'angolo in alto a sinistra resta libero.
  */
 public final class TopSwipe {
     private static final int STRIP_DP = 12, SWIPE_DP = 60;
@@ -45,6 +48,11 @@ public final class TopSwipe {
     /** Opzione cambiata nelle impostazioni: con l'opzione spenta la striscia sparisce subito. */
     public static void refresh(Context c) {
         if (!new Prefs(c).topSwipe()) hide("opzione spenta");
+        else if (strip != null && owner != null) {   // menu rapido acceso/spento: l'angolo morto cambia
+            AccessibilityService svc = owner;
+            hide(null);
+            show(svc, "");
+        }
     }
 
     private static String blockedBy(Context c, String pkg) {
@@ -60,10 +68,7 @@ public final class TopSwipe {
     }
 
     private static void show(AccessibilityService svc, String pkg) {
-        if (strip != null && owner == svc) {
-            log("attiva sopra " + pkg);
-            return;
-        }
+        if (strip != null && owner == svc) return;
         hide(null);
         try {
             WindowManager wm = (WindowManager) svc.getSystemService(Context.WINDOW_SERVICE);
@@ -88,19 +93,20 @@ public final class TopSwipe {
                         return true;
                 }
             });
-            // SWI69: angolo della spia fendinebbia lasciato libero (la striscia parte dopo, fino al bordo destro)
+            // SWI69: angolo della spia fendinebbia lasciato libero; 0.4.8: angolo morto anche verso il menu rapido
             int skip = CarFeatures.hasSystemLightIndicator(svc) ? Math.round(CarFeatures.systemLightInset(svc) * d) : 0;
-            int width = skip > 0 ? svc.getResources().getDisplayMetrics().widthPixels - skip : WindowManager.LayoutParams.MATCH_PARENT;
-            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(width, h,
+            int gap = Math.max(skip, new Prefs(svc).quickMenu() ? Math.round(72 * d) : 0);
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(svc.getResources().getDisplayMetrics().widthPixels - gap, h,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                     PixelFormat.TRANSLUCENT);
-            lp.gravity = Gravity.TOP | Gravity.RIGHT;
+            lp.gravity = Gravity.TOP | Gravity.START;
+            lp.x = gap;
             wm.addView(v, lp);
             strip = v;
             owner = svc;
-            log("attiva sopra " + pkg + (skip > 0 ? " · angolo della spia libero (" + skip + " px)" : ""));
+            log("attiva" + (skip > 0 ? " · angolo della spia libero (" + skip + " px)" : ""));
         } catch (Throwable e) {
             log("striscia non aggiunta: " + e.getClass().getSimpleName());
         }
@@ -115,21 +121,15 @@ public final class TopSwipe {
         }
         strip = null;
         owner = null;
-        if (why != null) log("nascosta: " + why);
+        // nel log solo lo stato dell'opzione, non ogni app sopra cui la striscia si nasconde
+        if ("opzione spenta".equals(why)) log("spenta (opzione)");
     }
 
-    /** Tendina con le impostazioni rapide (luminosità); se il sistema non la apre, la tendina delle notifiche. */
+    /** 1.0.8: tendina del launcher (luminosità e le voci che l'auto lascia comandare). */
     private static void openPanel(AccessibilityService svc) {
-        boolean qs = false, nt = false;
-        try {
-            qs = svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS);
-            if (!qs) nt = svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS);
-        } catch (Throwable e) {
-            Diag.put("tendina.gesto", "apertura non riuscita: " + e.getClass().getSimpleName());
-            return;
-        }
-        Diag.put("tendina.gesto", "usato: " + (qs ? "impostazioni rapide aperte" : nt ? "tendina delle notifiche aperta" : "il sistema non ha aperto la tendina"));
-        lastLog = "";
+        if (com.mg4.launcher.ui.TopPanel.isOpen()) return;
+        Diag.put("tendina.gesto", "usato: tendina del launcher aperta");
+        com.mg4.launcher.ui.TopPanel.open(svc);
     }
 
     private static void log(String txt) {

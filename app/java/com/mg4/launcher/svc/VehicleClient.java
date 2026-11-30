@@ -907,25 +907,76 @@ public final class VehicleClient {
         Diag.put("assistenza.stato", "LKA " + s.lka + " (modo " + s.lkaMode + "), OPD " + s.opd + " (blocco " + s.opdInhibit + ")");
     }
 
-    /** LKA acceso/spento: come l'interruttore dell'app originale SWI69, accende con 2 (LDW) e spegne con 1. */
+    // LKA acceso/spento: come l'interruttore dell'app Impostazioni veicolo SWI69, accende con 2 (LDW) e spegne con 1.
+    // 0.4.8 (punto 10, dalla SWI68 1.0.8): LKA e One Pedal si cambiano anche in marcia, come nell'app originale (UNICA
+    // eccezione alla regola "niente comandi in marcia"). Un tocco = un comando: finché non arriva la rilettura i tocchi si
+    // ignorano. Valore riletto subito prima del comando (mai con -1/non disponibile) e di nuovo dopo 1 s: se non è cambiato
+    // il pulsante torna com'era. Log assistenza.comando: quale, prima, comando, dopo, velocità, esito.
+    private static final long ASSIST_REREAD_MS = 1000;
+    private volatile boolean lkaBusy, opdBusy;
+
+    private static int lkaOn(int mode) {
+        return mode == 1 ? 0 : mode >= 2 && mode <= 5 ? 1 : -1;
+    }
+
+    private static String speedTxt() {
+        float v = speedKmh();
+        return Float.isNaN(v) ? "velocità non letta" : String.format(java.util.Locale.US, "%.0f km/h", Math.abs(v));
+    }
+
+    private void unhold(int key) {
+        synchronized (holds) {
+            holds.remove(key);
+        }
+    }
+
     public void toggleLka() {
-        if (bg == null) return;
+        if (bg == null || lkaBusy) return;
         int cur = predicted(K_LKA, last.lka);
         if (cur < 0) return;
-        boolean turnOn = cur == 0;
-        hold(K_LKA, turnOn ? 1 : 0);
+        lkaBusy = true;
+        hold(K_LKA, cur == 0 ? 1 : 0);
         bg.post(() -> {
             try {
-                IBinder v = vs();
-                if (v == null) return;
-                int value = turnOn ? 2 : 1;
-                Rpc.call(v, VS, VS_SET_LAS, p -> p.writeInt(value));
-                Diag.put("comando.ultimo", "assistenza.lka · " + (turnOn ? "acceso (modo " + value + ")" : "spento"));
+                IBinder st = vs();
+                if (st == null) throw new RemoteException("servizio impostazioni veicolo assente");
+                int modeBefore = Rpc.callInt(st, VS, VS_GET_LAS);
+                int before = lkaOn(modeBefore);
+                if (before < 0) {
+                    unhold(K_LKA);
+                    lkaBusy = false;
+                    Diag.put("assistenza.comando", "LKA · prima " + modeBefore + " (non disponibile) · nessun comando · " + speedTxt());
+                    poll();
+                    return;
+                }
+                boolean turnOn = before == 0;
+                final int v = turnOn ? 2 : 1;
+                Rpc.call(st, VS, VS_SET_LAS, p -> p.writeInt(v));
+                final String head = "LKA · prima " + (before == 1 ? "acceso" : "spento") + " (modo " + modeBefore + ") · comando setLasMode " + v
+                        + " · " + speedTxt();
+                bg.postDelayed(() -> {
+                    String after;
+                    try {
+                        int modeAfter = Rpc.callInt(st, VS, VS_GET_LAS);
+                        boolean ok = lkaOn(modeAfter) == (turnOn ? 1 : 0);
+                        if (!ok) unhold(K_LKA);
+                        after = "dopo " + (lkaOn(modeAfter) == 1 ? "acceso" : lkaOn(modeAfter) == 0 ? "spento" : "non disponibile")
+                                + " (modo " + modeAfter + ")" + (ok ? " · ok" : " · NON cambiato: pulsante rimesso com'era");
+                    } catch (Exception e) {
+                        unhold(K_LKA);
+                        after = "rilettura non riuscita: " + e.getClass().getSimpleName();
+                    }
+                    Diag.put("assistenza.comando", head + " · " + after);
+                    lkaBusy = false;
+                    poll();
+                }, ASSIST_REREAD_MS);
             } catch (Exception e) {
+                unhold(K_LKA);
+                lkaBusy = false;
                 Diag.error("assistenza.lka", e.toString());
                 forget(BIND_VS);
+                poll();
             }
-            poll();
         });
     }
 
@@ -1016,22 +1067,49 @@ public final class VehicleClient {
 
     /** One Pedal Drive acceso/spento. Se l'auto lo blocca (in carica, condizioni…) lo stato letto resta com'era. */
     public void toggleOpd() {
-        if (bg == null) return;
+        if (bg == null || opdBusy) return;
         int cur = predicted(K_OPD, last.opd);
         if (cur < 0) return;
-        int next = cur == 1 ? 0 : 1;
-        hold(K_OPD, next);
+        opdBusy = true;
+        hold(K_OPD, cur == 1 ? 0 : 1);
         bg.post(() -> {
             try {
-                IBinder v = vs();
-                if (v == null) return;
-                Rpc.call(v, VS, VS_SET_OPD, p -> p.writeInt(next));
-                Diag.put("comando.ultimo", "assistenza.opd · " + (next == 1 ? "acceso" : "spento") + " · blocco " + Rpc.callInt(v, VS, VS_GET_OPD_INHIBIT));
+                IBinder st = vs();
+                if (st == null) throw new RemoteException("servizio impostazioni veicolo assente");
+                int before = Rpc.callInt(st, VS, VS_GET_OPD);
+                if (before != 0 && before != 1) {
+                    unhold(K_OPD);
+                    opdBusy = false;
+                    Diag.put("assistenza.comando", "OPD · prima " + before + " (non disponibile) · nessun comando · " + speedTxt());
+                    poll();
+                    return;
+                }
+                int next = before == 1 ? 0 : 1;
+                Rpc.call(st, VS, VS_SET_OPD, p -> p.writeInt(next));
+                final String head = "OPD · prima " + (before == 1 ? "acceso" : "spento") + " · comando setSignalPedalState " + next + " · " + speedTxt();
+                bg.postDelayed(() -> {
+                    String after;
+                    try {
+                        int a2 = Rpc.callInt(st, VS, VS_GET_OPD);
+                        boolean ok = a2 == next;
+                        if (!ok) unhold(K_OPD);
+                        after = "dopo " + (a2 == 1 ? "acceso" : a2 == 0 ? "spento" : String.valueOf(a2)) + " · blocco "
+                                + Rpc.callInt(st, VS, VS_GET_OPD_INHIBIT) + (ok ? " · ok" : " · NON cambiato: pulsante rimesso com'era");
+                    } catch (Exception e) {
+                        unhold(K_OPD);
+                        after = "rilettura non riuscita: " + e.getClass().getSimpleName();
+                    }
+                    Diag.put("assistenza.comando", head + " · " + after);
+                    opdBusy = false;
+                    poll();
+                }, ASSIST_REREAD_MS);
             } catch (Exception e) {
+                unhold(K_OPD);
+                opdBusy = false;
                 Diag.error("assistenza.opd", e.toString());
                 forget(BIND_VS);
+                poll();
             }
-            poll();
         });
     }
 
@@ -1207,11 +1285,11 @@ public final class VehicleClient {
         press(BIND_HVAC, AC, AC_SWITCH_REAR_DEFROST, false, AC_GET_REAR_DEFROST, last.rearDefrostOn, "clima.lunotto");
     }
 
-    // ---- 0.4.6 (punto 11, solo studio): riscaldamento intelligente della batteria -----------------------------
+    // ---- riscaldamento intelligente della batteria (0.4.6 studio, 0.4.8 interruttore) ---------------------------
     /**
      * Come l'app di ricarica originale EH32 (ChargeSettingFragment, "batteria in salute"): proprietà BMS
      * DRVNG_PTC_HEAT 557904937, 1 acceso, 2 spento (comando con lo stesso valore). Anche ICarEvService
-     * getDrivingBatteryHeatStatus (codice 14, set 13). Qui SOLA LETTURA; MIN_VALUE = non leggibile.
+     * getDrivingBatteryHeatStatus (codice 14, set 13, non usato). Lettura qui; comando in setBatteryHeat. MIN_VALUE = non leggibile.
      */
     public static final int BMS_DRVNG_PTC_HEAT = 557904937;
     private static final int EV_GET_BATT_HEAT = 14;
@@ -1219,6 +1297,66 @@ public final class VehicleClient {
     public int batteryHeat() {
         int v = bms.isReady() && bms.supported(BMS_DRVNG_PTC_HEAT) ? bms.getInt(BMS_DRVNG_PTC_HEAT) : Integer.MIN_VALUE;
         return v == 1 || v == 2 || v == 0 ? v : Integer.MIN_VALUE;
+    }
+
+    /** Esito del comando del riscaldamento: valore riletto (1 acceso, 0/2 spento, MIN_VALUE non letto) e se è cambiato. */
+    public interface HeatDone {
+        void done(int value, boolean changed);
+    }
+
+    private volatile boolean heatBusy;
+
+    /**
+     * 0.4.8 (punto 11, issue SWI68 #37): "Riscaldamento intelligente della batteria", come la Gestione ricarica SWI69
+     * (EvCharge: ChargeSettingFragment → CarBMSManager.setGlobalProperty(ID_DRVNG_PTC_HEAT 557904937, 1 accende, 2 spegne)).
+     * Prova in auto di Ernesto: il valore letto passa a 0/2 quando si spegne l'opzione nell'app originale. Solo ad auto
+     * FERMA: velocità riletta qui, subito prima del comando (se non si legge non si invia). Rilettura dopo 2 s.
+     * done sul thread principale. Log ricarica.riscaldamento.
+     */
+    public void setBatteryHeat(boolean on, HeatDone done) {
+        Handler main = new Handler(Looper.getMainLooper());
+        if (bg == null || heatBusy) {
+            main.post(() -> done.done(last.batteryHeat, false));
+            return;
+        }
+        heatBusy = true;
+        bg.post(() -> {
+            int before = Integer.MIN_VALUE;
+            float speed = Float.NaN;
+            String res;
+            try {
+                before = batteryHeat();
+                speed = speedKmh();
+                if (before == Integer.MIN_VALUE) res = "valore non leggibile: nessun comando";
+                else if (Float.isNaN(speed) || Math.abs(speed) >= 1f) res = "auto non ferma: nessun comando";
+                else if ((before == 1) == on) res = "già così: nessun comando";
+                else {
+                    final int cmd = on ? 1 : 2;
+                    boolean sent = bms.setInt(BMS_DRVNG_PTC_HEAT, cmd);
+                    final int b = before;
+                    final float sp = speed;
+                    bg.postDelayed(() -> {
+                        int after = batteryHeat();
+                        boolean ok = after != Integer.MIN_VALUE && (after == 1) == on;
+                        Diag.put("ricarica.riscaldamento", "prima " + b + " · comando DRVNG_PTC_HEAT " + cmd + (sent ? "" : " (invio non riuscito)")
+                                + " · dopo " + (after == Integer.MIN_VALUE ? "non letto" : String.valueOf(after)) + " · velocità "
+                                + String.format(java.util.Locale.US, "%.0f", Math.abs(sp)) + " km/h · " + (ok ? "ok" : "NON cambiato: interruttore rimesso"));
+                        last.batteryHeat = after == Integer.MIN_VALUE ? b : after;
+                        final int a = last.batteryHeat;
+                        heatBusy = false;
+                        main.post(() -> done.done(a, ok));
+                    }, 2000);
+                    return;
+                }
+            } catch (Throwable e) {
+                res = "errore " + e.getClass().getSimpleName();
+            }
+            Diag.put("ricarica.riscaldamento", "prima " + (before == Integer.MIN_VALUE ? "non letto" : String.valueOf(before))
+                    + " · richiesto " + (on ? "acceso" : "spento") + " · " + res);
+            final int v = before;
+            heatBusy = false;
+            main.post(() -> done.done(v, false));
+        });
     }
 
     /** Studio per il Controllo funzioni: le due fonti, sola lettura. */

@@ -42,6 +42,13 @@ public final class RetroReturn {
         opener = o;
     }
 
+    /** 0.4.8: app in primo piano adesso (dal servizio di accessibilità), "" se non nota. */
+    public static synchronized String front() {
+        return cameraFront != null ? cameraFront : current == null ? "" : current;
+    }
+
+    private static String cameraFront;
+
     public static boolean isCamera(String pkg) {
         if (pkg == null || pkg.startsWith("com.mg4.")) return false;   // MG4 360 aperta apposta non è la retromarcia
         String p = pkg.toLowerCase(java.util.Locale.ROOT);
@@ -135,8 +142,10 @@ public final class RetroReturn {
         if (pkg == null || "com.android.systemui".equals(pkg)) return;
         if (isCamera(pkg)) {
             if (!inReverse) start(c, "telecamere in primo piano (" + pkg + ")");
+            cameraFront = pkg;   // 0.4.8: per front(); current resta l'app di prima (serve a riaprirla dopo)
             return;
         }
+        cameraFront = null;
         if (inReverse) end(c, "telecamere chiuse, davanti " + pkg);
         else if (restorePending && !ignorable(c, pkg) && !pkg.equals(saved)) {
             userChoice = true;   // tra la chiusura e il controllo l'utente ha aperto un'altra app

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-0.4.7.apk"><img alt="Scarica / Download 0.4.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-0.4.8.apk"><img alt="Scarica / Download 0.4.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -35,57 +35,69 @@
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-normale-giorno.png" alt="Home di giorno con la radio: FM/DAB sotto Radio, Mappa/Media in basso (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-normale-giorno.png" alt="Home di giorno con la radio: FM/DAB sotto Radio, Mappa/Media in basso (simulazione)" width="100%"><br>
 <sub>Tema <b>giorno</b> con la radio: <b>FM/DAB</b> sotto Radio, <b>Mappa/Media</b> in basso prima dei preferiti · <i><b>Day</b> theme with the radio: <b>FM/DAB</b> under Radio, <b>Map/Media</b> at the bottom before the favourites</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.4-ricarica.gif" alt="Animazione di ricarica: l'auto si gira, il cavo si aggancia e la carica scorre (simulazione)" width="100%"><br>
 <sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power next to the temperature</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-normale-notte.png" alt="Home di notte con la radio (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-normale-notte.png" alt="Home di notte con la radio (simulazione)" width="100%"><br>
 <sub>Tema <b>notte</b> con la radio e l'elenco delle stazioni · <i><b>Night</b> theme with the radio and the station list</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-usb-notte.png" alt="Home di notte con la chiavetta USB (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-usb-notte.png" alt="Home di notte con la chiavetta USB (simulazione)" width="100%"><br>
 <sub>Sorgente <b>USB</b>: pulsanti delle sorgenti più grandi, ognuno con il suo fondo · <i><b>USB</b> source: bigger source buttons, each with its own background</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-mappa-giorno.png" alt="Riquadro Mappa di giorno (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-mappa-giorno.png" alt="Riquadro Mappa di giorno (simulazione)" width="100%"><br>
 <sub>Riquadro <b>Mappa</b>: si naviga con CarPlay o Android Auto, Mappa/Media in basso a sinistra · <i><b>Map</b> panel: navigation via CarPlay or Android Auto, Map/Media at the bottom left</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-grande-giorno.png" alt="Home con Dimensione comandi Grande (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-grande-giorno.png" alt="Home con Dimensione comandi Grande (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Grande</b>: testo e pulsanti crescono insieme · <i>Control size <b>Large</b>: text and buttons grow together</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-grande-notte.png" alt="Home con Dimensione comandi Grande di notte (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-grande-notte.png" alt="Home con Dimensione comandi Grande di notte (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Grande</b>, di notte · <i>Control size <b>Large</b>, at night</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-molto-grande-notte.png" alt="Home con Dimensione comandi Molto grande di notte (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-molto-grande-notte.png" alt="Home con Dimensione comandi Molto grande di notte (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Molto grande</b>, di notte: tutte le sorgenti con la scritta · <i>Control size <b>Extra large</b>, at night: every source keeps its label</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-molto-grande-giorno.png" alt="Home con Dimensione comandi Molto grande di giorno (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-molto-grande-giorno.png" alt="Home con Dimensione comandi Molto grande di giorno (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Molto grande</b>, di giorno · <i>Control size <b>Extra large</b>, by day</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/guida.png" alt="Gruppo Guida: corsia, One Pedal, assistente, pedale del freno" width="100%"><br>
 <sub>Gruppo <b>Guida</b>: corsia, One Pedal, assistente, pedale del freno · <i><b>Driving</b> group: lane, One Pedal, assistant, brake pedal</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-clima-notte.png" alt="Menu Clima a 8 tasti con direzione dell'aria, sbrinamento e lunotto (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-clima-notte.png" alt="Menu Clima a 8 tasti con direzione dell'aria, sbrinamento e lunotto (simulazione)" width="100%"><br>
 <sub>Menu <b>Clima</b>: A/C, automatico, ricircolo, direzione dell'aria, sbrinamento e lunotto · <i><b>Climate</b> menu: A/C, auto, recirculation, air direction, demist and rear window</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/impostazioni.png" alt="Impostazioni: colore, cerchi e tetto dell'auto" width="100%"><br>
 <sub><b>Impostazioni</b>: colore, cerchi e tetto dell'auto · <i><b>Settings</b>: car colour, wheels and roof</i></sub></td>
 </tr>
 <tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-impostazioni-ricarica-notte.png" alt="Impostazioni, sezione Ricarica (simulazione)" width="100%"><br>
+<sub><b>Impostazioni → Ricarica</b>: animazione, limite, pulsanti, riscaldamento della batteria · <i><b>Settings → Charging</b>: animation, limit, buttons, battery heating</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-impostazioni-gesti-giorno.png" alt="Impostazioni, sezione Gesti (simulazione)" width="100%"><br>
+<sub><b>Impostazioni → Gesti</b>: bordo basso, tendina, menu rapido, Indietro · <i><b>Settings → Gestures</b>: bottom edge, panel, quick menu, Back</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-impostazioni-sistema-giorno.png" alt="Impostazioni, sezione Sistema (simulazione)" width="100%"><br>
+<sub><b>Impostazioni → Sistema</b>: aggiornamenti, avvio, Prove e diagnostica · <i><b>Settings → System</b>: updates, startup, Tests and diagnostics</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-impostazioni-prove-notte.png" alt="Impostazioni, sottomenu Prove e diagnostica (simulazione)" width="100%"><br>
+<sub><b>Prove e diagnostica</b>: controllo funzioni, simulazioni, diagnostica, log · <i><b>Tests and diagnostics</b>: function check, simulations, diagnostics, logs</i></sub></td>
+</tr>
+<tr>
 <td width="50%" valign="top"><img src="screenshots/mg4clima.png" alt="MG4 Clima aperto dal tasto del clima" width="100%"><br>
 <sub><a href="https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4">MG4 Clima</a> aperto dal tasto del clima · <i><a href="https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4">MG4 Clima</a> opened from the climate button</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-android-auto-notte.png" alt="Android Auto tra le sorgenti con titolo e artista, pulsante Spegni nella barra (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-android-auto-notte.png" alt="Android Auto tra le sorgenti con titolo e artista, pulsante Spegni nella barra (simulazione)" width="100%"><br>
 <sub><b>Android Auto</b> tra le sorgenti con titolo e artista; pulsante <b>Spegni</b> nella barra (facoltativo) · <i><b>Android Auto</b> among the sources with title and artist; optional <b>Turn off</b> button in the bar</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-barra-ricarica-notte.png" alt="Barra di ricarica con i 5 pulsanti scelti (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-barra-ricarica-notte.png" alt="Barra di ricarica con i 5 pulsanti scelti (simulazione)" width="100%"><br>
 <sub><b>Barra di ricarica</b> con i 5 pulsanti scelti · <i><b>Charging bar</b> with the 5 chosen buttons</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.6-senza-auto-giorno.png" alt="Riquadro auto nascosto con un widget al suo posto (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-senza-auto-giorno.png" alt="Riquadro auto nascosto con un widget al suo posto (simulazione)" width="100%"><br>
 <sub><b>Riquadro auto</b> nascosto, con un widget al suo posto · <i><b>Car panel</b> hidden, with a widget in its place</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.7-consumo-entrambi-notte.png" alt="Batteria e consumo istantaneo insieme, di notte (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-consumo-entrambi-notte.png" alt="Batteria e consumo istantaneo insieme, di notte (simulazione)" width="100%"><br>
 <sub><b>Accanto alla batteria: Entrambi</b> (batteria e consumo istantaneo) · <i><b>Next to the battery: Both</b> (battery and instant consumption)</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.7-consumo-entrambi-giorno.png" alt="Batteria e consumo istantaneo insieme, di giorno (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-consumo-entrambi-giorno.png" alt="Batteria e consumo istantaneo insieme, di giorno (simulazione)" width="100%"><br>
 <sub><b>Entrambi</b> di giorno · <i><b>Both</b> by day</i></sub></td>
 </tr>
 </table>
@@ -187,9 +199,9 @@ Se lo provi su un'altra versione, le segnalazioni sono benvenute: con l'invio de
 - **Guida a destra o a sinistra**: automatica dalla configurazione dell'auto o scelta nelle impostazioni; con la
   guida a destra la home si specchia, con auto e clima dal lato del guidatore. Sulle auto che mostrano sempre la
   spia luci del sistema in alto a sinistra, quell'angolo resta libero.
-- **Impostazioni** (tieni premuta l'auto), divise in sezioni con un menu laterale: **Auto** (colore, tetto nero),
-  **Home** (decimali, pressione pneumatici), **Aspetto** (tema, dimensione comandi, lingua),
-  **Guida** (posizione di guida, home MG originale), **Sistema** (aggiornamenti, invio e salvataggio log, diagnostica).
+- **Impostazioni** (tieni premuta l'auto), in 8 sezioni con un menu laterale: **Auto**, **Home**, **Barra in basso**,
+  **Ricarica**, **Media e navigazione**, **Gesti**, **Aspetto e lingua** e **Sistema** (aggiornamenti, avvio e
+  **Prove e diagnostica**: controllo funzioni, simulazioni, diagnostica, log).
   In fondo al menu sono sempre visibili la versione e, quando c'è, la nuova versione con **Installa**.
   Si aprono anche dall'ingranaggio in alto a destra nella pagina App.
 - **Avvio all'accensione**: il launcher torna davanti da solo se il sistema apre la home MG; in più l'opzione
@@ -219,7 +231,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI69-0.4.7.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI69-0.4.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -236,7 +248,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.4.7.apk
+   adb install -r -f MG4Launcher-SWI69-0.4.8.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -318,6 +330,32 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.4.8
+- **Impostazioni riordinate in 8 sezioni**: Auto, Home, Barra in basso, Ricarica, Media e navigazione, Gesti, Aspetto e
+  lingua, Sistema. Prove, simulazioni, diagnostica e log stanno in **Sistema → Prove e diagnostica**.
+- **Gesti dal bordo**: dal bordo basso, a sinistra torni indietro, a destra torni al launcher (o all'app scelta);
+  pulsante **Indietro galleggiante**; **menu rapido** dal bordo sinistro (launcher come home, tema, LKA, One Pedal,
+  Spegni la vettura). Tutto facoltativo.
+- **Tendina dall'alto** del launcher, con la luminosità dello schermo e il volume della voce del navigatore.
+- **LKA e One Pedal** si cambiano anche in marcia, come nell'app originale.
+- **Riscaldamento intelligente della batteria** in Impostazioni → Ricarica (solo ad auto ferma).
+- **Niente più domanda "Sempre / Solo questa volta"** dopo l'installazione o l'aggiornamento di un'app.
+- **Tema**: lo decide il launcher e il sistema lo segue (anche Store, MG4 Clima e le app originali); non torna più in
+  notte da solo.
+- **Radio all'accensione**: con Android Auto o CarPlay come ultima sorgente si aspetta il telefono, senza far partire la
+  radio sotto.
+- **Animazione di ricarica**: il flusso verde solo quando passa corrente; con la ricarica programmata compare l'ora di
+  inizio.
+- **Riquadro media**: niente sorgente ripetuta, artista e album più grandi, nuova sorgente **App in riproduzione**
+  (Spotify, YouTube Music…).
+- **Frecce della temperatura colorate** (a scelta, accese di serie).
+- **Nomi radio illeggibili** sistemati.
+- La telecamera 360 originale torna sempre disponibile se un'altra app l'aveva spenta.
+- Il tasto 360 apre davvero MG4 360 o l'app scelta (prima apriva sempre la 360 originale).
+- **Coda dei log** che non si blocca più.
+- Prova dei fari nel Controllo funzioni: senza fari accesi risulta "non provato", non un errore.
+- Grazie a chi ha segnalato: **Bootino**, **confor1max**, **Nickous** e **HeliosXenon**.
 
 #### 0.4.7
 - Invio dei log più sicuro (tramite server ponte).
@@ -790,9 +828,9 @@ it should work on **every version with the Color Radio**. Reports from other ver
 - **Right- or left-hand drive**: automatic from the car configuration or chosen in the settings; with right-hand
   drive the home screen is mirrored, with car and climate on the driver's side. On cars that always show the
   system light indicator at the top left, that corner is kept free.
-- **Settings** (long-press the car), split into sections with a side menu: **Car** (colour, black roof),
-  **Home** (decimals, tyre pressure), **Appearance** (theme, control size, language),
-  **Driving** (driving side, original MG home), **System** (updates, log upload and saving, diagnostics).
+- **Settings** (long-press the car), in 8 sections with a side menu: **Car**, **Home**, **Bottom bar**, **Charging**,
+  **Media and navigation**, **Gestures**, **Look and language** and **System** (updates, startup and **Tests and
+  diagnostics**: function check, simulations, diagnostics, logs).
   The version, and a new version with **Install** when available, are always shown at the bottom of the menu. Also available from the gear at the top right of the Apps page.
 - **Full screen**: status bar and MG dock hidden (swipe from the edge to bring them back).
 - **Updates**: new versions download and install from the settings, no computer needed. When one is out, a small
@@ -820,7 +858,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI69-0.4.7.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI69-0.4.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -836,7 +874,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.4.7.apk
+   adb install -r -f MG4Launcher-SWI69-0.4.8.apk
    ```
 2. Make it the default home:
    ```bash
@@ -914,6 +952,31 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.4.8
+- **Settings reorganised into 8 sections**: Car, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and
+  language, System. Tests, simulations, diagnostics and logs are in **System → Tests and diagnostics**.
+- **Edge gestures**: from the bottom edge, on the left you go back, on the right you return to the launcher (or the
+  chosen app); **floating Back** button; **quick menu** from the left edge (launcher as home, theme, LKA, One Pedal,
+  Power off). All optional.
+- Launcher **panel from the top**, with the screen brightness and the navigation voice volume.
+- **LKA and One Pedal** can be changed while driving too, as in the original app.
+- **Intelligent battery heating** in Settings → Charging (only when stopped).
+- **No more "Always / Just once" question** after installing or updating an app.
+- **Theme**: the launcher decides it and the system follows (Store, MG4 Clima and the original apps too); it no
+  longer goes back to night by itself.
+- **Radio at start-up**: with Android Auto or CarPlay as the last source it waits for the phone, without starting the
+  radio underneath.
+- **Charging animation**: the green flow only when power is really flowing; with scheduled charging the start time is
+  shown.
+- **Media panel**: no repeated source, bigger artist and album, new **Playing app** source (Spotify, YouTube Music…).
+- **Coloured temperature arrows** (optional, on by default).
+- **Unreadable radio names** fixed.
+- The original 360 camera is always restored if another app had disabled it.
+- The 360 key really opens MG4 360 or the chosen app (before, it always opened the original 360).
+- The **log queue** no longer gets stuck.
+- Lights test in the Function check: with the lights off it shows "not tested", not an error.
+- Thanks to those who reported: **Bootino**, **confor1max**, **Nickous** and **HeliosXenon**.
 
 #### 0.4.7
 - Safer log upload (through a relay server).

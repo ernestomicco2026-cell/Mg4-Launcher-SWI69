@@ -1,6 +1,6 @@
 {
-  "version": "0.4.7",
-  "apk": "releases/MG4Launcher-SWI69-0.4.7.apk",
-  "size": 1271798,
-  "notes": "Invio dei log più sicuro (tramite server ponte); Diagnostica completa, anche automatica dopo ogni aggiornamento; controllo funzioni con \"in attesa\" dopo l'accensione; barre di sistema a posto durante le chiamate (grazie a lukeet332); copertina con CarPlay più affidabile; consumo istantaneo accanto alla batteria (a scelta); riavvio del dongle più prudente."
+  "version": "0.4.8",
+  "apk": "releases/MG4Launcher-SWI69-0.4.8.apk",
+  "size": 1345599,
+  "notes": "Impostazioni in 8 sezioni con Prove e diagnostica; gesti dal bordo, menu rapido e tendina dall'alto; LKA e One Pedal anche in marcia; riscaldamento intelligente della batteria; niente più \"Sempre / Solo questa volta\"; tema deciso dal launcher e seguito dal sistema; radio che non parte sotto Android Auto all'accensione; animazione di ricarica più fedele; sorgente \"App in riproduzione\"; frecce della temperatura colorate; telecamera originale sempre disponibile."
 }

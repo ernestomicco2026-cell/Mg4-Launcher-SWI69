@@ -1,0 +1,134 @@
+package com.mg4.launcher.svc;
+
+import android.content.Context;
+import android.provider.Settings;
+
+/**
+ * 0.4.8 (punto 8, tendina dall'alto): luminosità dello schermo come la tendina di sistema SWI69 R45
+ * (SystemUI, com.android.systemui.controller.DisplayController): Settings.System "screen_brightness" (0-255) e
+ * "screen_brightness_mode" (1 automatica, 0 manuale). Spostando la luminosità a mano la SystemUI spegne la luminosità
+ * automatica: qui si fa lo stesso. Sulla SWI68 la stessa cosa passa da un servizio SAIC (IGeneralService): sulla SWI69
+ * quel servizio non c'è. Serve WRITE_SETTINGS (già nel manifest). Stessa interfaccia della SWI68.
+ * Volume della voce del navigatore come la tendina SWI69 (QSPanelView → VolumeController.setVolume(2, …)):
+ * CarAudioManager del CarService, gruppo di volume dell'uso 11, getGroupVolume / setGroupVolume. Il CarService si usa
+ * per riflessione (la libreria android.car è nel classpath di sistema). Serve CAR_CONTROL_AUDIO_VOLUME (firma platform).
+ */
+public final class SysSettings {
+    private static final String BRIGHTNESS = "screen_brightness", BRIGHTNESS_MODE = "screen_brightness_mode";
+    private static volatile Context app;
+
+    private SysSettings() {}
+
+    /** Ricorda il contesto dell'app e collega il CarService per il volume della voce (una volta sola). */
+    public static synchronized void start(Context c) {
+        if (app != null) return;
+        app = c.getApplicationContext();
+        try {
+            Class<?> carCls = Class.forName("android.car.Car");
+            java.lang.reflect.Method create = carCls.getMethod("createCar", Context.class, android.content.ServiceConnection.class);
+            car = create.invoke(null, app, new android.content.ServiceConnection() {
+                @Override
+                public void onServiceConnected(android.content.ComponentName n, android.os.IBinder b) {
+                    try {
+                        audio = car.getClass().getMethod("getCarManager", String.class).invoke(car, "audio");
+                    } catch (Throwable e) {
+                        audio = null;
+                    }
+                    audioTried = true;
+                }
+
+                @Override
+                public void onServiceDisconnected(android.content.ComponentName n) {
+                    audio = null;
+                }
+            });
+            carCls.getMethod("connect").invoke(car);
+        } catch (Throwable e) {
+            car = null;
+            audioTried = true;
+        }
+    }
+
+    // ---- volume della voce del navigatore (SWI69) ----------------------------------------------------------------
+    private static final int USAGE_NAV_VOICE = 11;
+    private static volatile Object car, audio;
+    /** Collegamento al CarService già provato (riuscito o no): non si aspetta più. */
+    private static volatile boolean audioTried;
+
+    private static int navGroup() throws Exception {
+        Object a = audio;
+        if (a == null) throw new IllegalStateException("CarAudioManager non collegato");
+        return (Integer) a.getClass().getMethod("getVolumeGroupIdForUsage", int.class).invoke(a, USAGE_NAV_VOICE);
+    }
+
+    /** Aspetta il collegamento del CarService (al massimo ms), solo da un thread di lavoro. */
+    public static void waitAudio(long ms) {
+        long end = android.os.SystemClock.uptimeMillis() + ms;
+        while (!audioTried && android.os.SystemClock.uptimeMillis() < end) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
+    }
+
+    /** Volume della voce del navigatore {attuale, minimo, massimo}, null se non leggibile. */
+    public static int[] navVoice() {
+        try {
+            Object a = audio;
+            if (a == null) return null;
+            int g = navGroup();
+            int v = (Integer) a.getClass().getMethod("getGroupVolume", int.class).invoke(a, g);
+            int min = (Integer) a.getClass().getMethod("getGroupMinVolume", int.class).invoke(a, g);
+            int max = (Integer) a.getClass().getMethod("getGroupMaxVolume", int.class).invoke(a, g);
+            return max > min && v >= min && v <= max ? new int[]{v, min, max} : null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    public static void setNavVoice(int v) throws Exception {
+        Object a = audio;
+        if (a == null) throw new IllegalStateException("CarAudioManager non collegato");
+        a.getClass().getMethod("setGroupVolume", int.class, int.class, int.class).invoke(a, navGroup(), v, 0);
+    }
+
+    /** Luminosità 0-255, -1 se non leggibile. */
+    public static int brightness() {
+        Context c = app;
+        if (c == null) return -1;
+        try {
+            int v = Settings.System.getInt(c.getContentResolver(), BRIGHTNESS, -1);
+            return v >= 0 && v <= 255 ? v : -1;
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    public static void setBrightness(int v) throws Exception {
+        Context c = app;
+        if (c == null) throw new IllegalStateException("impostazioni non collegate");
+        int x = Math.max(0, Math.min(255, v));
+        if (autoBrightness() == 1) Settings.System.putInt(c.getContentResolver(), BRIGHTNESS_MODE, 0);   // come la SystemUI
+        if (!Settings.System.putInt(c.getContentResolver(), BRIGHTNESS, x)) throw new IllegalStateException("scrittura rifiutata");
+    }
+
+    /** Luminosità automatica: 1 accesa, 0 spenta, -1 non leggibile. */
+    public static int autoBrightness() {
+        Context c = app;
+        if (c == null) return -1;
+        try {
+            int v = Settings.System.getInt(c.getContentResolver(), BRIGHTNESS_MODE, -1);
+            return v == 1 ? 1 : v == 0 ? 0 : -1;
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    public static void setAutoBrightness(boolean on) throws Exception {
+        Context c = app;
+        if (c == null) throw new IllegalStateException("impostazioni non collegate");
+        if (!Settings.System.putInt(c.getContentResolver(), BRIGHTNESS_MODE, on ? 1 : 0)) throw new IllegalStateException("scrittura rifiutata");
+    }
+}

@@ -112,8 +112,10 @@ public final class Cam360 {
         }
         String kind = t.kind == ORIGINAL ? "360 originale" : t.kind == MG4 ? "MG4 360 " + t.pkg
                 : t.kind == APP ? "app " + t.pkg : "nascosto";
-        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · telecamera originale "
-                + (orig ? "presente" : "assente") + " · MG4 360 " + (mg4Package(c) != null ? "installata" : "assente");
+        // 0.4.8: stato vero dell'app originale (accesa / SPENTA), non solo "pacchetto presente"
+        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · "
+                + (orig ? com.mg4.launcher.svc.CameraGuard.state() : "telecamera originale assente") + " · MG4 360 "
+                + (mg4Package(c) != null ? "installata" : "assente");
         if (!d.equals(lastDiag)) {
             lastDiag = d;
             Diag.put("barra.tasto360", d);

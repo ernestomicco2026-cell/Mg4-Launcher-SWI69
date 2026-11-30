@@ -201,6 +201,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }, "mg4-home").start();
         com.mg4.launcher.svc.CrashGuard.install(this);
         com.mg4.launcher.svc.BootAccessibility.watchList(this);
+        // 1.0.8 (punto 14): colore dell'auto per le altre app MG4 (Settings.Global mg4_car_color), solo se diverso
+        com.mg4.launcher.svc.CarColorShare.publish(this, com.mg4.launcher.ui.Prefs.CAR_COLORS[prefs.carColorIndex()]);
         // 0.9.6: 10 minuti senza crash → il salvavita si azzera (l'avvio sicuro può ripartire alla prossima accensione)
         root.postDelayed(() -> com.mg4.launcher.svc.CrashGuard.reset(getApplicationContext()), 10 * 60_000L);
 
@@ -507,6 +509,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.4.8":
+                return new int[]{R.string.news_v048_1, R.string.news_v048_2, R.string.news_v048_3};
             case "0.4.7":
                 return new int[]{R.string.news_v047_1, R.string.news_v047_2, R.string.news_v047_3};
             case "0.4.6":
@@ -631,12 +635,30 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         }
     }
 
+    /** 0.4.8: launcher davanti (per il menu rapido, che cambia il tema da sopra le altre app). */
+    private static java.lang.ref.WeakReference<MainActivity> front;
+
+    /** 0.4.8 (punto 9): tema cambiato dal menu rapido con il launcher davanti → la home si ricostruisce subito. */
+    public static void rebuildIfFront(String why) {
+        java.lang.ref.WeakReference<MainActivity> f = front;
+        MainActivity a = f == null ? null : f.get();
+        if (a == null || a.isFinishing() || a.isDestroyed()) return;
+        a.runOnUiThread(() -> {
+            if (a.theme != null && com.mg4.launcher.ui.Theme.wouldBeDay(a, a.prefs) != a.theme.day) {
+                com.mg4.launcher.svc.Diag.put("tema.ripreso", why);
+                IconStyler.clearCache();
+                a.build();
+            }
+        });
+    }
+
     /** 0.4.0: true mentre il launcher è davanti (onResume..onPause), per sapere se Home arriva "da dentro". */
     private boolean inFront;
 
     @Override
     protected void onPause() {
         inFront = false;
+        if (front != null && front.get() == this) front = null;
         callBars.removeCallbacks(hideBars);
         super.onPause();
     }
@@ -645,6 +667,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onResume() {
         super.onResume();
         inFront = true;
+        front = new java.lang.ref.WeakReference<>(this);
         if (wrongFirmware) {
             hideBarsSoon(0);
             return;
