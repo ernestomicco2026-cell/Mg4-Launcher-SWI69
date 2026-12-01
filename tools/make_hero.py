@@ -98,7 +98,7 @@ def main():
     d = ImageDraw.Draw(hero)
     x = 96
     d.text((x, 150), "MG4 Launcher", font=medium(86), fill=TEXT)
-    d.text((x, 258), "SWI69 Color Radio", font=regular(40), fill=SUB)
+    d.text((x, 258), "SWI69 · Color Radio", font=regular(40), fill=SUB)
     d.rounded_rectangle((x, 330, x + 64, 336), radius=3, fill=BATTERY)
     d.text((x, 372), "La home in stile Tesla", font=regular(38), fill=TEXT)
     d.text((x, 420), "per la tua MG4", font=regular(38), fill=TEXT)
