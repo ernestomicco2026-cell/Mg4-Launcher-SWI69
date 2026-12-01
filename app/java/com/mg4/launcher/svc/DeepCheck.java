@@ -332,11 +332,17 @@ public final class DeepCheck {
             case 15: pip(c, r); break;
             case 16: network(c, r); break;
             case 17: prefs(c, r); break;
-            case 18:   // 0.4.8: stato dell'app originale delle telecamere e di tutti i suoi componenti (solo lettura)
-                r.append(CameraGuard.ensure(c, "diagnostica completa", false)).append('\n').append(CameraGuard.report(c));
-                break;
+            case 18: origCamera(c, r); break;
             default:
         }
+    }
+
+    // ---- 18. 1.0.9: telecamera 360 originale (app e tutti i componenti) ---------------------------------------------
+    private static void origCamera(Context c, StringBuilder r) {
+        OrigCamera.State st = OrigCamera.ensure(c, "diagnostica completa", false);   // solo lettura
+        String sub = OrigCamera.substitute(c);
+        r.append("telecamera originale ").append(st.text()).append(" · app 360 sostitutiva ").append(sub == null ? "nessuna" : sub).append('\n');
+        r.append(OrigCamera.report(c));
     }
 
     // ---- 0. Controllo funzioni (quello di sempre, senza le prove con i tasti) ----------------------------------
@@ -617,7 +623,7 @@ public final class DeepCheck {
         VehicleClient.State s = v == null ? null : v.last();
         if (s != null) r.append("contesto: READY ").append(s.ready).append(" · marcia ").append(s.gear).append(" · accensione ")
                 .append(cp == null ? "?" : String.valueOf(cp.getIntSafe(289412477))).append(" · carica ").append(Math.round(s.soc)).append('%').append('\n');
-        r.append("comando setDrivingBatteryHeatStatus (ICarEvService 13) NON inviato (solo studio)\n");
+        r.append("lettura BMS DRVNG_PTC_HEAT: 0 = acceso, 1 = spento, altri valori = non disponibile · comando: 1 accendi, 2 spegni · NON inviato qui\n");
     }
 
     // ---- 11. Proprietà del CarService -----------------------------------------------------------------------------

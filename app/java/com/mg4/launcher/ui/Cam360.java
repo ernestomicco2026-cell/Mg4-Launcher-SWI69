@@ -55,6 +55,12 @@ public final class Cam360 {
         return null;
     }
 
+    /** 1.1.0: per il log: app 360 sostitutiva installata (MG4 360, MG4 Camera Mod, app scelta) o "nessuna". */
+    private static String subName(Context c) {
+        String s = com.mg4.launcher.svc.OrigCamera.substitute(c);
+        return s == null ? "nessuna" : s;
+    }
+
     static boolean installed(Context c, String pkg) {
         try {
             c.getPackageManager().getPackageInfo(pkg, 0);
@@ -112,10 +118,9 @@ public final class Cam360 {
         }
         String kind = t.kind == ORIGINAL ? "360 originale" : t.kind == MG4 ? "MG4 360 " + t.pkg
                 : t.kind == APP ? "app " + t.pkg : "nascosto";
-        // 0.4.8: stato vero dell'app originale (accesa / SPENTA), non solo "pacchetto presente"
-        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · "
-                + (orig ? com.mg4.launcher.svc.CameraGuard.state() : "telecamera originale assente") + " · MG4 360 "
-                + (mg4Package(c) != null ? "installata" : "assente");
+        // 1.0.9: lo stato vero dell'originale (attiva / SPENTA), non solo "il pacchetto c'è"
+        String d = "scelta " + (v.isEmpty() ? "predefinita" : v) + " → " + kind + note + " · telecamera originale "
+                + com.mg4.launcher.svc.OrigCamera.read(c).text() + " · app 360 sostitutiva " + subName(c);
         if (!d.equals(lastDiag)) {
             lastDiag = d;
             Diag.put("barra.tasto360", d);

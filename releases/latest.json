@@ -1,6 +1,6 @@
 {
-  "version": "0.4.8",
-  "apk": "releases/MG4Launcher-SWI69-0.4.8.apk",
-  "size": 1345599,
-  "notes": "Impostazioni in 8 sezioni con Prove e diagnostica; gesti dal bordo, menu rapido e tendina dall'alto; LKA e One Pedal anche in marcia; riscaldamento intelligente della batteria; niente più \"Sempre / Solo questa volta\"; tema deciso dal launcher e seguito dal sistema; radio che non parte sotto Android Auto all'accensione; animazione di ricarica più fedele; sorgente \"App in riproduzione\"; frecce della temperatura colorate; telecamera originale sempre disponibile."
+  "version": "0.4.9",
+  "apk": "releases/MG4Launcher-SWI69-0.4.9.apk",
+  "size": 1370175,
+  "notes": "Riscaldamento intelligente della batteria con lo stato giusto (prima era mostrato al contrario; il launcher non lo accende mai da solo); tema automatico deciso dal sole, anche in galleria; Android Auto nel riquadro mappe, anche con MG4Link; il navigatore in finestra che esce a tutto schermo viene fermato con un messaggio; menu Clima nei colori del launcher; Wi-Fi, Bluetooth, hotspot e dati nella tendina; telecamera originale lasciata stare se c'è un'altra app 360; meno falsi errori nel Controllo funzioni; radio all'accensione più affidabile."
 }

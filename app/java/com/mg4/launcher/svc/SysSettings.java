@@ -88,6 +88,34 @@ public final class SysSettings {
         }
     }
 
+    // ---- hotspot (0.4.9, porting SWI68 1.1.0 punto 7) --------------------------------------------------------------
+    // Sulla SWI69 la tendina di sistema R45 (SystemUI ApController) non usa il servizio SAIC della SWI68: legge
+    // WifiManager.isWifiApEnabled() e accende/spegne con startSoftAp(null) / stopSoftAp(). Sono metodi nascosti di
+    // Android 9: si chiamano per riflessione, con il permesso NETWORK_STACK (firma platform).
+
+    /** Hotspot: 1 acceso, 0 spento, -1 non leggibile. */
+    public static int hotspot() {
+        Context c = app;
+        if (c == null) return -1;
+        try {
+            android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) c.getSystemService(Context.WIFI_SERVICE);
+            if (wm == null) return -1;
+            return (Boolean) wm.getClass().getMethod("isWifiApEnabled").invoke(wm) ? 1 : 0;
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    public static void setHotspot(boolean on) throws Exception {
+        Context c = app;
+        if (c == null) throw new IllegalStateException("impostazioni non collegate");
+        android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) c.getSystemService(Context.WIFI_SERVICE);
+        if (wm == null) throw new IllegalStateException("WifiManager assente");
+        Object r = on ? wm.getClass().getMethod("startSoftAp", android.net.wifi.WifiConfiguration.class).invoke(wm, (Object) null)
+                : wm.getClass().getMethod("stopSoftAp").invoke(wm);
+        if (Boolean.FALSE.equals(r)) throw new IllegalStateException("rifiutato");
+    }
+
     public static void setNavVoice(int v) throws Exception {
         Object a = audio;
         if (a == null) throw new IllegalStateException("CarAudioManager non collegato");

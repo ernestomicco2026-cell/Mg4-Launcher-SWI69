@@ -1277,7 +1277,10 @@ public final class MediaClient {
                 Diag.error("radio.dab.callback", e.toString());
             }
             if (reply != null) reply.writeNoException();
-            if (code == 2 || code == 3) post(MediaClient.this::poll);
+            if (code == 2 || code == 3) {
+                dabEventAt = SystemClock.uptimeMillis();   // 0.4.9: il servizio radio ha dati DAB veri (sintonizzatore attivo)
+                post(MediaClient.this::poll);
+            }
             return true;
         }
     };
@@ -1285,6 +1288,7 @@ public final class MediaClient {
     private void registerRadioCallbacks() {
         IBinder b = radio.binder();
         if (b == null) return;
+        radioLinkedAt = SystemClock.uptimeMillis();   // 0.4.9: da qui contano le risposte del sintonizzatore
         try {
             Rpc.call(b, RAD, RAD_ADD_CB, p -> p.writeStrongBinder(radioCallback));
             Diag.put("radio.callback", "registrato");
@@ -1531,16 +1535,33 @@ public final class MediaClient {
     private static final long[] RESUME_WAIT_MS = {2000, 3000};
     private static final long RADIO_READY_MAX_MS = 60_000;
 
-    /** 0.4.8: radio pronta = servizio collegato, sessione pronta e una stazione corrente (metadati della sessione o risposta del
-     *  sintonizzatore negli ultimi 10 s): dopo NOT_INITIALIZED si aspetta questo invece di un tempo fisso. */
+    /**
+     * 0.4.8: radio pronta = servizio collegato, sessione pronta e una stazione corrente.
+     * 0.4.9 (porting SWI68 1.1.0 punto 8, radio NOT_INITIALIZED): conta solo una risposta del sintonizzatore arrivata DOPO
+     * l'ultimo collegamento al servizio radio (stazione corrente da IRadioManager, oppure elenco / stazione DAB dal
+     * callback). I metadati della sessione non bastano più: la sessione tiene l'ultima stazione anche con il
+     * sintonizzatore non ancora aperto, e nei log "pronta dopo 0 s" era seguito da NOT_INITIALIZED.
+     */
     private boolean radioReady() {
+        return radio.binder() != null && radioMbs.ready() && radioReadyWhy() != null;
+    }
+
+    /** Da dove viene la prontezza (per il log), null se il sintonizzatore non ha ancora risposto dopo il collegamento. */
+    private String radioReadyWhy() {
+        if (radioCurrentAt > radioLinkedAt) return "stazione corrente dal sintonizzatore";
+        if (dabEventAt > radioLinkedAt) return "stazione DAB dal servizio radio";
+        // ripiego: se il sintonizzatore non risponde ma la sessione ha una stazione da 10 s dopo il collegamento, si prova
+        // lo stesso (come fino alla 0.4.8), invece di aspettare i 60 s pieni
         MediaController c = radioMbs.controller;
-        boolean station = c != null && c.getMetadata() != null || SystemClock.uptimeMillis() - radioCurrentAt < 10_000;
-        return radio.binder() != null && radioMbs.ready() && station;
+        if (c != null && c.getMetadata() != null && SystemClock.uptimeMillis() - radioLinkedAt > 10_000)
+            return "stazione nella sessione, sintonizzatore muto da 10 s";
+        return null;
     }
 
     /** Ultima volta che il servizio radio ha dato la stazione corrente (0 = mai da questo avvio). */
     private volatile long radioCurrentAt = -100_000;
+    /** 0.4.9: ultimo collegamento al servizio radio (callback registrati) e ultimo callback DAB con dati. */
+    private volatile long radioLinkedAt = -50_000, dabEventAt = -100_000;
     private long radioStartAt, radioReadyWaited;
     private int radioTries;
 
@@ -1569,7 +1590,7 @@ public final class MediaClient {
         if (bg == null) return;
         if (ready || waited >= RADIO_READY_MAX_MS) {
             radioReadyWaited = waited;
-            Diag.put("radio.pronta", (ready ? "pronta" : "non ancora pronta, provo lo stesso") + " dopo " + Math.round(waited / 1000.0)
+            Diag.put("radio.pronta", (ready ? "pronta (" + radioReadyWhy() + ")" : "non ancora pronta, provo lo stesso") + " dopo " + Math.round(waited / 1000.0)
                     + " s (servizio " + (radio.binder() != null ? "collegato" : "non collegato") + ", sessione " + radioMbs.stateName() + ")");
             boolean sent = radioSourceCommand();
             Diag.put("media.radio.avvio", why + ": comando 32773 al servizio radio " + (sent ? "inviato" : "NON inviato"));
@@ -2679,6 +2700,10 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
+        // schermo e non resta "agganciato" allo schermo del riquadro
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper())
+            com.mg4.launcher.ui.NavWindow.releaseActive("AA/CarPlay aperto a tutto schermo");
         int type = last.deviceType;
         Intent i = new Intent(Intent.ACTION_MAIN);
         if (type == DEV_AAUTO) {

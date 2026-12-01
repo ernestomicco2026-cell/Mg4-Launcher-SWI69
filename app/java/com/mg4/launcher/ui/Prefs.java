@@ -74,16 +74,7 @@ public final class Prefs {
         sp.edit().putString("theme", m).apply();
     }
 
-    /** 1.0.6 (issue #43): fonte del tema automatico. "fari_orario" (come prima) o "solo_fari" (scuro con i fari accesi). */
-    public static final String THEME_SRC_LIGHTS_TIME = "fari_orario", THEME_SRC_LIGHTS = "solo_fari", K_THEME_SRC = "temaAutoFonte";
-
-    public String themeAutoSource() {
-        return sp.getString(K_THEME_SRC, THEME_SRC_LIGHTS_TIME);
-    }
-
-    public void setThemeAutoSource(String v) {
-        sp.edit().putString(K_THEME_SRC, v).apply();
-    }
+    // 1.1.0: la scelta "solo fari" del tema automatico (1.0.6, chiave temaAutoFonte) non c'è più: decide il sole.
 
     // --- app installate nascoste dalla griglia ---
 
@@ -272,7 +263,9 @@ public final class Prefs {
      */
     public String insideTempMode() {
         String v = sp.getString("tempInternaModo", null);
-        if (SHOW_AUTO.equals(v) || SHOW_ON.equals(v) || SHOW_OFF.equals(v)) return v;
+        // 0.4.9 (porting SWI68 1.1.0): "Mostra" (anche "--") non c'è più: senza un valore valido la temperatura interna non si mostra
+        if (SHOW_ON.equals(v)) return SHOW_AUTO;
+        if (SHOW_AUTO.equals(v) || SHOW_OFF.equals(v)) return v;
         return sp.getBoolean("showInsideTemp", false) ? SHOW_AUTO : SHOW_OFF;
     }
 
@@ -439,13 +432,23 @@ public final class Prefs {
         sp.edit().putBoolean("tendinaDallAlto", b).apply();
     }
 
-    /** 1.0.8 (punto 18): prova di Android Auto / CarPlay nel riquadro mappe (spenta di serie, solo dal sottomenu Prove). */
-    public boolean aaWindowTest() {
-        return sp.getBoolean("provaAaFinestra", false);
+    /**
+     * 1.1.0 (punto 6): "Android Auto nel riquadro mappe": Spento (di serie) / Launcher (schermo virtuale) / MG4Link (tile).
+     * Una sola scelta, così le due fonti non sono mai attive insieme. Da una versione vecchia: la prova 1.0.8 accesa
+     * diventa "Launcher", l'opzione "Android Auto map" della PR #52 accesa diventa "MG4Link".
+     */
+    public static final String AA_PANEL_OFF = "spento", AA_PANEL_LAUNCHER = "launcher", AA_PANEL_MG4LINK = "mg4link";
+
+    public String aaPanel() {
+        String v = sp.getString("aaRiquadro", null);
+        if (AA_PANEL_OFF.equals(v) || AA_PANEL_LAUNCHER.equals(v) || AA_PANEL_MG4LINK.equals(v)) return v;
+        if (sp.getBoolean("mappaAa", false)) return AA_PANEL_MG4LINK;
+        if (sp.getBoolean("provaAaFinestra", false)) return AA_PANEL_LAUNCHER;
+        return AA_PANEL_OFF;
     }
 
-    public void setAaWindowTest(boolean b) {
-        sp.edit().putBoolean("provaAaFinestra", b).apply();
+    public void setAaPanel(String v) {
+        sp.edit().putString("aaRiquadro", v).remove("mappaAa").remove("provaAaFinestra").apply();
     }
 
     /** 1.0.5 (sperimentale): navigatore in finestra nel pannello mappe (predefinito: spento = Indicazioni). */
@@ -455,6 +458,16 @@ public final class Prefs {
 
     public void setMapPanelWindow(boolean b) {
         sp.edit().putBoolean("pannelloMappeFinestra", b).apply();
+    }
+
+    /** 1.1.0: mappa Android Auto di MG4Link (tile) scelta nel riquadro mappe (prima "Android Auto map", PR #52). */
+    public boolean aaMap() {
+        return AA_PANEL_MG4LINK.equals(aaPanel());
+    }
+
+    /** 1.1.0: Android Auto / CarPlay nel riquadro dal launcher (schermo virtuale; prima la prova 1.0.8). */
+    public boolean aaWindow() {
+        return AA_PANEL_LAUNCHER.equals(aaPanel());
     }
 
     /** 1.0.5: Android ha rifiutato il navigatore in finestra su questa auto: l'opzione non compare più. */

@@ -1,6 +1,6 @@
 # MG4 Launcher — SWI69 Color Radio
 
-<p align="center"><img src="screenshots/MG4Launcher-SWI69-0.4.4-ricarica.gif" alt="Home di MG4 Launcher SWI69 Color Radio con l'animazione di ricarica (simulazione) · MG4 Launcher SWI69 Color Radio home with the charging animation (mock-up)" width="100%"></p>
+<p align="center"><img src="screenshots/hero.png" alt="MG4 Launcher per l'infotainment SWI69 Color Radio, tema notte e giorno (simulazione) · MG4 Launcher for the SWI69 Color Radio infotainment, night and day theme (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Launcher in stile Tesla per l'infotainment MG4 SWI69 Color Radio</b><br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-0.4.8.apk"><img alt="Scarica / Download 0.4.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-0.4.9.apk"><img alt="Scarica / Download 0.4.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -31,23 +31,35 @@
 
 ---
 
+> 🛍️ **Nuovo: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — lo store delle nostre app MG4, direttamente sull'auto: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser e MG4 Games si installano e si aggiornano con un tocco, senza chiavetta USB. Il launcher lo installa da solo: lo trovi nell'icona **Store**.
+>
+> 🛍️ **New: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — the store for our MG4 apps, right in the car: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser and MG4 Games install and update with one tap, no USB stick needed. The launcher installs it by itself: you find it under the **Store** icon.
+
+---
+
 ## Schermate / Screenshots
 
 <table>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-normale-giorno.png" alt="Home di giorno con la radio: FM/DAB sotto Radio, Mappa/Media in basso (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-impostazioni-media-notte.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
+<sub><b>Android Auto nel riquadro mappe</b>: Spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b>: Off, from the launcher or with MG4Link</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-impostazioni-aspetto-giorno.png" alt="Impostazioni, Aspetto e lingua: tema, dimensione app e comandi (simulazione)" width="100%"><br>
+<sub><b>Aspetto e lingua</b>: tema deciso dal sole, dimensione dell'app e dei comandi · <i><b>Look and language</b>: theme decided by the sun, app and control size</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-normale-giorno.png" alt="Home di giorno con la radio: FM/DAB sotto Radio, Mappa/Media in basso (simulazione)" width="100%"><br>
 <sub>Tema <b>giorno</b> con la radio: <b>FM/DAB</b> sotto Radio, <b>Mappa/Media</b> in basso prima dei preferiti · <i><b>Day</b> theme with the radio: <b>FM/DAB</b> under Radio, <b>Map/Media</b> at the bottom before the favourites</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.4-ricarica.gif" alt="Animazione di ricarica: l'auto si gira, il cavo si aggancia e la carica scorre (simulazione)" width="100%"><br>
 <sub><b>Animazione di ricarica</b>: l'auto si gira, il cavo si aggancia e la carica scorre; potenza accanto alla temperatura · <i><b>Charging animation</b>: the car turns, the cable plugs in and the charge flows; power next to the temperature</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-normale-notte.png" alt="Home di notte con la radio (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-normale-notte.png" alt="Home di notte con la radio (simulazione)" width="100%"><br>
 <sub>Tema <b>notte</b> con la radio e l'elenco delle stazioni · <i><b>Night</b> theme with the radio and the station list</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-usb-notte.png" alt="Home di notte con la chiavetta USB (simulazione)" width="100%"><br>
 <sub>Sorgente <b>USB</b>: pulsanti delle sorgenti più grandi, ognuno con il suo fondo · <i><b>USB</b> source: bigger source buttons, each with its own background</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-mappa-giorno.png" alt="Riquadro Mappa di giorno (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-mappa-giorno.png" alt="Riquadro Mappa di giorno (simulazione)" width="100%"><br>
 <sub>Riquadro <b>Mappa</b>: si naviga con CarPlay o Android Auto, Mappa/Media in basso a sinistra · <i><b>Map</b> panel: navigation via CarPlay or Android Auto, Map/Media at the bottom left</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-grande-giorno.png" alt="Home con Dimensione comandi Grande (simulazione)" width="100%"><br>
 <sub>Dimensione comandi <b>Grande</b>: testo e pulsanti crescono insieme · <i>Control size <b>Large</b>: text and buttons grow together</i></sub></td>
@@ -65,13 +77,13 @@
 <sub>Gruppo <b>Guida</b>: corsia, One Pedal, assistente, pedale del freno · <i><b>Driving</b> group: lane, One Pedal, assistant, brake pedal</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-clima-notte.png" alt="Menu Clima a 8 tasti con direzione dell'aria, sbrinamento e lunotto (simulazione)" width="100%"><br>
-<sub>Menu <b>Clima</b>: A/C, automatico, ricircolo, direzione dell'aria, sbrinamento e lunotto · <i><b>Climate</b> menu: A/C, auto, recirculation, air direction, demist and rear window</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-clima-notte.png" alt="Menu Clima con direzione dell'aria, sbrinamento e lunotto, nei colori del launcher (simulazione)" width="100%"><br>
+<sub>Menu <b>Clima</b> nei colori del launcher: A/C, automatico, ricircolo, direzione dell'aria, sbrinamento e lunotto · <i><b>Climate</b> menu in the launcher colours: A/C, auto, recirculation, air direction, demist and rear window</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/impostazioni.png" alt="Impostazioni: colore, cerchi e tetto dell'auto" width="100%"><br>
 <sub><b>Impostazioni</b>: colore, cerchi e tetto dell'auto · <i><b>Settings</b>: car colour, wheels and roof</i></sub></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-impostazioni-ricarica-notte.png" alt="Impostazioni, sezione Ricarica (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-impostazioni-ricarica-notte.png" alt="Impostazioni, sezione Ricarica (simulazione)" width="100%"><br>
 <sub><b>Impostazioni → Ricarica</b>: animazione, limite, pulsanti, riscaldamento della batteria · <i><b>Settings → Charging</b>: animation, limit, buttons, battery heating</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-impostazioni-gesti-giorno.png" alt="Impostazioni, sezione Gesti (simulazione)" width="100%"><br>
 <sub><b>Impostazioni → Gesti</b>: bordo basso, tendina, menu rapido, Indietro · <i><b>Settings → Gestures</b>: bottom edge, panel, quick menu, Back</i></sub></td>
@@ -85,7 +97,7 @@
 <tr>
 <td width="50%" valign="top"><img src="screenshots/mg4clima.png" alt="MG4 Clima aperto dal tasto del clima" width="100%"><br>
 <sub><a href="https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4">MG4 Clima</a> aperto dal tasto del clima · <i><a href="https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4">MG4 Clima</a> opened from the climate button</i></sub></td>
-<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.8-android-auto-notte.png" alt="Android Auto tra le sorgenti con titolo e artista, pulsante Spegni nella barra (simulazione)" width="100%"><br>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-android-auto-notte.png" alt="Android Auto tra le sorgenti con titolo e artista, pulsante Spegni nella barra (simulazione)" width="100%"><br>
 <sub><b>Android Auto</b> tra le sorgenti con titolo e artista; pulsante <b>Spegni</b> nella barra (facoltativo) · <i><b>Android Auto</b> among the sources with title and artist; optional <b>Turn off</b> button in the bar</i></sub></td>
 </tr>
 <tr>
@@ -103,10 +115,6 @@
 </table>
 
 <sub>Simulazioni della grafica: valori, stazioni e loghi sono di esempio · Design mock-ups: values, stations and logos are examples.</sub>
-
-> 🛍️ **Nuovo: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — lo store delle nostre app MG4, direttamente sull'auto: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser e MG4 Games si installano e si aggiornano con un tocco, senza chiavetta USB. Il launcher lo installa da solo: lo trovi nell'icona **Store**.
->
-> 🛍️ **New: [MG4 Store](https://github.com/ernestomicco2026-cell/store)** — the store for our MG4 apps, right in the car: launcher, [MG4 Clima](https://github.com/ernestomicco2026-cell/HVAC-Clima-MG4), MG4 Voice, MG4 Task Manager, MG4 Browser and MG4 Games install and update with one tap, no USB stick needed. The launcher installs it by itself: you find it under the **Store** icon.
 
 ---
 
@@ -231,7 +239,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI69-0.4.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI69-0.4.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -248,7 +256,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.4.8.apk
+   adb install -r -f MG4Launcher-SWI69-0.4.9.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -330,6 +338,24 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.4.9
+- **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
+  spento). Ora lo stato è giusto e l'interruttore funziona. Il launcher non lo accende mai da solo: solo quando lo chiedi tu.
+- **Tema automatico deciso dal sole**: di giorno resta chiaro anche con i fari accesi; col sole basso i fari accesi
+  anticipano la notte; dopo il tramonto è scuro. In galleria diventa scuro e torna chiaro all'uscita.
+- **Android Auto nel riquadro mappe** (Media e navigazione): Spento, dal launcher, oppure con **MG4Link** (grazie a
+  **lukeet332**). Un tocco lo apre a tutto schermo; mai durante una chiamata o in retromarcia.
+- **Navigatore in finestra**: se il navigatore esce dal riquadro e va a tutto schermo da solo, il launcher chiude il
+  riquadro, spegne l'opzione per quell'app e lo dice con un messaggio.
+- **Menu Clima** nei colori del launcher (chiari di giorno, scuri di notte, non più blu) e tutto dentro il riquadro.
+- **Tendina dall'alto**: Wi-Fi, Bluetooth, hotspot e dati mobili, se l'auto li lascia comandare.
+- **Telecamera 360**: se c'è un'altra app 360 (MG4 360, MG4 Camera Mod) il launcher non tocca più la telecamera originale.
+- **Controllo funzioni**: temperatura interna e fari che l'auto non fornisce, e l'assenza di internet, non contano più come errori.
+- **Pulsante "Riscald. batteria"** tra i pulsanti di ricarica della home: ora accende e spegne (solo ad auto ferma).
+- Barra del tempo che avanza anche con **Spotify**; **MG4Link** nell'elenco delle app quando è installato.
+- Invio dei log più paziente con la connessione lenta; radio all'accensione che aspetta davvero il sintonizzatore pronto.
+- Grazie a chi ha segnalato: **hojnikb** e **lukeet332**.
 
 #### 0.4.8
 - **Impostazioni riordinate in 8 sezioni**: Auto, Home, Barra in basso, Ricarica, Media e navigazione, Gesti, Aspetto e
@@ -858,7 +884,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI69-0.4.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI69-0.4.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -874,7 +900,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.4.8.apk
+   adb install -r -f MG4Launcher-SWI69-0.4.9.apk
    ```
 2. Make it the default home:
    ```bash
@@ -952,6 +978,24 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.4.9
+- **Intelligent battery heating**: before, the launcher showed it the wrong way round (it looked on when it was off).
+  Now the state is right and the switch works. The launcher never turns it on by itself: only when you ask.
+- **Automatic theme decided by the sun**: in daytime it stays light even with the headlights on; with the sun low the
+  headlights bring the night forward; after sunset it is dark. In a tunnel it turns dark and goes back to light at the exit.
+- **Android Auto in the map panel** (Media and navigation): Off, from the launcher, or with **MG4Link** (thanks to
+  **lukeet332**). One tap opens it full screen; never during a call or in reverse.
+- **Navigator in a window**: if the navigator leaves the panel and goes full screen by itself, the launcher closes the
+  panel, turns the option off for that app and tells you with a message.
+- **Climate menu** in the launcher colours (light by day, dark at night, no longer blue) and fully inside the panel.
+- **Panel from the top**: Wi-Fi, Bluetooth, hotspot and mobile data, if the car lets them be controlled.
+- **360 camera**: if another 360 app is installed (MG4 360, MG4 Camera Mod) the launcher no longer touches the original camera.
+- **Function check**: inside temperature and headlights that the car does not provide, and no internet, no longer count as errors.
+- **"Battery heating" button** among the home charging buttons: it now turns heating on and off (only when stopped).
+- Progress bar that moves with **Spotify** too; **MG4Link** in the app list when it is installed.
+- More patient log upload on a slow connection; radio at start-up that really waits for the tuner to be ready.
+- Thanks to those who reported: **hojnikb** and **lukeet332**.
 
 #### 0.4.8
 - **Settings reorganised into 8 sections**: Car, Home, Bottom bar, Charging, Media and navigation, Gestures, Look and

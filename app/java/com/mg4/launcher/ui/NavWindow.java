@@ -23,6 +23,7 @@ import com.mg4.launcher.svc.Diag;
  * tutto schermo) Android chiude le attività che c'erano sopra (DESTROY_CONTENT_ON_REMOVAL): il navigatore non può
  * comparire da solo a tutto schermo sopra la home. Log pip.prova / pip.stato / pip.memoria.
  * Se Android rifiuta l'avvio, l'opzione viene segnata come non disponibile e il pannello torna quello di sempre.
+ * 0.4.9: lo stesso se il navigatore salta fuori dal riquadro a tutto schermo (vedi checkJump).
  */
 public final class NavWindow extends FrameLayout implements TextureView.SurfaceTextureListener {
     public static final String NAV_PKG = "com.telenav.app.arp";
@@ -37,6 +38,14 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
         /** Tocco sul riquadro: aprire il navigatore a tutto schermo. */
         void openFull();
+
+        /** 1.1.0: Android Auto / CarPlay è partito nel riquadro (primo fotogramma arrivato). */
+        default void started() {
+        }
+
+        /** 0.4.9: il navigatore è uscito dal riquadro ed è andato a tutto schermo da solo: opzione spenta. */
+        default void jumped() {
+        }
     }
 
     private final TextureView tv;
@@ -59,6 +68,55 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         return pkg;
     }
     private final Runnable pauseRelease = () -> release("launcher in pausa da più di 60 s");
+    /** 1.1.0: tempo massimo per il primo fotogramma di Android Auto / CarPlay nel riquadro. */
+    private static final long START_TIMEOUT_MS = 3000;
+    private long startAt;
+    private boolean firstFrame;
+    private final Runnable noFrame = this::onNoFrame;
+
+    /**
+     * 0.4.9 (issue SWI69 #2): su alcune auto il navigatore parte nel riquadro e poco dopo va a tutto schermo da solo
+     * (l'app apre una sua schermata fuori dallo schermo virtuale). La causa sta nell'app di navigazione, non si può
+     * impedire da qui: se succede entro 60 s dall'avvio nel riquadro (il launcher si nasconde e sullo schermo centrale
+     * davanti c'è proprio il navigatore) si chiude il riquadro, l'opzione si spegne per quell'app e lo si dice con un
+     * messaggio. Log pip.salto.
+     */
+    private static final long JUMP_WINDOW_MS = 60_000, JUMP_CHECK_MS = 1500;
+    private long navStartAt;
+    private boolean ownFull;
+    private final Runnable jumpCheck = this::checkJump;
+
+    private void checkJump() {
+        final String p = pkg;
+        if (projection != null || vd == null || p == null || ownFull) return;
+        final long since = SystemClock.uptimeMillis() - navStartAt;
+        final Context app = getContext().getApplicationContext();
+        new Thread(() -> {
+            String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
+            if (!p.equals(top)) return;
+            post(() -> {
+                if (vd == null || ownFull) return;
+                Diag.put("pip.salto", p + " a tutto schermo da solo " + Math.round(since / 1000.0) + " s dopo l'avvio nel riquadro"
+                        + " · " + w + "×" + h + " · riquadro chiuso e opzione spenta per questa app");
+                release("il navigatore è andato a tutto schermo da solo");
+                prefs.setPipRefused(p);
+                if (!available(getContext(), prefs)) prefs.setMapPanelWindow(false);
+                listener.jumped();
+            });
+        }, "mg4-pip-salto").start();
+    }
+
+    private void onNoFrame() {
+        if (vd == null || firstFrame) return;
+        Diag.put("aa.finestra", "fonte Launcher · non partita entro 3 s (nessuna immagine) · " + nameOf() + " · " + w + "×" + h
+                + " · riquadro normale");
+        release("non partita entro 3 s");
+        listener.refused();
+    }
+
+    private String nameOf() {
+        return projection == null ? String.valueOf(pkg) : projection.flattenToShortString();
+    }
     /** Riquadro attivo (al massimo uno): va chiuso prima di aprire il navigatore in altro modo. */
     private static java.lang.ref.WeakReference<NavWindow> current;
 
@@ -76,6 +134,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         addView(tv, new LayoutParams(-1, -1));
         setClickable(true);
         setOnClickListener(v -> {
+            ownFull = true;
             release(projection != null ? "tocco: Android Auto/CarPlay a tutto schermo" : "tocco: navigatore a tutto schermo");
             listener.openFull();
         });
@@ -106,7 +165,19 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     /** Chiude il riquadro, se c'è, prima di aprire il navigatore a tutto schermo da un altro comando. */
     public static void releaseActive(String why) {
         NavWindow n = current == null ? null : current.get();
-        if (n != null) n.release(why);
+        if (n != null) {
+            n.ownFull = true;   // aperto a tutto schermo dal launcher: non è un salto
+            n.release(why);
+        }
+    }
+
+    /** 0.4.9: l'app che sta nel riquadro viene aperta a tutto schermo dall'utente: si chiude il riquadro (non è un salto). */
+    public static void releaseFor(String pkgName) {
+        NavWindow n = current == null ? null : current.get();
+        if (n != null && n.vd != null && pkgName != null && pkgName.equals(n.pkg)) {
+            n.ownFull = true;
+            n.release("app del riquadro aperta a tutto schermo");
+        }
     }
 
     @Override
@@ -134,6 +205,13 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
 
     @Override
     public void onSurfaceTextureUpdated(SurfaceTexture st) {
+        // 1.1.0: il primo fotogramma vuol dire che Android Auto / CarPlay è partito davvero nel riquadro
+        if (projection == null || firstFrame || vd == null) return;
+        firstFrame = true;
+        removeCallbacks(noFrame);
+        Diag.put("aa.finestra", "fonte Launcher · partita · " + nameOf() + " · " + w + "×" + h + " · prima immagine dopo "
+                + (SystemClock.uptimeMillis() - startAt) + " ms");
+        listener.started();
     }
 
     private void start() {
@@ -156,6 +234,8 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             ActivityOptions o = ActivityOptions.makeBasic();
             o.setLaunchDisplayId(id);
+            ownFull = false;
+            navStartAt = SystemClock.uptimeMillis();
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
             Diag.put("pip.prova", "riuscita · " + pkg + " · schermo " + id + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms");
@@ -173,12 +253,18 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         }
     }
 
-    /** 1.0.8 (punto 18): prova di Android Auto / CarPlay nel riquadro. Se non riesce: nessun danno, log e prova spenta. */
+    /**
+     * 1.0.8 (punto 18): Android Auto / CarPlay nel riquadro. 1.1.0: funzione vera. Se non parte entro 3 s (nessuna
+     * immagine) o va in errore: riquadro normale e log; dopo 3 errori di fila HomeView sospende l'opzione fino al
+     * prossimo avvio del launcher.
+     */
     private void startProjection() {
         long t0 = SystemClock.uptimeMillis();
+        startAt = t0;
+        firstFrame = false;
         try {
             DisplayManager dm = (DisplayManager) getContext().getSystemService(Context.DISPLAY_SERVICE);
-            vd = dm.createVirtualDisplay("mg4-aa-prova", w, h, DENSITY, surface,
+            vd = dm.createVirtualDisplay("mg4-aa-riquadro", w, h, DENSITY, surface,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC | DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY
                             | FLAG_DESTROY_CONTENT_ON_REMOVAL);
             int id = vd.getDisplay().getDisplayId();
@@ -188,13 +274,14 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             o.setLaunchDisplayId(id);
             getContext().startActivity(i, o.toBundle());
             current = new java.lang.ref.WeakReference<>(this);
-            Diag.put("aa.finestra", "avviata · metodo schermo virtuale " + id + " (PUBLIC + OWN_CONTENT_ONLY + DESTROY_CONTENT_ON_REMOVAL) · "
-                    + projection.flattenToShortString() + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms");
+            Diag.put("aa.finestra", "fonte Launcher · avviata · schermo virtuale " + id + " · " + projection.flattenToShortString()
+                    + " · " + w + "×" + h + " · " + (SystemClock.uptimeMillis() - t0) + " ms · attesa della prima immagine (3 s)");
+            removeCallbacks(noFrame);
+            postDelayed(noFrame, START_TIMEOUT_MS);
         } catch (Throwable e) {
-            Diag.put("aa.finestra", "non riuscita · " + projection.flattenToShortString() + " · " + e.getClass().getSimpleName()
-                    + (e.getMessage() == null ? "" : ": " + e.getMessage()) + " · " + w + "×" + h + " · prova spenta");
-            release("prova non riuscita");
-            prefs.setAaWindowTest(false);
+            Diag.put("aa.finestra", "fonte Launcher · errore · " + projection.flattenToShortString() + " · " + e.getClass().getSimpleName()
+                    + (e.getMessage() == null ? "" : ": " + e.getMessage()) + " · " + w + "×" + h + " · riquadro normale");
+            release("errore all'avvio");
             listener.refused();
         }
     }
@@ -202,6 +289,8 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     /** Chiude lo schermo virtuale: il navigatore che c'era sopra si chiude con lui, non va a tutto schermo. */
     public void release(String why) {
         removeCallbacks(pauseRelease);
+        removeCallbacks(noFrame);
+        removeCallbacks(jumpCheck);
         if (vd == null) return;
         try {
             vd.release();
@@ -219,6 +308,11 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             if (vd == null && surface != null) start();
         } else {
             postDelayed(pauseRelease, PAUSE_RELEASE_MS);
+            // 0.4.9: il launcher si è nascosto poco dopo l'avvio nel riquadro: si guarda se è il navigatore saltato fuori
+            if (projection == null && vd != null && SystemClock.uptimeMillis() - navStartAt < JUMP_WINDOW_MS) {
+                removeCallbacks(jumpCheck);
+                postDelayed(jumpCheck, JUMP_CHECK_MS);
+            }
         }
     }
 

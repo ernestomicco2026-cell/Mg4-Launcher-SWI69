@@ -224,8 +224,8 @@ public final class BootAccessibility extends AccessibilityService {
         // 0.9.6: avvio sicuro riconfermato a ogni accensione; se la home MG non compare, si apre comunque il launcher
         new Thread(() -> HomeLock.apply(this, "accensione"), "mg4-homelock").start();
         // 0.4.8: telecamera originale controllata all'avvio, e retromarcia senza telecamera nel log
-        new Thread(() -> CameraGuard.ensure(this, "avvio"), "mg4-telecamera").start();
-        CameraGuard.watchReverse(this);
+        OrigCamera.ensureAsync(this, "avvio");
+        OrigCamera.watchReverse(this);
         h.postDelayed(() -> StartGuard.lateCheck(this), 8000);
         h.postDelayed(() -> StartGuard.lateCheck(this), 20000);
     }
@@ -410,12 +410,12 @@ public final class BootAccessibility extends AccessibilityService {
         public void onReceive(Context c, Intent i) {
             String a = i.getAction() == null ? "" : i.getAction();
             Context app = c.getApplicationContext();
-            String pkg = i.getData() == null ? "" : i.getData().getSchemeSpecificPart();
-            if (Intent.ACTION_PACKAGE_REMOVED.equals(a) || Intent.ACTION_PACKAGE_CHANGED.equals(a)) {
-                // 0.4.8: telecamera originale sempre disponibile (si riaccende solo se MG4 360 non c'è)
-                new Thread(() -> CameraGuard.ensure(app, (Intent.ACTION_PACKAGE_REMOVED.equals(a) ? "app tolta " : "app cambiata ") + pkg), "mg4-telecamera").start();
-                if (Intent.ACTION_PACKAGE_REMOVED.equals(a)) return;   // per la home basta PACKAGE_ADDED/REPLACED/CHANGED, come prima
-            }
+            String pkg = i.getData() == null ? "" : String.valueOf(i.getData().getSchemeSpecificPart());
+            // telecamera originale riaccesa se un'app tolta o cambiata l'aveva spenta (solo senza app 360 sostitutive)
+            boolean removed = Intent.ACTION_PACKAGE_REMOVED.equals(a) && !i.getBooleanExtra(Intent.EXTRA_REPLACING, false);
+            if (removed || Intent.ACTION_PACKAGE_CHANGED.equals(a) && OrigCamera.concerns(pkg))
+                OrigCamera.ensureAsync(app, removed ? "app disinstallata (" + pkg + ")" : "app cambiata (" + pkg + ")");
+            if (Intent.ACTION_PACKAGE_REMOVED.equals(a)) return;
             String what = Intent.ACTION_PACKAGE_ADDED.equals(a) ? "app installata"
                     : Intent.ACTION_PACKAGE_REPLACED.equals(a) ? "app aggiornata" : "app cambiata";
             HomeDefault.noteCause(what);
@@ -468,7 +468,7 @@ public final class BootAccessibility extends AccessibilityService {
     @Override
     public void onDestroy() {
         StartGuard.a11yConnected = false;
-        CameraGuard.stopWatching();
+        OrigCamera.stopWatching();
         h.removeCallbacksAndMessages(null);
         if (started) {
             try {

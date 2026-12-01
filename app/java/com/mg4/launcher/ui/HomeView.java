@@ -391,8 +391,9 @@ public final class HomeView extends LinearLayout {
             startVal = (TextView) ((ViewGroup) startBtn).getChildAt(1);
             unlockBtn = chargeButton(c, chargeRow, L.s(R.string.cb_unlock), false, v -> unlockSocket());
             unlockVal = (TextView) ((ViewGroup) unlockBtn).getChildAt(1);
-            // 1.0.6 (issue #37): riscaldamento intelligente della batteria, solo stato (sola lettura)
-            heatBtn = chargeButton(c, chargeRow, L.s(R.string.cb_heat), true, v -> heatInfo());
+            // 1.0.6 (issue #37): riscaldamento intelligente della batteria. 1.1.0 (issue #51): pulsante vero, come i
+            // sedili riscaldati: il tocco accende/spegne con le stesse regole dell'interruttore delle impostazioni
+            heatBtn = chargeButton(c, chargeRow, L.s(R.string.cb_heat), true, v -> heatToggle());
             heatVal = (TextView) ((ViewGroup) heatBtn).getChildAt(1);
             // 1.0.6 (issue #37): nella barra solo i pulsanti scelti (al massimo 5), nell'ordine scelto
             chargeChosen = prefs.chargeBar();
@@ -632,22 +633,43 @@ public final class HomeView extends LinearLayout {
         }
     }
 
-    /** 0.4.6 (punto 11/13): sola lettura per ora: il tocco spiega lo stato, nessun comando all'auto. */
-    private void heatInfo() {
+    private boolean heatBusy;
+
+    /**
+     * 1.1.0 (issue #51): tocco sul pulsante del riscaldamento della batteria = stesso comando dell'interruttore nelle
+     * impostazioni (VehicleClient.setBatteryHeat: solo ad auto ferma, velocità riletta subito prima, rilettura dopo 2 s).
+     * Il messaggio dice il vero: auto non ferma, oppure l'auto non ha accettato il comando. Il launcher non lo accende
+     * mai da solo: solo con questo tocco.
+     */
+    private void heatToggle() {
         VehicleClient.State s = lastVehicle;
         int v = s == null ? Integer.MIN_VALUE : s.batteryHeat;
-        String state = v == 1 ? L.s(R.string.on) : v == Integer.MIN_VALUE ? "—" : L.s(R.string.off);
-        Diag.put("ricarica.riscaldamento", "tocco sul pulsante · valore " + (v == Integer.MIN_VALUE ? "non leggibile" : String.valueOf(v)) + " · nessun comando inviato");
-        Confirm.notice(host.overlay(), t, L.s(R.string.cb_heat_title), state, new String[]{L.s(R.string.cb_heat_msg)}, L.s(R.string.btn_ok), null);
+        if (!VehicleClient.heatValid(v) || heatBusy) return;
+        boolean want = !VehicleClient.heatOn(v);
+        heatBusy = true;
+        enable(heatBtn, false);
+        com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "tocco sul pulsante della home · valore " + v + " ("
+                + (VehicleClient.heatOn(v) ? "acceso" : "spento") + ") · richiesto " + (want ? "acceso" : "spento"));
+        vehicle.setBatteryHeat(want, (val, changed, why) -> {
+            heatBusy = false;
+            enable(heatBtn, true);
+            VehicleClient.State st = lastVehicle;
+            if (st != null) styleChargeButtons(st);
+            if (!changed && why != VehicleClient.HEAT_OTHER)
+                android.widget.Toast.makeText(getContext(), L.s(why == VehicleClient.HEAT_NOT_STOPPED ? R.string.heat_not_changed
+                        : R.string.heat_refused), android.widget.Toast.LENGTH_LONG).show();
+        });
     }
 
     private void styleChargeButtons(VehicleClient.State s) {
         if (chargeRow == null) return;
         boolean ok = s.connected;
-        // 0.4.6 (punto 13): un pulsante non scelto non è nella barra; quelli scelti seguono le regole di sempre
-        boolean heatOk = s.batteryHeat != Integer.MIN_VALUE;
+        // 1.0.6 (issue #37): un pulsante non scelto non è nella barra; quelli scelti seguono le regole di sempre
+        boolean heatOk = VehicleClient.heatValid(s.batteryHeat);
         heatBtn.setVisibility(heatOk ? VISIBLE : GONE);
-        heatVal.setText(!heatOk ? "—" : s.batteryHeat == 1 ? L.s(R.string.on) : L.s(R.string.off));
+        heatVal.setText(!VehicleClient.heatValid(s.batteryHeat) ? "—" : VehicleClient.heatOn(s.batteryHeat) ? L.s(R.string.on) : L.s(R.string.off));
+        // 0.4.9 (issue SWI68 #51): acceso in caldo, come i sedili riscaldati (palette MG4: warm)
+        heatVal.setTextColor(VehicleClient.heatOn(s.batteryHeat) ? t.warm : t.text);
         limitBtn.setVisibility(s.chargeLimitShown ? VISIBLE : GONE);
         limitVal.setText(s.chargeLimitCode >= 1 ? LIMIT_LABELS[s.chargeLimitCode - 1] : "—");
         enable(limitBtn, ok && s.chargeLimitCode >= 1);
@@ -766,9 +788,10 @@ public final class HomeView extends LinearLayout {
     /** 0.4.2 (punto 3): temperatura interna di nuovo come opzione (Impostazioni › Home); "--" se l'auto non la dà. */
     /** 0.4.3: Mostra sempre; Automatico solo se l'auto la fornisce davvero; Nascondi mai. */
     private boolean showInside() {
+        // 1.1.0: solo con un valore valido (niente più "--"): se l'auto non la espone non si mostra
         String m = prefs.insideTempMode();
-        if (Prefs.SHOW_ON.equals(m)) return true;
-        if (!Prefs.SHOW_AUTO.equals(m) || prefs.insideTempMissing()) return false;
+        // 0.4.9 (come la SWI68 1.1.0): "Mostra" vale come Automatico: solo con un valore valido, mai "--"
+        if (Prefs.SHOW_OFF.equals(m) || prefs.insideTempMissing()) return false;
         VehicleClient.State st = lastInsideState;
         return st != null && !Float.isNaN(st.insideTemp) && !st.insideSource.isEmpty();
     }
@@ -807,8 +830,15 @@ public final class HomeView extends LinearLayout {
             statusIcon.setColorFilter(t.sub);
             return;
         }
+        boolean revBefore = wasReverse;
         lastVehicle = s;
-        // 0.4.0: l'autonomia arriva sempre in km; in miglia si converte (prima cambiava solo la scritta)
+        checkReverseCamera(s);
+        // 1.1.0: con la retromarcia AA nel riquadro si chiude, e si riapre quando la si toglie
+        if (revBefore != wasReverse) {
+            updateAaWindow(media.last());
+            updateAaSource(media.last());
+        }
+        // 1.0.0: l'autonomia arriva sempre in km; in miglia si converte (prima cambiava solo la scritta)
         boolean mi = Units.miles(prefs, s.distUnit);
         String km = s.rangeKm > 0 && s.rangeKm < 2000 ? String.valueOf(Units.range(s.rangeKm, mi)) : "—";
         String unit = mi ? "mi" : "km";
@@ -847,7 +877,7 @@ public final class HomeView extends LinearLayout {
         boolean inShow = showInside();
         boolean inOk = !Float.isNaN(s.insideTemp) && !s.insideSource.isEmpty();
         inTv.setVisibility(inShow ? VISIBLE : GONE);
-        if (inShow) inTv.setText(L.f(R.string.inside_temp, inOk ? String.valueOf(Math.round(s.insideTemp)) : "--"));
+        if (inShow && inOk) inTv.setText(L.f(R.string.inside_temp, String.valueOf(Math.round(s.insideTemp))));
         if (inShow && !outOk) outIcon.setVisibility(VISIBLE);
         showTpms(s.tireBar, s.tyreUnitCluster);
         // 0.4.2 (punto 7b): fari accesi sull'auto disegnata (se lo stato non si legge l'auto resta com'è)
@@ -937,7 +967,8 @@ public final class HomeView extends LinearLayout {
         return " · " + (h > 0 ? L.f(R.string.time_h_min, h, m) : L.f(R.string.time_min, m));
     }
 
-    private long progAnchorPos = -1, progAnchorAt, progDur;
+    private long progAnchorPos = -1, progAnchorAt, progDur, progLastReported = -1;
+    private CharSequence progTitle = "";
     private boolean progPlaying;
     private final Runnable progressTick = new Runnable() {
         @Override
@@ -1130,6 +1161,8 @@ public final class HomeView extends LinearLayout {
         styleTab(tabMap, which == TAB_MAP);
         styleTab(tabMedia, which == TAB_MEDIA);
         styleTab(tabPhone, which == TAB_PHONE);
+        updateAaSource(media.last());
+        updateAaWindow(media.last());   // 1.1.0: AA nel riquadro solo con il pannello mappe visibile
     }
 
     private void styleTab(TextView tv, boolean on) {
@@ -1142,6 +1175,7 @@ public final class HomeView extends LinearLayout {
     private View buildMapPanel(Context c) {
         FrameLayout f = new FrameLayout(c);
         mapFrame = f;
+        aaTile = null;
         Bars.MapDecor decor = new Bars.MapDecor(c);
         decor.setColors(t.map, t.road, t.roadMinor);
         f.addView(decor, new FrameLayout.LayoutParams(-1, -1));
@@ -1247,7 +1281,8 @@ public final class HomeView extends LinearLayout {
         cl.setMargins(dp(20 + inset), 0, dp(20), Math.round(dp(70) * Ui.K));
         f.addView(navCard, cl);
         // 1.0.5 (sperimentale): navigatore MG in finestra sopra tutto il pannello, solo da guardare
-        if (prefs.mapPanelWindow() && NavWindow.available(c, prefs)) {
+        // 1.1.0: con Android Auto nel riquadro (Launcher o MG4Link) il navigatore in finestra resta saltato
+        if (!aaPanelActive(c) && prefs.mapPanelWindow() && NavWindow.available(c, prefs)) {
             NavWindow[] nw = new NavWindow[1];
             nw[0] = new NavWindow(c, prefs, new NavWindow.Listener() {
                 @Override
@@ -1259,12 +1294,31 @@ public final class HomeView extends LinearLayout {
                 }
 
                 @Override
+                public void jumped() {
+                    post(() -> {
+                        if (nw[0].getParent() != null) ((ViewGroup) nw[0].getParent()).removeView(nw[0]);
+                        android.widget.Toast.makeText(getContext(), L.s(R.string.pip_jumped), android.widget.Toast.LENGTH_LONG).show();
+                    });
+                }
+
+                @Override
                 public void openFull() {
                     String p = nw[0].pkg();
                     host.launchNavigator(p == null || NavWindow.NAV_PKG.equals(p) ? Prefs.NAV_MG : p);
                 }
             });
             f.addView(nw[0], new FrameLayout.LayoutParams(-1, -1));
+        }
+        // patch 1.0.9-aa: mappa Android Auto (MG4Link) come sorgente del pannello mappe (1.1.0: scelta "MG4Link")
+        if (prefs.aaMap() && AaTile.available(c)) {
+            aaTile = new AaTile(c, t, new AaTile.Listener() {
+                @Override
+                public void openFull() {
+                    media.openProjection();
+                }
+            });
+            f.addView(aaTile, new FrameLayout.LayoutParams(-1, -1));
+            updateAaSource(media.last());
         }
         // pannello stretto (guida a destra, comandi grandi): il riquadro non esce dal pannello
         f.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> {
@@ -2044,23 +2098,57 @@ public final class HomeView extends LinearLayout {
     // ---- 1.0.8 (punto 18): PROVA di Android Auto / CarPlay nel riquadro mappe (spenta di serie) -------------------
     private FrameLayout mapFrame;
     private NavWindow aaWin;
+    /** patch 1.0.9-aa: mappa Android Auto (MG4Link) nel pannello mappe. */
+    private AaTile aaTile;
 
-    /** Con la prova accesa e il telefono collegato, AA/CarPlay va nel riquadro mappe; mai in chiamata o retromarcia. */
+    /**
+     * 1.1.0 (punto 6): errori di fila di Android Auto / CarPlay nel riquadro (indice 0 AA, 1 CarPlay). Dopo 3 l'opzione si
+     * sospende per quel tipo fino al prossimo avvio del launcher (sono statici: durano quanto il processo).
+     */
+    private static final int[] aaFails = new int[2];
+    private static final boolean[] aaSuspended = new boolean[2];
+    /** 1.1.0: dopo un errore si riprova non prima di 30 s (niente riquadro che lampeggia a ogni aggiornamento media). */
+    private static final long[] aaRetryAt = new long[2];
+    private static boolean aaSourceLogged;
+
+    /**
+     * 1.1.0 (punto 6): "Android Auto nel riquadro mappe" = Launcher. Solo con AA (o CarPlay) collegato e il pannello mappe
+     * visibile; mai in chiamata o retromarcia (si chiude e si riapre dopo). Tocco = a tutto schermo; tornando alla home
+     * si rimette nel riquadro.
+     */
     private void updateAaWindow(MediaClient.State m) {
-        if (mapFrame == null) return;
+        if (mapFrame == null || m == null) return;
         VehicleClient.State v = lastVehicle;
         boolean reverse = v != null && v.gear == 2;
         boolean call = inCall();
-        boolean want = prefs.aaWindowTest() && m.deviceType != 0 && !reverse && !call;
+        int type = m.deviceType == MediaClient.DEV_AAUTO ? 0 : m.deviceType == MediaClient.DEV_CARPLAY ? 1 : -1;
+        if (!aaSourceLogged && prefs.aaWindow()) {
+            aaSourceLogged = true;
+            com.mg4.launcher.svc.Diag.put("aa.finestra", "fonte scelta all'avvio: Launcher (schermo virtuale)");
+        }
+        boolean want = prefs.aaWindow() && type >= 0 && !aaSuspended[type] && SystemClock.uptimeMillis() >= aaRetryAt[type]
+                && mapShown() && !reverse && !call && getWindowVisibility() == VISIBLE;
         if (want && aaWin == null) {
             NavWindow[] w = new NavWindow[1];
+            final int ty = type;
             w[0] = new NavWindow(getContext(), prefs, new NavWindow.Listener() {
                 @Override
                 public void refused() {
                     post(() -> {
                         if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
                         if (aaWin == w[0]) aaWin = null;
+                        aaRetryAt[ty] = SystemClock.uptimeMillis() + 30_000;
+                        if (++aaFails[ty] >= 3 && !aaSuspended[ty]) {
+                            aaSuspended[ty] = true;
+                            com.mg4.launcher.svc.Diag.put("aa.finestra", "fonte Launcher · " + (ty == 0 ? "Android Auto" : "CarPlay")
+                                    + ": 3 errori di fila, sospeso fino al prossimo avvio del launcher");
+                        }
                     });
+                }
+
+                @Override
+                public void started() {
+                    aaFails[ty] = 0;
                 }
 
                 @Override
@@ -2075,9 +2163,30 @@ public final class HomeView extends LinearLayout {
         } else if (!want && aaWin != null) {
             NavWindow w = aaWin;
             aaWin = null;
-            w.release(reverse ? "retromarcia" : call ? "chiamata" : m.deviceType == 0 ? "telefono scollegato" : "prova spenta");
+            w.release(reverse ? "retromarcia" : call ? "chiamata" : type < 0 ? "telefono scollegato" : !mapShown() ? "pannello mappe nascosto"
+                    : getWindowVisibility() != VISIBLE ? "home non visibile" : "opzione spenta");
             if (w.getParent() != null) ((ViewGroup) w.getParent()).removeView(w);
         }
+    }
+
+    /** 1.1.0: una delle due fonti di Android Auto nel riquadro è davvero attiva (MG4Link solo se ha il servizio). */
+    private boolean aaPanelActive(Context c) {
+        return prefs.aaWindow() || prefs.aaMap() && AaTile.available(c);
+    }
+
+    /** 1.1.0: pannello mappe davvero sullo schermo (scheda Mappa o pannello laterale). */
+    private boolean mapShown() {
+        return mapFrame != null && mapFrame.isShown();
+    }
+
+    /** 1.1.0: tornando alla home (dopo AA a tutto schermo, retromarcia, chiamata) il riquadro si rimette. */
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (visibility == VISIBLE && media != null) post(() -> {
+            updateAaWindow(media.last());
+            updateAaSource(media.last());
+        });
     }
 
     private boolean inCall() {
@@ -2091,10 +2200,24 @@ public final class HomeView extends LinearLayout {
         }
     }
 
+    /** patch 1.0.9-aa: attiva la mappa Android Auto solo con il telefono collegato e il pannello mappe visibile. */
+    private void updateAaSource(MediaClient.State m) {
+        if (aaTile == null) return;
+        if (!aaSourceLogged) {
+            aaSourceLogged = true;
+            com.mg4.launcher.svc.Diag.put("mappa.aa", "fonte scelta all'avvio: MG4Link (tile)");
+        }
+        VehicleClient.State v = lastVehicle;
+        boolean reverse = v != null && v.gear == VehicleClient.GEAR_REVERSE;
+        boolean want = prefs.aaMap() && m != null && m.deviceType == MediaClient.DEV_AAUTO && mapShown() && !inCall() && !reverse;
+        aaTile.shown(want);
+    }
+
     public void onMedia(MediaClient.State m) {
         boolean radio = m.source == MediaClient.SRC_RADIO;
         appLabel = m.appLabel;
         updateAaWindow(m);
+        updateAaSource(m);
         showSources(m);
         if (!m.title.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno
@@ -2158,13 +2281,23 @@ public final class HomeView extends LinearLayout {
         boolean hasProgress = !radio && m.durationMs > 0;
         progressRow.setVisibility(hasProgress ? VISIBLE : GONE);
         // 1.0.8 (issue #46): tra un aggiornamento e l'altro la barra avanza da sola (ogni secondo, solo se suona)
-        progAnchorPos = m.positionMs;
-        progAnchorAt = SystemClock.uptimeMillis();
+        // 1.1.0 (issue #53): Spotify manda la posizione di rado e a ogni giro ripete quella vecchia (senza l'ora
+        // dell'aggiornamento): se la posizione ricevuta è la stessa di prima, stesso brano e sta suonando, la barra continua
+        // dal punto in cui era arrivata invece di tornare indietro. In pausa si ferma.
+        boolean playingNow = hasProgress && m.playing && m.positionMs >= 0;
+        boolean samePos = playingNow && progPlaying && m.positionMs == progLastReported && m.durationMs == progDur
+                && m.title.contentEquals(progTitle);
+        progLastReported = m.positionMs;
+        progTitle = m.title;
+        if (!samePos) {
+            progAnchorPos = m.positionMs;
+            progAnchorAt = SystemClock.uptimeMillis();
+        }
         progDur = m.durationMs;
-        progPlaying = hasProgress && m.playing && m.positionMs >= 0;
+        progPlaying = playingNow;
         removeCallbacks(progressTick);
         if (hasProgress) {
-            showProgress(m.positionMs);
+            showProgress(samePos ? Math.min(progDur, progAnchorPos + (SystemClock.uptimeMillis() - progAnchorAt)) : m.positionMs);
             if (progPlaying) postDelayed(progressTick, 1000);
         }
         playIcon.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
@@ -2704,8 +2837,7 @@ public final class HomeView extends LinearLayout {
         // l'originale resta nascosto se la configurazione dell'auto dice che non ci sono telecamere.
         Cam360.Target cam = Cam360.resolve(c, prefs);
         camKind = cam.kind;
-        cameraBtn = shortcut(c, 0, cam.label.isEmpty() ? L.s(R.string.app_camera) : cam.label, cam.pkg, cam.cls);
-        camTarget = cam;
+        cameraBtn = shortcut(c, 0, cam.label.isEmpty() ? L.s(R.string.app_camera) : cam.label, cam.pkg, cam.cls, v -> open360(c, cam));
         if (camKind == Cam360.HIDDEN
                 || (camKind == Cam360.ORIGINAL && Boolean.FALSE.equals(VehicleClient.cameraPresent(vehicle.last().cameraConfig))))
             cameraBtn.setVisibility(GONE);
@@ -2876,7 +3008,7 @@ public final class HomeView extends LinearLayout {
     /** Colore icona/testo per stato: 0 spento, 1 acceso (blu), 2 caldo (riscaldamenti, arancio), 3 non disponibile. */
     private int climaFg(int state) {
         switch (state) {
-            case 1: return getContext().getColor(R.color.clima_acceso);
+            case 1: return t.panel;   // 0.4.9 (issue SWI69 #2): "acceso" con i colori del tema del launcher, non blu
             case 2: return getContext().getColor(R.color.clima_caldo);
             case 3: return getContext().getColor(R.color.clima_non_disponibile);
             default: return getContext().getColor(R.color.clima_spento);
@@ -2886,7 +3018,7 @@ public final class HomeView extends LinearLayout {
     /** Colore di sfondo per stato (vedi climaFg). */
     private int climaBg(int state) {
         switch (state) {
-            case 1: return getContext().getColor(R.color.clima_acceso_sfondo);
+            case 1: return t.text;
             case 2: return getContext().getColor(R.color.clima_caldo_sfondo);
             default: return getContext().getColor(R.color.clima_spento_sfondo);
         }
@@ -2909,57 +3041,18 @@ public final class HomeView extends LinearLayout {
         ((ImageView) ((FrameLayout) v).getChildAt(0)).setColorFilter(climaFg(state));
     }
 
-    private Cam360.Target camTarget;
-
-    /**
-     * 0.4.8 (telecamera originale sempre disponibile): tasto 360 premuto. Originale: prima si controlla che l'app originale
-     * sia accesa (e si riaccende se serve, solo senza MG4 360), poi si apre. MG4 360 o un'altra app: si apre quella; se
-     * MG4 360 dopo 3 s non è davanti si apre l'originale. Prima di questa versione la SWI69 apriva sempre l'originale,
-     * anche con MG4 360 o un'altra app scelta. Log tasto360.premuto: cosa ha aperto ed esito.
-     */
-    private void pressCamera() {
-        Cam360.Target cam = camTarget;
-        Context app = getContext().getApplicationContext();
-        if (cam == null || cam.kind == Cam360.ORIGINAL) {
-            new Thread(() -> {
-                String st = com.mg4.launcher.svc.CameraGuard.ensure(app, "tasto 360");
-                post(() -> {
-                    boolean ok = host.openCamera();
-                    com.mg4.launcher.svc.Diag.put("tasto360.premuto", "360 originale · " + (ok ? "aperta" : "NON aperta") + " · " + st);
-                });
-            }, "mg4-telecamera").start();
-            return;
-        }
-        host.launch(cam.pkg, cam.cls);
-        String what = cam.kind == Cam360.MG4 ? "MG4 360 " + cam.pkg : "app " + cam.pkg;
-        com.mg4.launcher.svc.Diag.put("tasto360.premuto", what + " · apertura chiesta");
-        if (cam.kind != Cam360.MG4) return;
-        final String pkg = cam.pkg;
-        postDelayed(() -> {
-            String front = com.mg4.launcher.svc.RetroReturn.front();
-            if (pkg.equals(front)) {
-                com.mg4.launcher.svc.Diag.put("tasto360.premuto", what + " · davanti dopo 3 s");
-                return;
-            }
-            new Thread(() -> {
-                String st = com.mg4.launcher.svc.CameraGuard.ensure(app, "MG4 360 non davanti");
-                post(() -> {
-                    boolean o2 = host.openCamera();
-                    com.mg4.launcher.svc.Diag.put("tasto360.premuto", what + " NON davanti dopo 3 s (davanti " + front + ") · aperta la 360 originale: "
-                            + (o2 ? "sì" : "no") + " · " + st);
-                });
-            }, "mg4-telecamera").start();
-        }, 3000);
-    }
-
     /**
      * Scorciatoia a un'app originale. Se l'attività esatta non c'è si apre l'app principale; se manca anche quella il
      * pulsante resta attenuato e non fa nulla. icon = 0: scritta "360°" al posto dell'icona.
      */
     private View shortcut(Context c, int icon, String desc, String pkg, String cls) {
+        return shortcut(c, icon, desc, pkg, cls, null);
+    }
+
+    /** 1.0.9: tasto con un'azione sua (il 360): non si spegne se l'app non si apre, perché l'azione prova a sistemarla. */
+    private View shortcut(Context c, int icon, String desc, String pkg, String cls, View.OnClickListener own) {
         int size = bs(64, BIG_SHORTCUT);
-        boolean camera = icon == 0;
-        View.OnClickListener l = camera ? v -> pressCamera() : v -> host.launch(pkg, cls);
+        View.OnClickListener l = own != null ? own : v -> host.launch(pkg, cls);
         View f;
         if (icon == 0) {
             TextView tv = Ui.text(c, "360°", bt(25, 34), t.text, Ui.BOLD);   // 0.4.2 (punto 8c): scritta grande e leggibile
@@ -2974,12 +3067,67 @@ public final class HomeView extends LinearLayout {
             f = barIcon(c, icon, t.text, 0, size, bs(30, BIG_ICON - 2), big ? 22 : 18 * Ui.K, desc, l);
         }
         f.setLayoutParams(Ui.margins(Ui.lp(size, size), dp(6), 0, 0, 0));
-        if (camera ? !host.canOpenCamera() : !host.canLaunch(pkg, cls)) {
+        if (own == null && !host.canLaunch(pkg, cls)) {
             f.setAlpha(0.35f);
             f.setClickable(false);
             f.setOnClickListener(null);
         }
         return f;
+    }
+
+    // ---- retromarcia: il controllo "nessuna telecamera dopo 3 s" lo fa OrigCamera dal servizio di accessibilità, che
+    // resta acceso anche quando il launcher non è visibile (in R davanti c'è la telecamera). Qui si segue solo la marcia.
+    private boolean wasReverse;
+
+    private void checkReverseCamera(VehicleClient.State s) {
+        wasReverse = s.gear == VehicleClient.GEAR_REVERSE;
+    }
+
+    /**
+     * 1.0.9: tasto 360. Con la 360 originale prima si controlla che sia davvero attiva (e si riaccende se un'altra app
+     * l'aveva spenta e MG4 360 non c'è). Con MG4 360: se dopo 3 s non è davanti si apre l'originale. Una riga di log a
+     * ogni pressione (barra.tasto360): cosa ha aperto ed esito.
+     */
+    private void open360(Context c, Cam360.Target cam) {
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            String state = cam.kind == Cam360.ORIGINAL ? com.mg4.launcher.svc.OrigCamera.ensure(app, "tasto 360").text()
+                    : com.mg4.launcher.svc.OrigCamera.read(app).text();
+            post(() -> {
+                String what = cam.kind == Cam360.ORIGINAL ? "360 originale" : cam.kind == Cam360.MG4 ? "MG4 360 " + cam.pkg : "app " + cam.pkg;
+                String res;
+                try {
+                    boolean can = host.canLaunch(cam.pkg, cam.cls);
+                    host.launch(cam.pkg, cam.cls);
+                    res = can ? "aperta" : "NON apribile (attività non trovata o spenta)";
+                } catch (Throwable e) {
+                    res = "non aperta: " + e.getClass().getSimpleName();
+                }
+                com.mg4.launcher.svc.Diag.put("barra.tasto360", "premuto → " + what + " · " + res + " · originale " + state);
+                if (cam.kind != Cam360.MG4) return;
+                postDelayed(() -> new Thread(() -> {
+                    String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
+                    if (cam.pkg.equals(top)) return;
+                    // nel frattempo è partita la retrocamera (o c'è già un'altra telecamera davanti): non si apre niente sopra
+                    if (com.mg4.launcher.svc.OrigCamera.isAnyCamera(app, top)) return;
+                    VehicleClient.State v = lastVehicle;
+                    if (v != null && v.gear == VehicleClient.GEAR_REVERSE) return;
+                    boolean orig = com.mg4.launcher.svc.OrigCamera.read(app).installed;
+                    post(() -> {
+                        String r2;
+                        if (!orig) r2 = "originale assente";
+                        else try {
+                            boolean can = host.canLaunch(Cam360.ORIG_PKG, Cam360.ORIG_CLS);
+                            host.launch(Cam360.ORIG_PKG, Cam360.ORIG_CLS);
+                            r2 = can ? "aperta la 360 originale" : "360 originale NON apribile";
+                        } catch (Throwable e) {
+                            r2 = "360 originale non aperta: " + e.getClass().getSimpleName();
+                        }
+                        com.mg4.launcher.svc.Diag.put("barra.tasto360", "MG4 360 non davanti dopo 3 s (davanti " + top + ") → " + r2);
+                    });
+                }, "mg4-tasto360").start(), 3000);
+            });
+        }, "mg4-tasto360").start();
     }
 
     // =========================================================================================
@@ -3396,6 +3544,11 @@ public final class HomeView extends LinearLayout {
             card.setLayoutParams(new FrameLayout.LayoutParams(Math.max(dp(300), Math.min(tp(660), available)), -2));
             climateScroll = new android.widget.ScrollView(c);
             climateScroll.setFillViewport(false);
+            // 0.4.9 (issue SWI69 #2): niente barra di scorrimento sopra le caselle (le faceva sembrare spostate a destra);
+            // se il riquadro non ci sta, il bordo che sfuma dice che si può scorrere
+            climateScroll.setVerticalScrollBarEnabled(false);
+            climateScroll.setVerticalFadingEdgeEnabled(true);
+            climateScroll.setFadingEdgeLength(dp(24));
             LinearLayout body = Ui.column(c);
             climateScroll.addView(body, new android.widget.ScrollView.LayoutParams(-1, -2));
             card.addView(climateScroll, new LayoutParams(-1, -2));
@@ -3426,7 +3579,7 @@ public final class HomeView extends LinearLayout {
 
         private void climateSection(Context c, LinearLayout body, int text) {
             TextView label = Ui.text(c, L.s(text).toUpperCase(L.locale()), 14, t.sub, Ui.MEDIUM);
-            body.addView(label, Ui.margins(new LayoutParams(-1, -2), 0, dp(18), 0, dp(10)));
+            body.addView(label, Ui.margins(new LayoutParams(-1, -2), 0, dp(14), 0, dp(8)));
         }
 
         private void buildTiles(Context c) {
@@ -3458,7 +3611,7 @@ public final class HomeView extends LinearLayout {
         /** Casella: scritta grande o icona, nome, stato sotto (Accesa / Spento / Livello 2) e, per Comfort, le tacche. */
         private void addTile(Context c, String id, String text, int icon, String name, View.OnClickListener l) {
             int w = big ? dp(210) : tp(185), h = big ? dp(256) : tp(228);
-            if (expandedClimate) { w = tp(170); h = tp(132); }
+            if (expandedClimate) { w = tp(170); h = tp(112); }   // 0.4.9 (issue SWI69 #2): tre righe intere sopra la barra
             FrameLayout f = new FrameLayout(c);
             f.setContentDescription(name);
             f.setClickable(true);
@@ -3566,21 +3719,23 @@ public final class HomeView extends LinearLayout {
                     v.setBackground(new android.graphics.drawable.RippleDrawable(
                             android.content.res.ColorStateList.valueOf(t.day ? 0x22000000 : 0x33FFFFFF), g, null));
                 } else {
-                    // Clima (ac/auto/recirc/sbrinamento) e Comfort (sedili/volante): colori ufficiali MG4 Clima 1.4.0.
-                    // Clima = acceso (blu); Comfort = caldo (arancio) quando il riscaldamento è a un livello > 0.
-                    // "caldo" (arancio): riscaldamenti e sbrinamento; "acceso" (blu): A/C, AUTO, ricircolo
+                    // Clima (ac/auto/recirc/sbrinamento) e Comfort (sedili/volante).
+                    // "caldo" (arancio MG4): riscaldamenti e sbrinamento, come prima.
+                    // 0.4.9 (issue SWI69 #2): "acceso" (A/C, AUTO, ricircolo, direzioni dell'aria) non più blu MG4 Clima ma
+                    // con i colori del tema del launcher, come le caselle di Guida: sfondo del testo, scritte del pannello.
                     boolean heatTile = id.equals("seatL") || id.equals("seatR") || id.equals("wheel") || id.equals("defrostF") || id.equals("defrostR");
                     int cs = state < 0 ? 3 : !on ? 0 : heatTile ? 2 : 1;
-                    int fg = climaFg(cs);
+                    boolean themed = cs == 1;
+                    int fg = themed ? t.panel : climaFg(cs);
                     v.setAlpha(1f);
                     android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
                     g.setCornerRadius(rad);
-                    g.setColor(climaBg(cs));
-                    if (cs == 1 || cs == 2) g.setStroke(dp(3), fg);
+                    g.setColor(themed ? t.text : climaBg(cs));
+                    if (cs == 2) g.setStroke(dp(3), fg);
                     if (tag[1] instanceof TextView) ((TextView) tag[1]).setTextColor(fg);
                     else ((ImageView) tag[1]).setColorFilter(fg, android.graphics.PorterDuff.Mode.SRC_IN);
-                    nm.setTextColor(t.text);
-                    st.setTextColor(fg);
+                    nm.setTextColor(themed ? t.panel : t.text);
+                    st.setTextColor(themed ? (t.panel & 0x00FFFFFF) | 0xB3000000 : fg);
                     LinearLayout notches = (LinearLayout) tag[4];
                     for (int i = 0; i < notches.getChildCount(); i++) {
                         notches.getChildAt(i).setBackground(Ui.round(i < level ? fg : t.track, dp(3)));

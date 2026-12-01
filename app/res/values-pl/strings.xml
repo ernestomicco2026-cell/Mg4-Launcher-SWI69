@@ -63,7 +63,7 @@
     <string name="set_diag_sub" formatted="false">Wartości odczytane z samochodu i ostatnie błędy</string>
     <string name="set_diag_title" formatted="false">Diagnostyka usług samochodu</string>
     <string name="set_home_card" formatted="false">PANEL SAMOCHODU</string>
-    <string name="set_inside_sub" formatted="false">Pod zewnętrzną; „--”, jeśli samochód jej nie podaje</string>
+    <string name="set_inside_sub" formatted="false">Pod zewnętrzną, tylko jeśli samochód naprawdę ją podaje (wiele nie podaje)</string>
     <string name="set_language" formatted="false">JĘZYK</string>
     <string name="set_menu_title" formatted="false">Ustawienia</string>
     <string name="set_open_original" formatted="false">Otwórz oryginalny ekran MG</string>
@@ -563,9 +563,6 @@
     <string name="set_swipe_back_sub" formatted="false">W innych aplikacjach przesuń w górę od dolnej krawędzi ekranu, aby wrócić do launchera</string>
     <string name="chk_batt_heat" formatted="false">Ogrzewanie akumulatora</string>
     <string name="theme_src" formatted="false">Motyw automatyczny</string>
-    <string name="theme_src_sub" formatted="false">Tylko światła: ciemny, gdy światła są włączone, o każdej porze</string>
-    <string name="theme_src_lights_time" formatted="false">Światła i pora dnia</string>
-    <string name="theme_src_lights" formatted="false">Tylko światła</string>
     <string name="set_top_swipe" formatted="false">Zezwalaj na przesunięcie z góry na pełnym ekranie</string>
     <string name="set_top_swipe_sub" formatted="false">Przesunięcie w dół od górnej krawędzi otwiera panel z jasnością, który potem sam się zamyka</string>
     <string name="set_charge_pick" formatted="false">Przyciski paska ładowania</string>
@@ -574,7 +571,7 @@
     <string name="set_charge_pick_wait" formatted="false">Samochód nie jest jeszcze połączony, więc nie wiadomo, które przyciski obsługuje. Spróbuj ponownie za chwilę.</string>
     <string name="cb_heat" formatted="false">Grzanie baterii</string>
     <string name="cb_heat_title" formatted="false">Inteligentne grzanie baterii</string>
-    <string name="cb_heat_msg" formatted="false">Zmienia się w Ustawieniach → Ładowanie (tylko na postoju) albo w Ustawieniach pojazdu → Zarządzanie ładowaniem.</string>
+    <string name="cb_heat_msg" formatted="false">Na razie launcher tylko odczytuje stan i nie wysyła poleceń do samochodu. Zmienia się to w Ustawieniach pojazdu → Zarządzanie ładowaniem.</string>
     <string name="news_v046_1" formatted="false">Android Auto, pamięć USB i radio działają normalnie po uruchomieniu · Wyłączanie auta w ustawieniach (tylko na P)</string>
     <string name="news_v046_2" formatted="false">Animacja ładowania: przycisk Symuluj ładowanie i szybsze przygotowanie · panel auta można ukryć</string>
     <string name="news_v046_3" formatted="false">Android Auto i CarPlay wśród źródeł z tytułem i wykonawcą · większe napisy utworu i stacji · przyciski następny/poprzedni na kierownicy</string>
@@ -641,7 +638,6 @@
     <string name="set_units" formatted="false">JEDNOSTKI</string>
     <string name="set_charge_card" formatted="false">ŁADOWANIE</string>
     <string name="set_battery_card" formatted="false">BATERIA</string>
-    <string name="set_bheat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju.</string>
     <string name="heat_not_changed" formatted="false">Grzanie baterii nie zmienione (samochód musi stać)</string>
     <string name="gest_swipe_title" formatted="false">MG4 Swipe jest aktywny</string>
     <string name="gest_swipe_sub" formatted="false">Dopóki MG4 Swipe jest aktywny, gesty launchera są wyłączone, żeby się nie gryzły. Jego usługa pozostaje nietknięta.</string>
@@ -662,8 +658,6 @@
     <string name="gest_quick_sub" formatted="false">Przesuń od lewej krawędzi: duże przyciski launcher jako ekran główny, motyw, LKA, One Pedal i Wyłącz samochód</string>
     <string name="gest_back" formatted="false">Pływający przycisk Wstecz</string>
     <string name="gest_back_sub" formatted="false">Przycisk Wstecz nad innymi aplikacjami: przeciągnij go, gdzie chcesz, pozycja zostaje</string>
-    <string name="aa_window_test" formatted="false">Test: Android Auto / CarPlay w oknie</string>
-    <string name="aa_window_test_sub" formatted="false">Eksperymentalne, domyślnie wyłączone: przy podłączonym telefonie próbuje umieścić AA/CarPlay w panelu mapy. Nigdy podczas rozmowy ani cofania.</string>
     <string name="news_v108_1" formatted="false">Ustawienia w 8 sekcjach · testy i diagnostyka w System → Testy i diagnostyka</string>
     <string name="news_v108_2" formatted="false">Gesty od krawędzi, szybkie menu i panel od góry (w Ustawienia → Gesty) · LKA i One Pedal także w czasie jazdy</string>
     <string name="news_v108_3" formatted="false">Koniec z pytaniem „Zawsze / Tylko raz” · radio nie startuje już pod Android Auto · źródło Aplikacja odtwarzająca</string>
@@ -672,4 +666,21 @@
     <string name="news_v048_2" formatted="false">Gesty od krawędzi, szybkie menu i panel od góry (w Ustawienia → Gesty) · LKA i One Pedal także w czasie jazdy</string>
     <string name="news_v048_3" formatted="false">Koniec z pytaniem „Zawsze / Tylko raz” · radio nie startuje już pod Android Auto · źródło Aplikacja odtwarzająca</string>
     <string name="tp_nav_voice" formatted="false">Głośność głosu nawigacji</string>
+    <string name="heat_refused" formatted="false">Samochód nie przyjął polecenia: możesz to zmienić w oryginalnej aplikacji</string>
+    <string name="set_bheat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.</string>
+    <string name="theme_src_sub" formatted="false">Decyduje słońce: w dzień pozostaje jasno nawet przy włączonych światłach; przy nisko położonym słońcu włączone światła przyspieszają noc; po zachodzie słońca jest ciemno. W tunelu ciemnieje tylko wtedy, gdy czujnik światła samochodu jest wiarygodny.</string>
+    <string name="aa_panel" formatted="false">Android Auto w panelu mapy</string>
+    <string name="aa_panel_sub" formatted="false">Przy podłączonym telefonie pokazuje Android Auto (lub CarPlay) w panelu mapy; dotknięcie otwiera go na pełnym ekranie. Nigdy podczas rozmowy ani na biegu wstecznym.</string>
+    <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto lub CarPlay w panelu, z launchera. MG4Link: mapa Android Auto dostarczana przez MG4Link. Dotknięcie otwiera pełny ekran; nigdy podczas rozmowy ani na biegu wstecznym.</string>
+    <string name="aa_panel_launcher" formatted="false">Z launchera</string>
+    <string name="aa_tile_label" formatted="false">Android Auto</string>
+    <string name="tp_wifi" formatted="false">Wi-Fi</string>
+    <string name="tp_bluetooth" formatted="false">Bluetooth</string>
+    <string name="tp_hotspot" formatted="false">Hotspot Wi-Fi</string>
+    <string name="tp_data" formatted="false">Dane mobilne</string>
+    <string name="news_v049_1" formatted="false">Inteligentne grzanie baterii: wcześniej wyglądało na włączone, gdy było wyłączone. Teraz stan jest poprawny, a launcher nigdy nie włącza go sam</string>
+    <string name="news_v049_2" formatted="false">Motyw automatyczny według słońca: w dzień pozostaje jasny nawet przy włączonych światłach</string>
+    <string name="news_v049_3" formatted="false">Android Auto w panelu mapy, z launchera lub przez MG4Link: Ustawienia → Multimedia i nawigacja</string>
+    <string name="news_v049_4" formatted="false">Panel z góry z Wi-Fi, Bluetooth, hotspotem i danymi mobilnymi, jeśli samochód pozwala nimi sterować</string>
+    <string name="pip_jumped" formatted="false">Nawigacja wyszła z panelu i przeszła na pełny ekran: nawigacja w oknie została wyłączona dla tej aplikacji</string>
 </resources>
