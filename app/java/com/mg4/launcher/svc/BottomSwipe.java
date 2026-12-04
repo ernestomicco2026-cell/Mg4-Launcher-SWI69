@@ -86,16 +86,33 @@ public final class BottomSwipe {
     }
 
     /**
-     * 0.5.0 (decisione di Ernesto del 04/12): il gesto dal bordo basso si accende per tutti, una volta sola (anche a chi
-     * aggiorna); l'avviso con il modo per spegnerlo è nelle novità della 0.5.0. Con MG4 Swipe attiva resta spento da solo.
-     * Chi poi lo spegne in Impostazioni → Gesti lo trova spento.
+     * Decisione di Ernesto del 04/12 (uguale alle 4 varianti): gesto dal bordo basso ACCESO DI SERIE anche per chi aggiorna
+     * e non l'aveva mai scelto; chi l'aveva spento a mano lo trova spento. Avviso nelle novità. Con MG4 Swipe attiva resta
+     * spento da solo (hiddenWhy).
+     * <p>
+     * 0.5.2: la 0.5.1 lo accendeva a tutti, anche a chi l'aveva spento a mano. Ora la chiave "scorriPerTornare" salvata
+     * vuol dire "scelta dell'utente" e si rispetta. Unica eccezione: la 0.5.0 SWI69 scriveva da sola "spento" a chi
+     * aggiornava (senza la chiave "gestoBordoAcceso050" ma con il viaggio già contato): quel valore non è una scelta.
+     * Chi è passato dalla 0.5.1 ha già "gestoBordoAcceso050" e non si tocca più.
      */
     private static void defaultForNewInstall(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
         if (sp.getBoolean("gestoBordoAcceso050", false)) return;
+        boolean had = sp.contains("scorriPerTornare");
+        boolean from050 = had && sp.contains("viaggioNumero");   // scritto dalla 0.5.0, non dall'utente
+        boolean chosen = had && !from050;
         boolean before = sp.getBoolean("scorriPerTornare", false);
-        sp.edit().putBoolean("scorriPerTornare", true).putBoolean("gestoBordoAcceso050", true).apply();
-        Diag.put("home.gesto", "0.5.0: gesto dal bordo basso acceso per tutti (prima " + (before ? "acceso" : "spento") + "), avviso nelle novità");
+        android.content.SharedPreferences.Editor e = sp.edit().putBoolean("gestoBordoAcceso050", true);
+        if (!chosen) e.putBoolean("scorriPerTornare", true);
+        e.apply();
+        Diag.put("home.gesto", "opzione bordo basso: " + (chosen ? "scelta a mano, lasciata " + (before ? "accesa" : "spenta")
+                : "accesa di serie (" + (had ? "valore scritto dalla 0.5.0" : "mai scelta") + ")") + ", avviso nelle novità");
+    }
+
+    /** Per il Controllo funzioni: com'è nata l'opzione (scelta a mano o di serie). */
+    public static String optionOrigin(Context c) {
+        android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+        return sp.getBoolean("gestoBordoAcceso050", false) ? "regola di serie applicata" : "regola di serie non ancora applicata";
     }
 
     public static String lastShownOver() {

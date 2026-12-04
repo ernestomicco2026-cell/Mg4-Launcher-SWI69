@@ -914,7 +914,6 @@ public final class VehicleClient {
             int bp = Rpc.callInt(v, VS, VS_GET_PEDAL);
             s.pedal = held(K_PEDAL, bp >= 0 && bp <= 2 ? bp : -1, now);
             // 0.5.0 (porting SWI68 1.2.0 punto 10): modalità, recupero e voci Custom (valori fuori scala = non disponibile)
-            if (com.mg4.launcher.Parte2.ON) {
             int dm = Rpc.callInt(v, VS, VS_GET_DRIVE_MODE);
             s.driveMode = held(K_DRIVE, driveValid(DRV_MODE, dm) ? dm : -1, now);
             int rg = Rpc.callInt(v, VS, VS_GET_REGEN);
@@ -928,7 +927,6 @@ public final class VehicleClient {
             Diag.put("assistenza.guida", "ACC/TJA " + at + ", pedale " + bp);
             Diag.putQuiet("guida.stato", "modalità " + dm + " · recupero " + rg + " (getRegenerativeLevelEnable " + rd + ")"
                     + " · potenza " + pw + " · sterzo " + sg + " · pedale " + bp);
-            }
         } catch (Exception e) {
             Diag.put("assistenza.guida", "non leggibile: " + e);
         }

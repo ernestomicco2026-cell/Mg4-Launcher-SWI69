@@ -127,6 +127,7 @@ public final class SelfCheck {
         // 1.2.0 (punto 15): un controllo per ogni novità della versione
         l.add(new Item("appRapide", R.string.chk_quick_apps));
         l.add(new Item("gestoBordo", R.string.chk_swipe));
+        l.add(new Item("tastiStella", R.string.chk_star));   // 0.5.2: tasti ★ esclusi, si controlla che non ci sia niente
         l.add(new Item("guida", R.string.chk_drive));
         l.add(new Item("profili", R.string.chk_profiles));
         l.add(new Item("quadro", R.string.chk_cluster));
@@ -366,14 +367,19 @@ public final class SelfCheck {
                 set(it, ok == Math.min(n, qa.size()) && ok > 0 ? OK : FAIL, "numero " + n + " · apribili " + ok + " · " + sb, ok + "/" + n);
                 break;
             }
+            case "tastiStella": {
+                // 0.5.2 (decisione di Ernesto): tasti ★ del volante esclusi per ora: nessun servizio, nessuna voce
+                set(it, ABSENT, "esclusi in questa versione: nessun servizio dei tasti ★ attivo", "");
+                break;
+            }
             case "gestoBordo": {
                 // 1.2.0 (punto 9): striscia del bordo basso come finestra del launcher
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
-                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta", ""); break; }
+                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta (" + BottomSwipe.optionOrigin(c) + ")", ""); break; }
                 if (EdgeGestures.mg4SwipeActive(c)) { set(it, ABSENT, "MG4 Swipe attiva: il gesto del launcher resta spento", ""); break; }
                 if (BottomSwipe.addFailed()) { set(it, FAIL, "striscia non creata (" + BottomSwipe.TYPE_NAME + ")", ""); break; }
                 String over = BottomSwipe.lastShownOver();
-                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
+                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "opzione accesa (" + BottomSwipe.optionOrigin(c) + ") · striscia creata (" + BottomSwipe.TYPE_NAME + ")"
                         + (over.isEmpty() ? " · non ancora mostrata sopra un'altra app" : " · ultima volta attiva sopra " + over)
                         : "striscia non ancora mostrata (launcher sempre davanti)", "");
                 break;

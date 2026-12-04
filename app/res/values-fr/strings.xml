@@ -34,7 +34,7 @@
     <string name="sec_bar" formatted="false">Barre et boutons</string>
     <string name="sec_bar_sub" formatted="false">Barre, boutons groupés, bouton 360</string>
     <string name="sec_logos" formatted="false">Radio et logos</string>
-    <string name="sec_logos_sub" formatted="false">Pays des logos, paquets</string>
+    <string name="sec_logos_sub" formatted="false">Pays des logos, paquets, dossier personnel</string>
     <string name="sec_look" formatted="false">Apparence</string>
     <string name="sec_look_sub" formatted="false">Thème, taille, langue</string>
     <string name="sec_launch" formatted="false">Démarrage et applis</string>
@@ -805,4 +805,7 @@
     <string name="news_v050_2" formatted="false">Nouvelle section Conduite : mode de conduite, récupération, réglages Custom et profils de conduite (Réglages → Conduite)</string>
     <string name="news_v050_3" formatted="false">Geste depuis le bord inférieur activé : glissez vers le haut à gauche pour revenir, à droite pour l\'accueil. À désactiver dans Réglages → Gestes</string>
     <string name="news_v050_4" formatted="false">Applis rapides à côté de Carte/Média (de 0 à 3) et applis dans le panneau de carte pilotables au toucher</string>
+    <string name="set_logos_usb" formatted="false">Dossier de logos personnels</string>
+    <string name="set_logos_usb_sub" formatted="false">Mets MG4Launcher/loghi/&lt;code pays&gt;.zip sur une clé USB : il s\'installe seul, sans internet</string>
+    <string name="chk_star" formatted="false">Touches ★ du volant</string>
 </resources>

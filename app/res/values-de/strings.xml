@@ -34,7 +34,7 @@
     <string name="sec_bar" formatted="false">Leiste und Tasten</string>
     <string name="sec_bar_sub" formatted="false">Leiste, gruppierte Tasten, 360-Taste</string>
     <string name="sec_logos" formatted="false">Radio und Logos</string>
-    <string name="sec_logos_sub" formatted="false">Logo-Land, Pakete</string>
+    <string name="sec_logos_sub" formatted="false">Logo-Land, Pakete, persönlicher Ordner</string>
     <string name="sec_look" formatted="false">Darstellung</string>
     <string name="sec_look_sub" formatted="false">Design, Größe, Sprache</string>
     <string name="sec_launch" formatted="false">Start und Apps</string>
@@ -805,4 +805,7 @@
     <string name="news_v050_2" formatted="false">Neuer Bereich Fahren: Fahrmodus, Rekuperation, Custom-Einstellungen und Fahrprofile (Einstellungen → Fahren)</string>
     <string name="news_v050_3" formatted="false">Wischgeste vom unteren Rand jetzt an: links nach oben wischen für Zurück, rechts für den Startbildschirm. Ausschalten unter Einstellungen → Gesten</string>
     <string name="news_v050_4" formatted="false">Schnell-Apps neben Karte/Medien (0 bis 3) und Apps im Kartenfeld, die sich per Berührung steuern lassen</string>
+    <string name="set_logos_usb" formatted="false">Persönlicher Logo-Ordner</string>
+    <string name="set_logos_usb_sub" formatted="false">Lege MG4Launcher/loghi/&lt;Ländercode&gt;.zip auf einen USB-Stick: es installiert sich selbst, ohne Internet</string>
+    <string name="chk_star" formatted="false">★-Tasten am Lenkrad</string>
 </resources>

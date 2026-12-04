@@ -85,9 +85,9 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         });
         media = new MediaClient(this);
         media.setVehicle(vehicle);   // 1.2.0 (issue #55): la ripresa parte solo ad auto accesa
-        if (Parte2.ON) com.mg4.launcher.svc.DriveProfiles.start(this, vehicle);   // 1.2.0 (punto 11): profili di guida
+        com.mg4.launcher.svc.DriveProfiles.start(this, vehicle);   // 1.2.0 (punto 11): profili di guida
         com.mg4.launcher.svc.BottomSwipe.start(this);   // 1.2.0 (punto 9): striscia del bordo basso, finestra del launcher
-        if (Parte2.ON) com.mg4.launcher.svc.ClusterModule.start(this);   // 1.2.0 (punto 13): modulo nel quadro (spento di serie)
+        com.mg4.launcher.svc.ClusterModule.start(this);   // 1.2.0 (punto 13): modulo nel quadro (spento di serie)
         nav = new NavClient(this);
         updater = new Updater(this);
         logs = new com.mg4.launcher.svc.LogUploader(this);
@@ -515,6 +515,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.5.2":
             case "0.5.1":
             case "0.5.0":
                 return new int[]{R.string.news_v050_1, R.string.news_v050_2, R.string.news_v050_3, R.string.news_v050_4};

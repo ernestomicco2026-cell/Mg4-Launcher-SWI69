@@ -34,7 +34,7 @@
     <string name="sec_bar" formatted="false">Bar and buttons</string>
     <string name="sec_bar_sub" formatted="false">Bar, grouped buttons, 360 button</string>
     <string name="sec_logos" formatted="false">Radio and logos</string>
-    <string name="sec_logos_sub" formatted="false">Logo country, packs</string>
+    <string name="sec_logos_sub" formatted="false">Logo country, packs, personal folder</string>
     <string name="sec_look" formatted="false">Appearance</string>
     <string name="sec_look_sub" formatted="false">Theme, size, language</string>
     <string name="sec_launch" formatted="false">Startup and apps</string>
@@ -805,4 +805,7 @@
     <string name="news_v050_2" formatted="false">New Driving section: drive mode, regeneration, Custom settings and driving profiles (Settings → Driving)</string>
     <string name="news_v050_3" formatted="false">Bottom-edge gesture now on: swipe up on the left to go back, on the right for the home screen. Turn it off in Settings → Gestures</string>
     <string name="news_v050_4" formatted="false">Quick apps next to Map/Media (0 to 3) and apps in the map panel you can control by touch</string>
+    <string name="set_logos_usb" formatted="false">Personal logos folder</string>
+    <string name="set_logos_usb_sub" formatted="false">Put MG4Launcher/loghi/&lt;country code&gt;.zip on a USB stick: it installs by itself, without internet</string>
+    <string name="chk_star" formatted="false">Steering wheel ★ keys</string>
 </resources>

@@ -34,7 +34,7 @@
     <string name="sec_bar" formatted="false">Pasek i przyciski</string>
     <string name="sec_bar_sub" formatted="false">Pasek, pogrupowane przyciski, przycisk 360</string>
     <string name="sec_logos" formatted="false">Radio i logo</string>
-    <string name="sec_logos_sub" formatted="false">Kraj logo, pakiety</string>
+    <string name="sec_logos_sub" formatted="false">Kraj logo, pakiety, folder osobisty</string>
     <string name="sec_look" formatted="false">Wygląd</string>
     <string name="sec_look_sub" formatted="false">Motyw, rozmiar, język</string>
     <string name="sec_launch" formatted="false">Uruchamianie i aplikacje</string>
@@ -805,4 +805,7 @@
     <string name="news_v050_2" formatted="false">Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)</string>
     <string name="news_v050_3" formatted="false">Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty</string>
     <string name="news_v050_4" formatted="false">Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem</string>
+    <string name="set_logos_usb" formatted="false">Folder osobistych logo</string>
+    <string name="set_logos_usb_sub" formatted="false">Umieść MG4Launcher/loghi/&lt;kod kraju&gt;.zip na pamięci USB: instaluje się sam, bez internetu</string>
+    <string name="chk_star" formatted="false">Przyciski ★ na kierownicy</string>
 </resources>

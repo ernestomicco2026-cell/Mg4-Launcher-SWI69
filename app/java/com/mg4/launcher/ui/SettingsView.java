@@ -209,9 +209,7 @@ public final class SettingsView extends FrameLayout {
     private void buildMenu() {
         Context c = getContext();
         menuItems.removeAllViews();
-        if (!visible(section)) section = SEC_CAR;
         for (int i = 0; i < SEC_NAME.length; i++) {
-            if (!visible(i)) continue;   // 0.5.0: Guida solo con la parte 2
             final int idx = i;
             boolean on = i == section;
             FrameLayout item = new FrameLayout(c);
@@ -254,25 +252,13 @@ public final class SettingsView extends FrameLayout {
         }
     }
 
-    /** 0.5.0: sezioni mostrate nel menu (Guida solo con la parte 2). */
-    private static boolean visible(int sec) {
-        return sec != SEC_DRIVE || com.mg4.launcher.Parte2.ON;
-    }
-
-    /** Posizione nel menu di una sezione (le sezioni nascoste non hanno una voce). */
-    private static int menuIndex(int sec) {
-        int n = 0;
-        for (int i = 0; i < sec; i++) if (visible(i)) n++;
-        return n;
-    }
-
     /**
      * Adatta l'altezza delle voci allo spazio che resta sopra il riquadro aggiornamenti: se le 7 sezioni ci stanno
      * tutte si vedono senza scorrere; altrimenti restano ad altezza minima e il menu scorre.
      */
     private void fitMenu() {
         int avail = menuScroll.getHeight();
-        int n = menuIndex(SEC_NAME.length);
+        int n = SEC_NAME.length;
         float perDp = (avail / (float) dp(1) - (n - 1) * ITEM_GAP_DP) / n;
         int want = Math.max(ITEM_MIN_DP, Math.min(ITEM_MAX_DP, (int) perDp));
         if (want == itemDp) return;
@@ -285,7 +271,7 @@ public final class SettingsView extends FrameLayout {
 
     /** Fa scorrere il menu quanto basta perché la sezione selezionata sia tutta visibile. */
     private void revealSelected() {
-        View it = menuItems.getChildAt(menuIndex(section));
+        View it = menuItems.getChildAt(section);
         if (it == null) return;
         int vh = menuScroll.getHeight(), sy = menuScroll.getScrollY(), pad = dp(8);
         if (it.getTop() < sy) menuScroll.scrollTo(0, Math.max(0, it.getTop() - pad));
@@ -364,7 +350,6 @@ public final class SettingsView extends FrameLayout {
 
     private void showSection(int s) {
         Context c = getContext();
-        if (!visible(s)) s = section = SEC_CAR;   // 0.5.0: sezione nascosta (Guida senza la parte 2)
         if (s != SEC_SYSTEM && !(s == SEC_DRIVE && sub == SUB_PROFILE)) sub = SUB_NONE;   // sottomenu: Sistema, e il profilo in Guida
         int key = s + sub * 100;
         int keep = 0;
@@ -1286,6 +1271,11 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_logos_state), st.toString(), btns, true));
         col.addView(card, topFull(14));
 
+        // 0.5.2 (allineata alla SWI68): cartella loghi personali - solo informativa, l'installazione è automatica
+        col.addView(label(c, L.s(R.string.set_logos_usb)), top(30));
+        LinearLayout uc = card(c);
+        uc.addView(row(c, L.s(R.string.set_logos_usb), L.s(R.string.set_logos_usb_sub), spacer0(c), true));
+        col.addView(uc, topFull(14));
     }
 
     /** "Cambia" (elenco dei paesi) e, dalla 0.9.6, "Codice" per scrivere a mano un paese qualsiasi (es. US, NZ). */

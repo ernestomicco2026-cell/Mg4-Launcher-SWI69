@@ -34,7 +34,7 @@
     <string name="sec_bar" formatted="false">Barra e pulsanti</string>
     <string name="sec_bar_sub" formatted="false">Barra, pulsanti raggruppati, tasto 360</string>
     <string name="sec_logos" formatted="false">Radio e loghi</string>
-    <string name="sec_logos_sub" formatted="false">Paese dei loghi, pacchetti</string>
+    <string name="sec_logos_sub" formatted="false">Paese dei loghi, pacchetti, cartella personale</string>
     <string name="sec_look" formatted="false">Aspetto</string>
     <string name="sec_look_sub" formatted="false">Tema, dimensione, lingua</string>
     <string name="sec_launch" formatted="false">Avvio e app</string>
@@ -805,4 +805,7 @@
     <string name="news_v050_2" formatted="false">Nuova sezione Guida: modalità di guida, recupero, voci Custom e profili di guida (Impostazioni → Guida)</string>
     <string name="news_v050_3" formatted="false">Gesto dal bordo basso ora acceso: scorri in su a sinistra per tornare indietro, a destra per la home. Si spegne in Impostazioni → Gesti</string>
     <string name="news_v050_4" formatted="false">App rapide accanto a Mappa/Media (da 0 a 3) e app nel riquadro mappe che si comandano col tocco</string>
+    <string name="set_logos_usb" formatted="false">Cartella loghi personali</string>
+    <string name="set_logos_usb_sub" formatted="false">Metti MG4Launcher/loghi/&lt;codice paese&gt;.zip su una chiavetta USB: si installa da solo, senza internet</string>
+    <string name="chk_star" formatted="false">Tasti ★ del volante</string>
 </resources>

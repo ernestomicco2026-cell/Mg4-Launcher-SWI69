@@ -34,7 +34,7 @@
     <string name="sec_bar" formatted="false">Barra e botões</string>
     <string name="sec_bar_sub" formatted="false">Barra, botões agrupados, botão 360</string>
     <string name="sec_logos" formatted="false">Rádio e logótipos</string>
-    <string name="sec_logos_sub" formatted="false">País dos logótipos, pacotes</string>
+    <string name="sec_logos_sub" formatted="false">País dos logótipos, pacotes, pasta pessoal</string>
     <string name="sec_look" formatted="false">Aspeto</string>
     <string name="sec_look_sub" formatted="false">Tema, tamanho, idioma</string>
     <string name="sec_launch" formatted="false">Início e apps</string>
@@ -805,4 +805,7 @@
     <string name="news_v050_2" formatted="false">Nova secção Condução: modo de condução, regeneração, opções Custom e perfis de condução (Definições → Condução)</string>
     <string name="news_v050_3" formatted="false">Gesto da margem inferior agora ligado: desliza para cima à esquerda para voltar, à direita para o início. Desliga-se em Definições → Gestos</string>
     <string name="news_v050_4" formatted="false">Apps rápidas ao lado de Mapa/Média (de 0 a 3) e apps no painel do mapa que se controlam com toque</string>
+    <string name="set_logos_usb" formatted="false">Pasta de logótipos pessoais</string>
+    <string name="set_logos_usb_sub" formatted="false">Põe MG4Launcher/loghi/&lt;código do país&gt;.zip numa pen USB: instala-se por si só, sem internet</string>
+    <string name="chk_star" formatted="false">Teclas ★ do volante</string>
 </resources>
