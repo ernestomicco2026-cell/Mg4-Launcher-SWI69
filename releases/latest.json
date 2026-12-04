@@ -1,6 +1,6 @@
 {
-  "version": "0.5.0",
-  "apk": "releases/MG4Launcher-SWI69-0.5.0.apk",
-  "size": 1464383,
-  "notes": "La sorgente salvata riparte una volta per viaggio e solo con l'auto accesa, mai sopra CarPlay o Android Auto: il tasto Home non accende più la radio né cambia stazione; chip CarPlay/AA solo audio; app nel riquadro mappe comandabili; nuova sezione Guida con modalità di guida, recupero e voci Custom; profili di guida; app rapide da 0 a 3; riscaldamento della batteria nel gruppo Guida; gesto dal bordo basso sopra qualunque app."
+  "version": "0.5.1",
+  "apk": "releases/MG4Launcher-SWI69-0.5.1.apk",
+  "size": 1468479,
+  "notes": "Gesto dal bordo basso acceso per tutti, con un avviso che dice come spegnerlo (Impostazioni → Gesti); popup delle novità giusto. Dalla 0.5.0: il tasto Home non accende più la radio sopra CarPlay/Android Auto e non cambia stazione; sezione Guida con modalità, recupero e profili; app rapide; app nel riquadro comandabili."
 }

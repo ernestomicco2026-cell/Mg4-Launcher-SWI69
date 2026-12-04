@@ -85,18 +85,17 @@ public final class BottomSwipe {
         H.post(BottomSwipe::check);
     }
 
-    /** Nuova installazione (mai aggiornata): acceso di serie. Chi aggiorna lo trova come l'aveva. */
+    /**
+     * 0.5.0 (decisione di Ernesto del 04/12): il gesto dal bordo basso si accende per tutti, una volta sola (anche a chi
+     * aggiorna); l'avviso con il modo per spegnerlo è nelle novità della 0.5.0. Con MG4 Swipe attiva resta spento da solo.
+     * Chi poi lo spegne in Impostazioni → Gesti lo trova spento.
+     */
     private static void defaultForNewInstall(Context c) {
         android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
-        if (sp.contains("scorriPerTornare")) return;
-        boolean fresh = false;
-        try {
-            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            fresh = pi.firstInstallTime == pi.lastUpdateTime;
-        } catch (Exception ignored) {
-        }
-        sp.edit().putBoolean("scorriPerTornare", fresh).apply();
-        Diag.put("home.gesto", "opzione bordo basso di serie: " + (fresh ? "accesa (nuova installazione)" : "come prima (aggiornamento)"));
+        if (sp.getBoolean("gestoBordoAcceso050", false)) return;
+        boolean before = sp.getBoolean("scorriPerTornare", false);
+        sp.edit().putBoolean("scorriPerTornare", true).putBoolean("gestoBordoAcceso050", true).apply();
+        Diag.put("home.gesto", "0.5.0: gesto dal bordo basso acceso per tutti (prima " + (before ? "acceso" : "spento") + "), avviso nelle novità");
     }
 
     public static String lastShownOver() {
