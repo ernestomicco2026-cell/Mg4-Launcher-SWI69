@@ -372,7 +372,7 @@ public final class AppCatalog {
 
     public boolean launch(App a) {
         try {
-            com.mg4.launcher.ui.NavWindow.releaseFor(a.packageName);   // 0.4.9: l'app del riquadro aperta a tutto schermo
+            com.mg4.launcher.ui.NavWindow.releaseIfPkg(a.packageName, "app aperta a tutto schermo dall'utente");
             ctx.startActivity(a.intent());
             return true;
         } catch (Exception e) {
@@ -447,7 +447,7 @@ public final class AppCatalog {
         try {
             Intent i = resolveLaunch(pkg, cls);
             if (i == null) return false;
-            com.mg4.launcher.ui.NavWindow.releaseFor(pkg);   // 0.4.9: l'app del riquadro aperta a tutto schermo
+            com.mg4.launcher.ui.NavWindow.releaseIfPkg(pkg, "app aperta a tutto schermo dall'utente");
             ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;
         } catch (Exception e) {

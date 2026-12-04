@@ -1,4 +1,4 @@
-# MG4 Launcher — SWI69 Color Radio
+# MG4 Launcher
 
 <p align="center"><img src="screenshots/hero.png" alt="MG4 Launcher per l'infotainment SWI69 Color Radio, tema notte e giorno (simulazione) · MG4 Launcher for the SWI69 Color Radio infotainment, night and day theme (mock-up)" width="100%"></p>
 
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-0.4.9.apk"><img alt="Scarica / Download 0.4.9" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.4.9-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-0.5.0.apk"><img alt="Scarica / Download 0.5.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -25,7 +25,8 @@
 > Per gli altri software usa la versione dedicata · for the other software use the dedicated version:
 > **SWI68 SAIC 1.0+** → [Mg4-Launcher-SWI68](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68) ·
 > **SWI132 (MG4 MY24)** → [Mg4-Launcher-SWI132](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI132) ·
-> **SWI133 (MG4 Luxury MY24)** → [Mg4-Launcher-SWI133](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI133)
+> **SWI133 (MG4 Luxury MY24)** → [Mg4-Launcher-SWI133](https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI133).
+> **DBI68** (modello turco): non ancora provato, se ce l'hai scrivici · not tested yet, let us know if you have it.
 
 <sub>⚠️ To remove the launcher always use <b>Settings → Uninstall</b> in the launcher, not the Android Apps menu. If the car stays on "Smartphone starting", install <a href="https://github.com/ernestomicco2026-cell/Mg4-Launcher-SWI68/raw/main/releases/MG4HomeRescue-1.0.apk">MG4 Ripristino Home</a> from a USB stick and open it: it turns the original home back on.</sub>
 
@@ -40,6 +41,18 @@
 ## Schermate / Screenshots
 
 <table>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.5.0-guida-notte.png" alt="Gruppo Guida con modalità, recupero e voci Custom (simulazione)" width="100%"><br>
+<sub>Gruppo <b>Guida</b>: modalità di guida, recupero e, in Custom, potenza, sterzo e pedale del freno · <i><b>Driving</b> group: drive mode, regeneration and, in Custom, power, steering and brake pedal</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.5.0-impostazioni-guida-notte.png" alt="Impostazioni, sezione Guida (simulazione)" width="100%"><br>
+<sub>Sezione <b>Guida</b> delle impostazioni, con lo stato vero dell'auto e i profili di guida · <i><b>Driving</b> settings section, with the car's real state and the driving profiles</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.5.0-impostazioni-gesti-giorno.png" alt="Impostazioni, gesti dal bordo basso (simulazione)" width="100%"><br>
+<sub><b>Gesti</b>: scorri in su dal bordo basso sopra qualunque app · <i><b>Gestures</b>: swipe up from the bottom edge over any app</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.5.0-normale-giorno.png" alt="Home di giorno (simulazione)" width="100%"><br>
+<sub>Home con il tema <b>giorno</b> · <i>Home with the <b>day</b> theme</i></sub></td>
+</tr>
 <tr>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.4.9-impostazioni-media-notte.png" alt="Impostazioni, Android Auto nel riquadro mappe (simulazione)" width="100%"><br>
 <sub><b>Android Auto nel riquadro mappe</b>: Spento, dal launcher o con MG4Link · <i><b>Android Auto in the map panel</b>: Off, from the launcher or with MG4Link</i></sub></td>
@@ -169,6 +182,13 @@ Se lo provi su un'altra versione, le segnalazioni sono benvenute: con l'invio de
 
 ### Cosa fa
 
+- **Guida** (dalla 0.5.0): nel gruppo Guida della barra e nella nuova sezione **Guida** delle impostazioni scegli
+  **modalità di guida** (Eco, Normal, Sport, Neve, Custom) e **recupero** (Basso, Medio, Alto, Adattivo), anche in
+  marcia come fa l'auto; con Custom anche potenza, sterzo e **risposta del pedale del freno** (ad auto ferma). Fino a
+  **5 profili di guida** che si applicano all'accensione, quando colleghi il tuo telefono o con un tocco, solo ad auto
+  ferma. Idee prese da **MG4 Control** di **SliDeeN**.
+- **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (idea presa da
+  **MG4 Swipe** di **Tommasov**).
 - **Auto e batteria** (a sinistra): autonomia e **orologio** grandi, barra batteria con la percentuale accanto e la
   tacca del limite di ricarica, temperatura esterna; lo stato compare solo durante la ricarica o il V2L (tipo, potenza,
   tempo rimanente). Nelle impostazioni si attivano la **data** accanto all'ora, la percentuale con un decimale, la
@@ -207,7 +227,7 @@ Se lo provi su un'altra versione, le segnalazioni sono benvenute: con l'invio de
 - **Guida a destra o a sinistra**: automatica dalla configurazione dell'auto o scelta nelle impostazioni; con la
   guida a destra la home si specchia, con auto e clima dal lato del guidatore. Sulle auto che mostrano sempre la
   spia luci del sistema in alto a sinistra, quell'angolo resta libero.
-- **Impostazioni** (tieni premuta l'auto), in 8 sezioni con un menu laterale: **Auto**, **Home**, **Barra in basso**,
+- **Impostazioni** (tieni premuta l'auto), in 9 sezioni con un menu laterale: **Auto**, **Guida**, **Home**, **Barra in basso**,
   **Ricarica**, **Media e navigazione**, **Gesti**, **Aspetto e lingua** e **Sistema** (aggiornamenti, avvio e
   **Prove e diagnostica**: controllo funzioni, simulazioni, diagnostica, log).
   In fondo al menu sono sempre visibili la versione e, quando c'è, la nuova versione con **Installa**.
@@ -239,7 +259,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI69-0.4.9.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI69-0.5.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -256,7 +276,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.4.9.apk
+   adb install -r -f MG4Launcher-SWI69-0.5.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -338,6 +358,29 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.5.0
+Correzioni
+- **Radio sopra CarPlay e stazione che cambia** (issue #7 e #8): la sorgente salvata riparte solo con l'auto accesa
+  davvero, **una volta per viaggio**, mai sopra CarPlay o Android Auto; il tasto Home non tocca più la sorgente né la
+  stazione. Se l'infotainment si sveglia da solo con l'auto spenta non parte niente. Nuova opzione "Riprendi l'audio
+  all'accensione".
+- Il chip **CarPlay/Android Auto** tra le sorgenti passa solo l'audio, senza aprire la schermata.
+- **App nel riquadro mappe**: i tocchi comandano l'app, un pulsante la apre a tutto schermo, l'app resta viva e se salta
+  a tutto schermo il riquadro si chiude.
+- Retromarcia: la telecamera ha 6 s per aprirsi; DriveHub Kamera conta come app 360.
+- Controllo funzioni: la riga "Log" guarda l'ultimo invio vero.
+
+Novità
+- **Sezione Guida** e gruppo Guida: modalità di guida e recupero (anche in marcia), voci Custom, risposta del pedale
+  del freno (prima "Pedale freno").
+- **Profili di guida** (fino a 5): all'accensione, col telefono o a mano; esporta/importa su file.
+- **App rapide** accanto a Mappa/Media: da 0 a 3.
+- **Riscaldamento della batteria** anche nel gruppo Guida (facoltativo, nel colore caldo quando è acceso).
+- **Gesto dal bordo basso** come MG4 Swipe, sopra qualunque app, anche senza il servizio di accessibilità; acceso di
+  serie sulle nuove installazioni.
+- Idee prese da **MG4 Control** di **SliDeeN** e da **MG4 Swipe** di **Tommasov**.
+- Grazie a chi ha segnalato: **danieldiogo70** e **hojnikb**.
 
 #### 0.4.9
 - **Riscaldamento intelligente della batteria**: prima il launcher lo mostrava al contrario (risultava attivo quando era
@@ -818,6 +861,13 @@ it should work on **every version with the Color Radio**. Reports from other ver
 
 ### Features
 
+- **Driving** (since 0.5.0): in the Driving group of the bar and in the new **Driving** settings section you choose
+  **drive mode** (Eco, Normal, Sport, Snow, Custom) and **regeneration** (Low, Medium, High, Adaptive), while driving
+  too, as the car does; with Custom also power, steering and **brake pedal response** (when stopped). Up to **5 driving
+  profiles** applied at start-up, when your phone connects or with one tap, only when stopped. Ideas taken from
+  **MG4 Control** by **SliDeeN**.
+- **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (idea taken from
+  **MG4 Swipe** by **Tommasov**).
 - **Car and battery** (left): large range and **clock**, battery bar with the percentage next to it and a
   charge-limit mark, outside temperature; the status shows only while charging or using V2L (type, power, time left).
   The settings turn on the **date** next to the time, the percentage with one decimal, the tyre pressure (TPMS) with a
@@ -854,7 +904,7 @@ it should work on **every version with the Color Radio**. Reports from other ver
 - **Right- or left-hand drive**: automatic from the car configuration or chosen in the settings; with right-hand
   drive the home screen is mirrored, with car and climate on the driver's side. On cars that always show the
   system light indicator at the top left, that corner is kept free.
-- **Settings** (long-press the car), in 8 sections with a side menu: **Car**, **Home**, **Bottom bar**, **Charging**,
+- **Settings** (long-press the car), in 9 sections with a side menu: **Car**, **Driving**, **Home**, **Bottom bar**, **Charging**,
   **Media and navigation**, **Gestures**, **Look and language** and **System** (updates, startup and **Tests and
   diagnostics**: function check, simulations, diagnostics, logs).
   The version, and a new version with **Install** when available, are always shown at the bottom of the menu. Also available from the gear at the top right of the Apps page.
@@ -884,7 +934,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI69-0.4.9.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI69-0.5.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -900,7 +950,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.4.9.apk
+   adb install -r -f MG4Launcher-SWI69-0.5.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -978,6 +1028,28 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.5.0
+Fixes
+- **Radio over CarPlay and station that changes** (issues #7 and #8): the saved source resumes only when the car is
+  really on, **once per trip**, never over CarPlay or Android Auto; the Home button no longer touches the source or the
+  station. If the infotainment wakes up by itself with the car off, nothing starts. New option "Resume audio at start-up".
+- The **CarPlay/Android Auto** chip among the sources only switches the audio, without opening the screen.
+- **Apps in the map panel**: touches control the app, a button opens it full screen, the app stays alive and if it
+  jumps to full screen the panel closes.
+- Reverse: the camera has 6 s to open; DriveHub Kamera counts as a 360 app.
+- Function check: the "Log" line looks at the last real upload.
+
+New
+- **Driving section** and Driving group: drive mode and regeneration (also while driving), Custom settings, brake pedal
+  response (before "Brake pedal").
+- **Driving profiles** (up to 5): at start-up, with the phone or by hand; export/import to a file.
+- **Quick apps** next to Map/Media: from 0 to 3.
+- **Battery heating** also in the Driving group (optional, in the warm colour when on).
+- **Bottom-edge gesture** like MG4 Swipe, over any app, even without the accessibility service; on by default for new
+  installs.
+- Ideas taken from **MG4 Control** by **SliDeeN** and from **MG4 Swipe** by **Tommasov**.
+- Thanks to those who reported: **danieldiogo70** and **hojnikb**.
 
 #### 0.4.9
 - **Intelligent battery heating**: before, the launcher showed it the wrong way round (it looked on when it was off).

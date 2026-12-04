@@ -168,6 +168,7 @@ public final class BootAccessibility extends AccessibilityService {
             return;
         }
         StartGuard.markA11y();
+        BottomSwipe.start(this);   // 0.5.0 (porting SWI68 1.2.0): la striscia c'è anche prima che si apra il launcher
         CrashGuard.install(this);
         watchList(this);
         if (!StartGuard.unlocked(this)) {

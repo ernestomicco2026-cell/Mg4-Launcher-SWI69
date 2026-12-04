@@ -21,14 +21,14 @@ import com.mg4.launcher.ui.Cam360;
  * Mod com.mg4mod.view360, l'app scelta nel tasto 360 se non è l'originale) E la configurazione dell'auto dice che le
  * telecamere ci sono (letta, non supposta: molte SWI69 non ne hanno e il firmware può tenere spenti dei pezzi apposta).
  * Con un'app sostitutiva si scrive solo "non toccata: c'è &lt;app&gt;". Non si spegne mai niente.
- * Log barra.tasto360 solo quando lo stato cambia; retro.nessunaTelecamera se in R dopo 3 s non c'è nessuna telecamera
+ * Log barra.tasto360 solo quando lo stato cambia; retro.nessunaTelecamera se in R dopo 6 s (0.5.0: la telecamera originale si apre in circa 5 s) non c'è nessuna telecamera
  * davanti (anche le sostitutive contano come telecamera).
  */
 public final class OrigCamera {
     public static final String PKG = Cam360.ORIG_PKG;
     public static final String[] ORIGINALS = {"com.saicmotor.evs", "com.saicmotor.avm", "com.saicmotor.hmi.aroundview"};
     /** App 360 sostitutive conosciute (oltre a MG4 360, che si trova da Cam360.mg4Package). */
-    public static final String[] KNOWN_SUBSTITUTES = {"com.mg4mod.view360"};
+    public static final String[] KNOWN_SUBSTITUTES = {"com.mg4mod.view360", "com.drivehub.kamera"};   // 0.5.0: + DriveHub Kamera
 
     private static String lastLog = "";
 
@@ -305,7 +305,7 @@ public final class OrigCamera {
         }
     }
 
-    // ---- retromarcia: nessuna telecamera davanti dopo 3 s (solo log) ------------------------------------------------
+    // ---- retromarcia: nessuna telecamera davanti dopo 6 s (solo log) ------------------------------------------------
     private static final Handler H;
 
     static {   // letture della marcia (binder) fuori dal thread principale
@@ -325,7 +325,7 @@ public final class OrigCamera {
             int g = VehicleClient.gear();
             if (g == VehicleClient.GEAR_REVERSE && lastGear != VehicleClient.GEAR_REVERSE && lastGear != Integer.MIN_VALUE) {
                 final long at = SystemClock.elapsedRealtime();
-                H.postDelayed(() -> checkReverse(c, at), 3000);
+                H.postDelayed(() -> checkReverse(c, at), 6000);   // 0.5.0: era 3 s, la telecamera si apre in circa 5 s
             }
             if (g != Integer.MIN_VALUE) lastGear = g;
             H.postDelayed(this, 1000);

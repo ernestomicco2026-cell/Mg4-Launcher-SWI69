@@ -1,6 +1,6 @@
 {
-  "version": "0.4.9",
-  "apk": "releases/MG4Launcher-SWI69-0.4.9.apk",
-  "size": 1370175,
-  "notes": "Riscaldamento intelligente della batteria con lo stato giusto (prima era mostrato al contrario; il launcher non lo accende mai da solo); tema automatico deciso dal sole, anche in galleria; Android Auto nel riquadro mappe, anche con MG4Link; il navigatore in finestra che esce a tutto schermo viene fermato con un messaggio; menu Clima nei colori del launcher; Wi-Fi, Bluetooth, hotspot e dati nella tendina; telecamera originale lasciata stare se c'è un'altra app 360; meno falsi errori nel Controllo funzioni; radio all'accensione più affidabile."
+  "version": "0.5.0",
+  "apk": "releases/MG4Launcher-SWI69-0.5.0.apk",
+  "size": 1464383,
+  "notes": "La sorgente salvata riparte una volta per viaggio e solo con l'auto accesa, mai sopra CarPlay o Android Auto: il tasto Home non accende più la radio né cambia stazione; chip CarPlay/AA solo audio; app nel riquadro mappe comandabili; nuova sezione Guida con modalità di guida, recupero e voci Custom; profili di guida; app rapide da 0 a 3; riscaldamento della batteria nel gruppo Guida; gesto dal bordo basso sopra qualunque app."
 }
