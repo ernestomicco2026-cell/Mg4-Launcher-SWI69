@@ -814,4 +814,10 @@
     <string name="set_ind_cam_sub">Beim Blinken blendet der ganze Fahrzeugbereich in die seitliche Kamera von %s über und wieder zurück. Standardmäßig aus</string>
     <string name="chk_ind_cam" formatted="false">Indikatorkamera</string>
     <string name="qm_batt_heat" formatted="false">Batterieheizung</string>
+    <string name="set_nav_audio_title" formatted="false">Navigation und Audio</string>
+    <string name="chk_unlock_boot" formatted="false">Start vor dem Entsperren</string>
+    <string name="chk_black_box" formatted="false">Blackbox</string>
+    <string name="chk_permissions" formatted="false">Launcher-Berechtigungen</string>
+    <string name="news_v123_1" formatted="false">Korrekturen: kein Absturz des Launchers mehr beim Start, Einstellung „Standard-Navigator“ wieder ausgewogen, Diagnose ohne falsche Fehler</string>
+    <string name="news_v123_2" formatted="false">Blackbox: Nach einem unerwarteten Neustart des Infotainments sendet der Launcher selbst, was vorher passiert ist (nur mit „Logs automatisch senden“ an)</string>
 </resources>

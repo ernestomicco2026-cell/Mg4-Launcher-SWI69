@@ -814,4 +814,10 @@
     <string name="set_ind_cam_sub">On a turn signal the whole car panel fades to the %s side camera, then back. Off by default</string>
     <string name="chk_ind_cam" formatted="false">Indicator camera</string>
     <string name="qm_batt_heat" formatted="false">Battery heating</string>
+    <string name="set_nav_audio_title" formatted="false">Navigation and audio</string>
+    <string name="chk_unlock_boot" formatted="false">Start before unlock</string>
+    <string name="chk_black_box" formatted="false">Black box</string>
+    <string name="chk_permissions" formatted="false">Launcher permissions</string>
+    <string name="news_v123_1" formatted="false">Fixes: no more launcher crashes at start-up, \"Default navigator\" setting back in proportion, diagnostics without false errors</string>
+    <string name="news_v123_2" formatted="false">Black box: after an unexpected restart of the infotainment the launcher sends what happened before by itself (only with \"Send logs automatically\" on)</string>
 </resources>

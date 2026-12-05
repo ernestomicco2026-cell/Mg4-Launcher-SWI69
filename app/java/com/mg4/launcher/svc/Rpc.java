@@ -28,16 +28,33 @@ public final class Rpc {
         if (b == null) throw new RemoteException("binder non disponibile");
         Parcel data = Parcel.obtain();
         Parcel reply = Parcel.obtain();
+        // 0.5.4 (porting della SWI68 1.2.3): nella scatola nera vanno le chiamate al servizio radio e, sulla SWI69, i
+        // comandi ai servizi dell'auto (chiamate senza risultato da leggere): servizio, codice, esito, millisecondi
+        String box = boxName(descriptor, reader == null);
+        long t0 = box != null ? android.os.SystemClock.uptimeMillis() : 0;
+        boolean ok = false;
         try {
             data.writeInterfaceToken(descriptor);
             if (args != null) args.write(data);
             b.transact(code, data, reply, 0);
             reply.readException();
-            return reader == null ? null : reader.read(reply);
+            T out = reader == null ? null : reader.read(reply);
+            ok = true;
+            return out;
         } finally {
             reply.recycle();
             data.recycle();
+            if (box != null) BlackBox.call(box, code, ok, android.os.SystemClock.uptimeMillis() - t0);
         }
+    }
+
+    private static final String RADIO = "com.android.car.radio.service.IRadioManager";
+
+    /** Nome breve per la scatola nera, null se la chiamata non va scritta (letture dei servizi dell'auto). */
+    static String boxName(String descriptor, boolean command) {
+        if (RADIO.equals(descriptor)) return "radio";
+        if (!command || descriptor == null || !descriptor.startsWith("com.saicmotor.carapi.")) return null;
+        return "auto " + descriptor.substring(descriptor.lastIndexOf('.') + 1);
     }
 
     public static void call(IBinder b, String descriptor, int code, Args args) throws RemoteException {

@@ -737,6 +737,9 @@ public final class VehicleClient {
             s.readySource = "SENSOR_EPTRDY errore " + e.getClass().getSimpleName();
         }
         Diag.putQuiet("auto.ready", "ready " + s.ready + " (" + s.readySource + ") · marcia " + gearName(s.gear));
+        // 0.5.4 (porting della SWI68 1.2.3): scatola nera, solo i cambi di marcia, velocità a 10 km/h, READY, accensione
+        int ign = readIgnition();
+        SafetyPause.vehicle(s.gear, s.speedKmh, s.ready, ign == Integer.MIN_VALUE ? -1 : ign);
     }
 
     /** Nome della marcia del servizio stato auto, per i log. */

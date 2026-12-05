@@ -814,4 +814,10 @@
     <string name="set_ind_cam_sub">Al poner el intermitente todo el panel del coche pasa a la cámara lateral de %s y luego vuelve. Apagada por defecto</string>
     <string name="chk_ind_cam" formatted="false">Cámara de los intermitentes</string>
     <string name="qm_batt_heat" formatted="false">Calefacción de la batería</string>
+    <string name="set_nav_audio_title" formatted="false">Navegación y audio</string>
+    <string name="chk_unlock_boot" formatted="false">Inicio antes del desbloqueo</string>
+    <string name="chk_black_box" formatted="false">Caja negra</string>
+    <string name="chk_permissions" formatted="false">Permisos del launcher</string>
+    <string name="news_v123_1" formatted="false">Correcciones: el launcher ya no se cierra al arrancar, opción \"Navegador predeterminado\" de nuevo proporcionada, diagnóstico sin falsos errores</string>
+    <string name="news_v123_2" formatted="false">Caja negra: tras un reinicio inesperado del sistema el launcher envía solo lo que pasó antes (solo con \"Enviar registros automáticamente\" activado)</string>
 </resources>

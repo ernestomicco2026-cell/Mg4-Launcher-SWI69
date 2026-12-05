@@ -38,6 +38,7 @@ public final class BootWatcher extends BroadcastReceiver {
         Diag.put("avvio.boot", "ricevuto alle " + time + " (" + (locked ? "locked" : "normale") + ")"
                 + " · " + (SystemClock.elapsedRealtime() / 1000) + " s dall'accensione");
         StartGuard.markBoot();
+        BlackBox.start(c);   // 0.5.4 (SWI68 1.2.3): scatola nera, anche prima dello sblocco
         CrashGuard.install(c);
         BootAccessibility.ensureEnabled(c);
         // 0.3.4: prima dello sblocco le impostazioni non sono leggibili; il lavoro si fa con BOOT_COMPLETED
