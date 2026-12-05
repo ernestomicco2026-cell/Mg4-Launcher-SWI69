@@ -667,7 +667,7 @@
     <string name="news_v048_3" formatted="false">Ya no aparece «Siempre / Solo una vez» · la radio ya no arranca bajo Android Auto · fuente App en reproducción</string>
     <string name="tp_nav_voice" formatted="false">Volumen de la voz del navegador</string>
     <string name="heat_refused" formatted="false">El coche no aceptó la orden: puedes cambiarlo desde la app original</string>
-    <string name="set_bheat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. Solo se cambia con el coche parado; el launcher nunca lo activa por su cuenta.</string>
+    <string name="set_bheat_sub" formatted="false">Como en la app original: si está activo, el coche calienta la batería solo cuando hace falta. También se cambia en marcha; el launcher nunca lo activa por su cuenta.</string>
     <string name="theme_src_sub" formatted="false">Lo decide el sol: de día sigue claro aunque lleves los faros encendidos; con el sol bajo, los faros encendidos adelantan la noche; tras la puesta de sol es oscuro. En un túnel solo se oscurece si el sensor de luz del coche es fiable.</string>
     <string name="aa_panel" formatted="false">Android Auto en el panel de mapas</string>
     <string name="aa_panel_sub" formatted="false">Con el teléfono conectado muestra Android Auto (o CarPlay) en el panel de mapas; un toque lo abre a pantalla completa. Nunca durante una llamada ni marcha atrás.</string>
@@ -725,7 +725,7 @@
     <string name="drv_none" formatted="false">Modos y regeneración no disponibles</string>
     <string name="drv_none_sub" formatted="false">El coche no los indica ahora (por ejemplo, con el contacto quitado).</string>
     <string name="set_heat_guida" formatted="false">Calefacción de la batería en el grupo Conducción</string>
-    <string name="set_heat_guida_sub" formatted="false">Un botón junto a One Pedal, en color cálido cuando está encendido. Solo se cambia con el coche parado.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un botón junto a One Pedal, todo rojo cuando está encendido, con un punto rojo en el botón Conducción. También se cambia en marcha.</string>
     <string name="tile_batt_heat_long" formatted="false">Calefacción inteligente de la batería</string>
     <string name="prf_card" formatted="false">Perfiles de conducción</string>
     <string name="prf_quick" formatted="false">Perfil</string>
@@ -801,11 +801,17 @@
     <string name="chk_drive" formatted="false">Modos y regeneración</string>
     <string name="chk_profiles" formatted="false">Perfiles de conducción</string>
     <string name="chk_cluster" formatted="false">Módulo en el cuadro</string>
-    <string name="news_v050_1" formatted="false">El botón Inicio ya no enciende la radio sobre CarPlay o Android Auto ni cambia de emisora: el audio se reanuda una sola vez, con el coche encendido</string>
-    <string name="news_v050_2" formatted="false">Nueva sección Conducción: modo de conducción, regeneración, ajustes Custom y perfiles de conducción (Ajustes → Conducción)</string>
-    <string name="news_v050_3" formatted="false">Gesto desde el borde inferior ahora activado: desliza hacia arriba a la izquierda para volver, a la derecha para el inicio. Se desactiva en Ajustes → Gestos</string>
-    <string name="news_v050_4" formatted="false">Apps rápidas junto a Mapa/Media (de 0 a 3) y apps en el panel del mapa que se controlan tocando</string>
+    <string name="news_v121_1" formatted="false">El botón Inicio ya no enciende la radio sobre CarPlay o Android Auto ni cambia de emisora: el audio se reanuda una sola vez, con el coche encendido</string>
+    <string name="news_v121_2" formatted="false">Nueva sección Conducción: modo de conducción, regeneración, ajustes Custom y perfiles de conducción (Ajustes → Conducción)</string>
+    <string name="news_v121_3" formatted="false">Gesto desde el borde inferior ahora activado: desliza hacia arriba a la izquierda para volver, a la derecha para el inicio. Se desactiva en Ajustes → Gestos</string>
+    <string name="news_v121_4" formatted="false">Apps rápidas junto a Mapa/Media (de 0 a 3) y apps en el panel del mapa que se controlan tocando</string>
     <string name="set_logos_usb" formatted="false">Carpeta de logotipos personales</string>
     <string name="set_logos_usb_sub" formatted="false">Pon MG4Launcher/loghi/&lt;código de país&gt;.zip en una memoria USB: se instala solo, sin internet</string>
-    <string name="chk_star" formatted="false">Teclas ★ del volante</string>
+    <string name="news_v122_1" formatted="false">Calefacción inteligente de la batería también en marcha, como en la app original: botón rojo cuando está encendida, punto rojo en el grupo Conducción y nueva tecla en el menú rápido</string>
+    <string name="news_v122_2" formatted="false">Cámara de los intermitentes en el panel del coche: con el intermitente aparece la cámara lateral de la app 360. Necesita la app 360, apagada por defecto (Ajustes → Inicio). Gracias a lukeet332</string>
+    <string name="chk_star_keys" formatted="false">Teclas ★ del volante (excluidas)</string>
+    <string name="set_ind_cam" formatted="false">Cámara de los intermitentes en el panel del coche</string>
+    <string name="set_ind_cam_sub">Al poner el intermitente todo el panel del coche pasa a la cámara lateral de %s y luego vuelve. Apagada por defecto</string>
+    <string name="chk_ind_cam" formatted="false">Cámara de los intermitentes</string>
+    <string name="qm_batt_heat" formatted="false">Calefacción de la batería</string>
 </resources>

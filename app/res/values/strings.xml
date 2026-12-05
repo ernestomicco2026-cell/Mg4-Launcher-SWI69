@@ -667,7 +667,7 @@
     <string name="news_v048_3" formatted="false">No more \"Always / Just once\" question · radio no longer starts under Android Auto · Playing app source</string>
     <string name="tp_nav_voice" formatted="false">Navigation voice volume</string>
     <string name="heat_refused" formatted="false">The car did not accept the command: you can change it in the original app</string>
-    <string name="set_bheat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. Can only be changed when the car is stopped; the launcher never turns it on by itself.</string>
+    <string name="set_bheat_sub" formatted="false">As in the original app: when on, the car warms the battery by itself when needed. Can be changed while driving too; the launcher never turns it on by itself.</string>
     <string name="theme_src_sub" formatted="false">The sun decides: in daytime it stays light even with the headlights on; with the sun low, headlights on bring night forward; after sunset it is dark. In a tunnel it goes dark only if the car\'s light sensor is reliable.</string>
     <string name="aa_panel" formatted="false">Android Auto in the map panel</string>
     <string name="aa_panel_sub" formatted="false">With the phone connected, shows Android Auto (or CarPlay) in the map panel; a tap opens it full screen. Never during a call or in reverse.</string>
@@ -725,7 +725,7 @@
     <string name="drv_none" formatted="false">Modes and regeneration not available</string>
     <string name="drv_none_sub" formatted="false">The car is not reporting them right now (for example with the ignition off).</string>
     <string name="set_heat_guida" formatted="false">Battery heating in the Driving group</string>
-    <string name="set_heat_guida_sub" formatted="false">A button next to One Pedal, in the warm colour when on. Only changes when the car is stopped.</string>
+    <string name="set_heat_guida_sub" formatted="false">A button next to One Pedal, all red when on, with a red dot on the Driving button. Can be changed while driving too.</string>
     <string name="tile_batt_heat_long" formatted="false">Smart battery heating</string>
     <string name="prf_card" formatted="false">Driving profiles</string>
     <string name="prf_quick" formatted="false">Profile</string>
@@ -801,11 +801,17 @@
     <string name="chk_drive" formatted="false">Modes and regeneration</string>
     <string name="chk_profiles" formatted="false">Driving profiles</string>
     <string name="chk_cluster" formatted="false">Cluster module</string>
-    <string name="news_v050_1" formatted="false">The Home button no longer starts the radio over CarPlay or Android Auto and no longer changes station: audio resumes only once, with the car on</string>
-    <string name="news_v050_2" formatted="false">New Driving section: drive mode, regeneration, Custom settings and driving profiles (Settings → Driving)</string>
-    <string name="news_v050_3" formatted="false">Bottom-edge gesture now on: swipe up on the left to go back, on the right for the home screen. Turn it off in Settings → Gestures</string>
-    <string name="news_v050_4" formatted="false">Quick apps next to Map/Media (0 to 3) and apps in the map panel you can control by touch</string>
+    <string name="news_v121_1" formatted="false">The Home button no longer starts the radio over CarPlay or Android Auto and no longer changes station: audio resumes only once, with the car on</string>
+    <string name="news_v121_2" formatted="false">New Driving section: drive mode, regeneration, Custom settings and driving profiles (Settings → Driving)</string>
+    <string name="news_v121_3" formatted="false">Bottom-edge gesture now on: swipe up on the left to go back, on the right for the home screen. Turn it off in Settings → Gestures</string>
+    <string name="news_v121_4" formatted="false">Quick apps next to Map/Media (0 to 3) and apps in the map panel you can control by touch</string>
     <string name="set_logos_usb" formatted="false">Personal logos folder</string>
     <string name="set_logos_usb_sub" formatted="false">Put MG4Launcher/loghi/&lt;country code&gt;.zip on a USB stick: it installs by itself, without internet</string>
-    <string name="chk_star" formatted="false">Steering wheel ★ keys</string>
+    <string name="news_v122_1" formatted="false">Intelligent battery heating while driving too, as in the original app: red button when on, red dot on the Driving group and a new key in the quick menu</string>
+    <string name="news_v122_2" formatted="false">Indicator camera in the car card: with the turn signal on, the 360 app side camera appears. Needs the 360 app, off by default (Settings → Home). Thanks to lukeet332</string>
+    <string name="chk_star_keys" formatted="false">Steering wheel ★ keys (excluded)</string>
+    <string name="set_ind_cam" formatted="false">Indicator camera in the car card</string>
+    <string name="set_ind_cam_sub">On a turn signal the whole car panel fades to the %s side camera, then back. Off by default</string>
+    <string name="chk_ind_cam" formatted="false">Indicator camera</string>
+    <string name="qm_batt_heat" formatted="false">Battery heating</string>
 </resources>

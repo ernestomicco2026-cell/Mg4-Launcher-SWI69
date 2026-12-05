@@ -127,10 +127,11 @@ public final class SelfCheck {
         // 1.2.0 (punto 15): un controllo per ogni novità della versione
         l.add(new Item("appRapide", R.string.chk_quick_apps));
         l.add(new Item("gestoBordo", R.string.chk_swipe));
-        l.add(new Item("tastiStella", R.string.chk_star));   // 0.5.2: tasti ★ esclusi, si controlla che non ci sia niente
         l.add(new Item("guida", R.string.chk_drive));
         l.add(new Item("profili", R.string.chk_profiles));
         l.add(new Item("quadro", R.string.chk_cluster));
+        l.add(new Item("tastiStella", R.string.chk_star_keys));
+        l.add(new Item("telecameraIndicatori", R.string.chk_ind_cam));
         return l;
     }
 
@@ -367,19 +368,17 @@ public final class SelfCheck {
                 set(it, ok == Math.min(n, qa.size()) && ok > 0 ? OK : FAIL, "numero " + n + " · apribili " + ok + " · " + sb, ok + "/" + n);
                 break;
             }
-            case "tastiStella": {
-                // 0.5.2 (decisione di Ernesto): tasti ★ del volante esclusi per ora: nessun servizio, nessuna voce
-                set(it, ABSENT, "esclusi in questa versione: nessun servizio dei tasti ★ attivo", "");
-                break;
-            }
             case "gestoBordo": {
                 // 1.2.0 (punto 9): striscia del bordo basso come finestra del launcher
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
-                if (!pr.swipeBack()) { set(it, ABSENT, "opzione spenta (" + BottomSwipe.optionOrigin(c) + ")", ""); break; }
+                // 0.5.3 (come la SWI68 1.2.2): acceso di serie per chi non l'aveva mai scelto (anche chi aggiorna); la scelta
+                // fatta a mano resta
+                if (!BottomSwipe.onForAllDone(c)) { set(it, FAIL, "regola di serie non applicata", ""); break; }
+                if (!pr.swipeBack()) { set(it, ABSENT, "spento a mano (Impostazioni → Gesti)", ""); break; }
                 if (EdgeGestures.mg4SwipeActive(c)) { set(it, ABSENT, "MG4 Swipe attiva: il gesto del launcher resta spento", ""); break; }
                 if (BottomSwipe.addFailed()) { set(it, FAIL, "striscia non creata (" + BottomSwipe.TYPE_NAME + ")", ""); break; }
                 String over = BottomSwipe.lastShownOver();
-                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "opzione accesa (" + BottomSwipe.optionOrigin(c) + ") · striscia creata (" + BottomSwipe.TYPE_NAME + ")"
+                set(it, BottomSwipe.added() ? OK : ABSENT, BottomSwipe.added() ? "striscia creata (" + BottomSwipe.TYPE_NAME + ")"
                         + (over.isEmpty() ? " · non ancora mostrata sopra un'altra app" : " · ultima volta attiva sopra " + over)
                         : "striscia non ancora mostrata (launcher sempre davanti)", "");
                 break;
@@ -410,6 +409,28 @@ public final class SelfCheck {
                 com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
                 set(it, OK, "secondo schermo e app del quadro presenti · modulo " + (pr.clusterModule() ? "acceso" : "spento")
                         + (ClusterModule.shown() ? " · finestra aperta" : "") + " · ultima pagina letta " + ClusterModule.tabName(ClusterModule.lastTab()), "");
+                break;
+            }
+            case "tastiStella": {
+                // 1.2.1: tasti ★ del volante esclusi (decisione di Ernesto): nessun ricevitore del launcher per i tasti
+                // del volante di SystemUI e nessuna impostazione dei tasti ★
+                java.util.List<android.content.pm.ResolveInfo> rs = c.getPackageManager().queryBroadcastReceivers(
+                        new android.content.Intent("com.saic.keyevent.hardkey.report").setPackage(c.getPackageName()), 0);
+                boolean prefs = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getAll().keySet().toString().contains("tastiStella");
+                set(it, rs.isEmpty() && !prefs ? OK : FAIL, rs.isEmpty() && !prefs ? "nessun servizio dei tasti ★ attivo (esclusi per ora)"
+                        : "trovato qualcosa dei tasti ★: ricevitori " + rs.size() + (prefs ? ", impostazioni salvate" : ""), "");
+                break;
+            }
+            case "telecameraIndicatori": {
+                // 1.2.2 (PR #56 di lukeet332): anteprima laterale dell'app 360 nel riquadro auto, spenta di serie
+                com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+                if (!installed(c, "com.drivehub.kamera")) { set(it, ABSENT, "app 360 (com.drivehub.kamera) non installata: la voce non compare", ""); break; }
+                if (!pr.indCam()) { set(it, ABSENT, "spenta (di serie) · Impostazioni → Home", ""); break; }
+                if (!pr.carPanel()) { set(it, ABSENT, "riquadro auto nascosto", ""); break; }
+                String br = Diag.value("indicatore.bridge");
+                String cam = Diag.value("indicatore.camera");
+                boolean bad = br.contains("non disponibile") || br.contains("non riuscito") || br.contains("caduto");
+                set(it, bad ? FAIL : OK, "ponte: " + br + " · riquadro: " + cam, "");
                 break;
             }
             case "ripresaAudio": {

@@ -667,7 +667,7 @@
     <string name="news_v048_3" formatted="false">Acabou a pergunta «Sempre / Só uma vez» · o rádio já não arranca por baixo do Android Auto · fonte App em reprodução</string>
     <string name="tp_nav_voice" formatted="false">Volume da voz do navegador</string>
     <string name="heat_refused" formatted="false">O carro não aceitou o comando: podes mudá-lo na app original</string>
-    <string name="set_bheat_sub" formatted="false">Como na app original: se estiver ativo, o carro aquece a bateria sozinho quando é preciso. Só se muda com o carro parado; o launcher nunca o liga sozinho.</string>
+    <string name="set_bheat_sub" formatted="false">Como na app original: se estiver ativo, o carro aquece a bateria sozinho quando é preciso. Também se muda em andamento; o launcher nunca o liga sozinho.</string>
     <string name="theme_src_sub" formatted="false">Decide o sol: de dia fica claro mesmo com os faróis acesos; com o sol baixo, os faróis acesos antecipam a noite; depois do pôr do sol fica escuro. Num túnel só escurece se o sensor de luz do carro for fiável.</string>
     <string name="aa_panel" formatted="false">Android Auto no painel de mapas</string>
     <string name="aa_panel_sub" formatted="false">Com o telemóvel ligado mostra o Android Auto (ou CarPlay) no painel de mapas; um toque abre-o em ecrã inteiro. Nunca durante uma chamada nem em marcha-atrás.</string>
@@ -725,7 +725,7 @@
     <string name="drv_none" formatted="false">Modos e regeneração indisponíveis</string>
     <string name="drv_none_sub" formatted="false">O carro não os indica agora (por exemplo, com a ignição desligada).</string>
     <string name="set_heat_guida" formatted="false">Aquecimento da bateria no grupo Condução</string>
-    <string name="set_heat_guida_sub" formatted="false">Um botão ao lado do One Pedal, na cor quente quando ligado. Só se muda com o carro parado.</string>
+    <string name="set_heat_guida_sub" formatted="false">Um botão ao lado do One Pedal, todo vermelho quando ligado, com um ponto vermelho no botão Condução. Também se muda em andamento.</string>
     <string name="tile_batt_heat_long" formatted="false">Aquecimento inteligente da bateria</string>
     <string name="prf_card" formatted="false">Perfis de condução</string>
     <string name="prf_quick" formatted="false">Perfil</string>
@@ -801,11 +801,17 @@
     <string name="chk_drive" formatted="false">Modos e regeneração</string>
     <string name="chk_profiles" formatted="false">Perfis de condução</string>
     <string name="chk_cluster" formatted="false">Módulo no quadrante</string>
-    <string name="news_v050_1" formatted="false">O botão Início já não liga o rádio sobre o CarPlay ou Android Auto nem muda de estação: o áudio retoma uma só vez, com o carro ligado</string>
-    <string name="news_v050_2" formatted="false">Nova secção Condução: modo de condução, regeneração, opções Custom e perfis de condução (Definições → Condução)</string>
-    <string name="news_v050_3" formatted="false">Gesto da margem inferior agora ligado: desliza para cima à esquerda para voltar, à direita para o início. Desliga-se em Definições → Gestos</string>
-    <string name="news_v050_4" formatted="false">Apps rápidas ao lado de Mapa/Média (de 0 a 3) e apps no painel do mapa que se controlam com toque</string>
+    <string name="news_v121_1" formatted="false">O botão Início já não liga o rádio sobre o CarPlay ou Android Auto nem muda de estação: o áudio retoma uma só vez, com o carro ligado</string>
+    <string name="news_v121_2" formatted="false">Nova secção Condução: modo de condução, regeneração, opções Custom e perfis de condução (Definições → Condução)</string>
+    <string name="news_v121_3" formatted="false">Gesto da margem inferior agora ligado: desliza para cima à esquerda para voltar, à direita para o início. Desliga-se em Definições → Gestos</string>
+    <string name="news_v121_4" formatted="false">Apps rápidas ao lado de Mapa/Média (de 0 a 3) e apps no painel do mapa que se controlam com toque</string>
     <string name="set_logos_usb" formatted="false">Pasta de logótipos pessoais</string>
     <string name="set_logos_usb_sub" formatted="false">Põe MG4Launcher/loghi/&lt;código do país&gt;.zip numa pen USB: instala-se por si só, sem internet</string>
-    <string name="chk_star" formatted="false">Teclas ★ do volante</string>
+    <string name="news_v122_1" formatted="false">Aquecimento inteligente da bateria também em andamento, como na app original: botão vermelho quando ligado, ponto vermelho no grupo Condução e nova tecla no menu rápido</string>
+    <string name="news_v122_2" formatted="false">Câmara dos indicadores no painel do carro: com o pisca aparece a câmara lateral da app 360. Precisa da app 360, desligada por defeito (Definições → Início). Obrigado a lukeet332</string>
+    <string name="chk_star_keys" formatted="false">Teclas ★ do volante (excluídas)</string>
+    <string name="set_ind_cam" formatted="false">Câmara dos indicadores no painel do carro</string>
+    <string name="set_ind_cam_sub">Ao ligar o pisca, todo o painel do carro passa para a câmara lateral de %s e depois volta. Desligada por defeito</string>
+    <string name="chk_ind_cam" formatted="false">Câmara dos indicadores</string>
+    <string name="qm_batt_heat" formatted="false">Aquecimento da bateria</string>
 </resources>

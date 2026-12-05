@@ -41,6 +41,7 @@ import com.mg4.launcher.ui.Ui;
  * <li>riconoscimento: scorrimento verso l'alto di almeno 48 dp, oppure di 24 dp con velocità di almeno 400 dp/s
  * (misure in dp, provate sullo schermo 1920×720). Un tocco semplice passa all'app sotto (iniettato di nuovo con la
  * striscia resa "non toccabile" per un attimo);</li>
+ * <li>(1.2.1) acceso di serie per tutti, anche per chi aggiorna, una volta sola (vedi defaultForNewInstall);</li>
  * <li>il ritorno al launcher riporta davanti quello già aperto (REORDER_TO_FRONT), mai uno nuovo; "Apertura…" in basso
  * finché la finestra arriva davanti, al massimo 4 s;</li>
  * <li>si nasconde con tastiera, chiamata, retromarcia/360, sopra il launcher e (di serie) sopra AA/CarPlay; con MG4
@@ -109,10 +110,9 @@ public final class BottomSwipe {
                 : "accesa di serie (" + (had ? "valore scritto dalla 0.5.0" : "mai scelta") + ")") + ", avviso nelle novità");
     }
 
-    /** Per il Controllo funzioni: com'è nata l'opzione (scelta a mano o di serie). */
-    public static String optionOrigin(Context c) {
-        android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
-        return sp.getBoolean("gestoBordoAcceso050", false) ? "regola di serie applicata" : "regola di serie non ancora applicata";
+    /** Per il controllo automatico: la regola di serie è stata applicata. */
+    public static boolean onForAllDone(Context c) {
+        return c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).getBoolean("gestoBordoAcceso050", false);
     }
 
     public static String lastShownOver() {

@@ -667,7 +667,7 @@
     <string name="news_v048_3" formatted="false">Niente più domanda \"Sempre / Solo questa volta\" · radio che non parte sotto Android Auto · sorgente App in riproduzione</string>
     <string name="tp_nav_voice" formatted="false">Volume della voce del navigatore</string>
     <string name="heat_refused" formatted="false">L\'auto non ha accettato il comando: puoi cambiarlo dall\'app originale</string>
-    <string name="set_bheat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia solo ad auto ferma; il launcher non lo accende mai da solo.</string>
+    <string name="set_bheat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia anche in marcia; il launcher non lo accende mai da solo.</string>
     <string name="theme_src_sub" formatted="false">Lo decide il sole: di giorno resta chiaro anche con i fari accesi; con il sole basso i fari accesi anticipano la notte; dopo il tramonto è scuro. In galleria diventa scuro solo se il sensore di luce dell\'auto è affidabile.</string>
     <string name="aa_panel" formatted="false">Android Auto nel riquadro mappe</string>
     <string name="aa_panel_sub" formatted="false">Con il telefono collegato mostra Android Auto (o CarPlay) nel riquadro mappe; un tocco lo apre a tutto schermo. Mai durante una chiamata o in retromarcia.</string>
@@ -725,7 +725,7 @@
     <string name="drv_none" formatted="false">Modalità e recupero non disponibili</string>
     <string name="drv_none_sub" formatted="false">L\'auto non li riporta adesso (per esempio a quadro spento).</string>
     <string name="set_heat_guida" formatted="false">Riscaldamento della batteria nel gruppo Guida</string>
-    <string name="set_heat_guida_sub" formatted="false">Un pulsante accanto a One Pedal, nel colore caldo quando è acceso. Si cambia solo ad auto ferma.</string>
+    <string name="set_heat_guida_sub" formatted="false">Un pulsante accanto a One Pedal, tutto rosso quando è acceso, con un puntino rosso sul pulsante Guida. Si cambia anche in marcia.</string>
     <string name="tile_batt_heat_long" formatted="false">Riscaldamento intelligente della batteria</string>
     <string name="prf_card" formatted="false">Profili di guida</string>
     <string name="prf_quick" formatted="false">Profilo</string>
@@ -801,11 +801,17 @@
     <string name="chk_drive" formatted="false">Modalità e recupero</string>
     <string name="chk_profiles" formatted="false">Profili di guida</string>
     <string name="chk_cluster" formatted="false">Modulo nel quadro</string>
-    <string name="news_v050_1" formatted="false">Il tasto Home non accende più la radio sopra CarPlay o Android Auto e non cambia stazione: l\'audio riparte una volta sola, ad auto accesa</string>
-    <string name="news_v050_2" formatted="false">Nuova sezione Guida: modalità di guida, recupero, voci Custom e profili di guida (Impostazioni → Guida)</string>
-    <string name="news_v050_3" formatted="false">Gesto dal bordo basso ora acceso: scorri in su a sinistra per tornare indietro, a destra per la home. Si spegne in Impostazioni → Gesti</string>
-    <string name="news_v050_4" formatted="false">App rapide accanto a Mappa/Media (da 0 a 3) e app nel riquadro mappe che si comandano col tocco</string>
+    <string name="news_v121_1" formatted="false">Il tasto Home non accende più la radio sopra CarPlay o Android Auto e non cambia stazione: l\'audio riparte una volta sola, ad auto accesa</string>
+    <string name="news_v121_2" formatted="false">Nuova sezione Guida: modalità di guida, recupero, voci Custom e profili di guida (Impostazioni → Guida)</string>
+    <string name="news_v121_3" formatted="false">Gesto dal bordo basso ora acceso: scorri in su a sinistra per tornare indietro, a destra per la home. Si spegne in Impostazioni → Gesti</string>
+    <string name="news_v121_4" formatted="false">App rapide accanto a Mappa/Media (da 0 a 3) e app nel riquadro mappe che si comandano col tocco</string>
     <string name="set_logos_usb" formatted="false">Cartella loghi personali</string>
     <string name="set_logos_usb_sub" formatted="false">Metti MG4Launcher/loghi/&lt;codice paese&gt;.zip su una chiavetta USB: si installa da solo, senza internet</string>
-    <string name="chk_star" formatted="false">Tasti ★ del volante</string>
+    <string name="news_v122_1" formatted="false">Riscaldamento intelligente della batteria anche in marcia, come nell\'app originale: pulsante rosso quando è acceso, puntino rosso sul gruppo Guida e nuovo tasto nel menu rapido</string>
+    <string name="news_v122_2" formatted="false">Telecamera degli indicatori nel riquadro auto: con la freccia compare la telecamera laterale dell\'app 360. Serve l\'app 360, spenta di serie (Impostazioni → Home). Grazie a lukeet332</string>
+    <string name="chk_star_keys" formatted="false">Tasti ★ del volante (esclusi)</string>
+    <string name="set_ind_cam" formatted="false">Telecamera degli indicatori nel riquadro auto</string>
+    <string name="set_ind_cam_sub">Con la freccia tutto il riquadro dell\'auto sfuma nella telecamera laterale di %s e poi torna. Spenta di serie</string>
+    <string name="chk_ind_cam" formatted="false">Telecamera degli indicatori</string>
+    <string name="qm_batt_heat" formatted="false">Riscaldamento batteria</string>
 </resources>

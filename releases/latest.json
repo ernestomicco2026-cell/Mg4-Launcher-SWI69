@@ -1,6 +1,6 @@
 {
-  "version": "0.5.2",
-  "apk": "releases/MG4Launcher-SWI69-0.5.2.apk",
-  "size": 1472575,
-  "notes": "Allineata alle altre versioni: il gesto dal bordo basso resta spento per chi l'aveva spento a mano (acceso di serie solo per chi non l'aveva mai scelto); torna la voce \"Cartella loghi personali\" in Media e navigazione."
+  "version": "0.5.3",
+  "apk": "releases/MG4Launcher-SWI69-0.5.3.apk",
+  "size": 1488959,
+  "notes": "Riscaldamento della batteria anche in marcia, con pulsante e spia rossi e tasto nel menu rapido; telecamera degli indicatori nel riquadro auto (con l'app 360, spenta di serie); allineata alle altre versioni."
 }

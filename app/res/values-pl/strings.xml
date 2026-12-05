@@ -28,9 +28,9 @@
     <string name="log_upload_off" formatted="false">Wysyłanie logów wyłączone</string>
     <string name="log_upload_nokey" formatted="false">Wysyłanie logów niedostępne w tej wersji</string>
     <string name="sec_car" formatted="false">Samochód</string>
-    <string name="sec_car_sub" formatted="false">Kolor, felgi, dach</string>
+    <string name="sec_car_sub" formatted="false">Kolor, felgi, dach, strona kierownicy</string>
     <string name="sec_home" formatted="false">Ekran główny</string>
-    <string name="sec_home_sub" formatted="false">Bateria, opony, temperatury</string>
+    <string name="sec_home_sub" formatted="false">Data, bateria, odległość, opony</string>
     <string name="sec_bar" formatted="false">Pasek i przyciski</string>
     <string name="sec_bar_sub" formatted="false">Pasek, pogrupowane przyciski, przycisk 360</string>
     <string name="sec_logos" formatted="false">Radio i logo</string>
@@ -667,7 +667,7 @@
     <string name="news_v048_3" formatted="false">Koniec z pytaniem „Zawsze / Tylko raz” · radio nie startuje już pod Android Auto · źródło Aplikacja odtwarzająca</string>
     <string name="tp_nav_voice" formatted="false">Głośność głosu nawigacji</string>
     <string name="heat_refused" formatted="false">Samochód nie przyjął polecenia: możesz to zmienić w oryginalnej aplikacji</string>
-    <string name="set_bheat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Zmiana tylko na postoju; launcher nigdy nie włącza go sam.</string>
+    <string name="set_bheat_sub" formatted="false">Jak w oryginalnej aplikacji: gdy włączone, samochód sam podgrzewa baterię, gdy trzeba. Można zmieniać także w czasie jazdy; launcher nigdy nie włącza go sam.</string>
     <string name="theme_src_sub" formatted="false">Decyduje słońce: w dzień pozostaje jasno nawet przy włączonych światłach; przy nisko położonym słońcu włączone światła przyspieszają noc; po zachodzie słońca jest ciemno. W tunelu ciemnieje tylko wtedy, gdy czujnik światła samochodu jest wiarygodny.</string>
     <string name="aa_panel" formatted="false">Android Auto w panelu mapy</string>
     <string name="aa_panel_sub" formatted="false">Przy podłączonym telefonie pokazuje Android Auto (lub CarPlay) w panelu mapy; dotknięcie otwiera go na pełnym ekranie. Nigdy podczas rozmowy ani na biegu wstecznym.</string>
@@ -725,7 +725,7 @@
     <string name="drv_none" formatted="false">Tryby i rekuperacja niedostępne</string>
     <string name="drv_none_sub" formatted="false">Samochód ich teraz nie podaje (np. przy wyłączonym zapłonie).</string>
     <string name="set_heat_guida" formatted="false">Grzanie baterii w grupie Jazda</string>
-    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, w ciepłym kolorze gdy włączony. Zmienia się tylko na postoju.</string>
+    <string name="set_heat_guida_sub" formatted="false">Przycisk obok One Pedal, cały czerwony gdy włączony, z czerwoną kropką na przycisku Jazda. Można zmieniać także w czasie jazdy.</string>
     <string name="tile_batt_heat_long" formatted="false">Inteligentne grzanie baterii</string>
     <string name="prf_card" formatted="false">Profile jazdy</string>
     <string name="prf_quick" formatted="false">Profil</string>
@@ -801,11 +801,17 @@
     <string name="chk_drive" formatted="false">Tryby i rekuperacja</string>
     <string name="chk_profiles" formatted="false">Profile jazdy</string>
     <string name="chk_cluster" formatted="false">Moduł w zestawie wskaźników</string>
-    <string name="news_v050_1" formatted="false">Przycisk Home nie włącza już radia nad CarPlay ani Android Auto i nie zmienia stacji: dźwięk wznawia się tylko raz, przy włączonym aucie</string>
-    <string name="news_v050_2" formatted="false">Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)</string>
-    <string name="news_v050_3" formatted="false">Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty</string>
-    <string name="news_v050_4" formatted="false">Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem</string>
+    <string name="news_v121_1" formatted="false">Przycisk Home nie włącza już radia nad CarPlay ani Android Auto i nie zmienia stacji: dźwięk wznawia się tylko raz, przy włączonym aucie</string>
+    <string name="news_v121_2" formatted="false">Nowa sekcja Jazda: tryb jazdy, rekuperacja, ustawienia Custom i profile jazdy (Ustawienia → Jazda)</string>
+    <string name="news_v121_3" formatted="false">Gest od dolnej krawędzi jest teraz włączony: przesuń w górę po lewej, aby wrócić, po prawej, aby przejść do ekranu głównego. Wyłączysz go w Ustawienia → Gesty</string>
+    <string name="news_v121_4" formatted="false">Szybkie aplikacje obok Mapa/Media (od 0 do 3) i aplikacje w panelu mapy sterowane dotykiem</string>
     <string name="set_logos_usb" formatted="false">Folder osobistych logo</string>
     <string name="set_logos_usb_sub" formatted="false">Umieść MG4Launcher/loghi/&lt;kod kraju&gt;.zip na pamięci USB: instaluje się sam, bez internetu</string>
-    <string name="chk_star" formatted="false">Przyciski ★ na kierownicy</string>
+    <string name="news_v122_1" formatted="false">Inteligentne grzanie baterii także w czasie jazdy, jak w oryginalnej aplikacji: czerwony przycisk gdy włączone, czerwona kropka na grupie Jazda i nowy klawisz w szybkim menu</string>
+    <string name="news_v122_2" formatted="false">Kamera kierunkowskazów w panelu auta: po włączeniu kierunkowskazu pojawia się kamera boczna aplikacji 360. Wymaga aplikacji 360, domyślnie wyłączona (Ustawienia → Ekran główny). Dzięki dla lukeet332</string>
+    <string name="chk_star_keys" formatted="false">Przyciski ★ na kierownicy (wyłączone)</string>
+    <string name="set_ind_cam" formatted="false">Kamera kierunkowskazów w panelu auta</string>
+    <string name="set_ind_cam_sub">Po włączeniu kierunkowskazu cały panel auta przechodzi w kamerę boczną %s, a potem wraca. Domyślnie wyłączona</string>
+    <string name="chk_ind_cam" formatted="false">Kamera kierunkowskazów</string>
+    <string name="qm_batt_heat" formatted="false">Ogrzewanie akumulatora</string>
 </resources>

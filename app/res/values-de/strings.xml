@@ -667,7 +667,7 @@
     <string name="news_v048_3" formatted="false">Keine Frage „Immer / Nur einmal“ mehr · Radio startet nicht mehr unter Android Auto · Quelle Wiedergabe-App</string>
     <string name="tp_nav_voice" formatted="false">Lautstärke der Navigationsansage</string>
     <string name="heat_refused" formatted="false">Das Auto hat den Befehl nicht angenommen: du kannst es in der Original-App ändern</string>
-    <string name="set_bheat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Nur bei stehendem Auto änderbar; der Launcher schaltet es nie von selbst ein.</string>
+    <string name="set_bheat_sub" formatted="false">Wie in der Original-App: Wenn aktiv, heizt das Auto die Batterie bei Bedarf selbst. Auch während der Fahrt änderbar; der Launcher schaltet es nie von selbst ein.</string>
     <string name="theme_src_sub" formatted="false">Die Sonne entscheidet: Tagsüber bleibt es hell, auch mit eingeschaltetem Licht; bei tiefer Sonne zieht eingeschaltetes Licht die Nacht vor; nach Sonnenuntergang ist es dunkel. Im Tunnel wird es nur dunkel, wenn der Lichtsensor des Autos zuverlässig ist.</string>
     <string name="aa_panel" formatted="false">Android Auto im Kartenfeld</string>
     <string name="aa_panel_sub" formatted="false">Bei verbundenem Telefon zeigt es Android Auto (oder CarPlay) im Kartenfeld; ein Tippen öffnet es im Vollbild. Nie während eines Anrufs oder im Rückwärtsgang.</string>
@@ -725,7 +725,7 @@
     <string name="drv_none" formatted="false">Modi und Rekuperation nicht verfügbar</string>
     <string name="drv_none_sub" formatted="false">Das Auto meldet sie gerade nicht (z. B. bei ausgeschalteter Zündung).</string>
     <string name="set_heat_guida" formatted="false">Batterieheizung in der Gruppe Fahren</string>
-    <string name="set_heat_guida_sub" formatted="false">Eine Taste neben One Pedal, in warmer Farbe, wenn eingeschaltet. Nur im Stand änderbar.</string>
+    <string name="set_heat_guida_sub" formatted="false">Eine Taste neben One Pedal, ganz rot wenn eingeschaltet, mit rotem Punkt auf der Taste Fahren. Auch während der Fahrt änderbar.</string>
     <string name="tile_batt_heat_long" formatted="false">Intelligente Batterieheizung</string>
     <string name="prf_card" formatted="false">Fahrprofile</string>
     <string name="prf_quick" formatted="false">Profil</string>
@@ -801,11 +801,17 @@
     <string name="chk_drive" formatted="false">Modi und Rekuperation</string>
     <string name="chk_profiles" formatted="false">Fahrprofile</string>
     <string name="chk_cluster" formatted="false">Modul im Kombiinstrument</string>
-    <string name="news_v050_1" formatted="false">Die Home-Taste startet das Radio nicht mehr über CarPlay oder Android Auto und wechselt keinen Sender: Audio wird nur einmal fortgesetzt, bei eingeschaltetem Auto</string>
-    <string name="news_v050_2" formatted="false">Neuer Bereich Fahren: Fahrmodus, Rekuperation, Custom-Einstellungen und Fahrprofile (Einstellungen → Fahren)</string>
-    <string name="news_v050_3" formatted="false">Wischgeste vom unteren Rand jetzt an: links nach oben wischen für Zurück, rechts für den Startbildschirm. Ausschalten unter Einstellungen → Gesten</string>
-    <string name="news_v050_4" formatted="false">Schnell-Apps neben Karte/Medien (0 bis 3) und Apps im Kartenfeld, die sich per Berührung steuern lassen</string>
+    <string name="news_v121_1" formatted="false">Die Home-Taste startet das Radio nicht mehr über CarPlay oder Android Auto und wechselt keinen Sender: Audio wird nur einmal fortgesetzt, bei eingeschaltetem Auto</string>
+    <string name="news_v121_2" formatted="false">Neuer Bereich Fahren: Fahrmodus, Rekuperation, Custom-Einstellungen und Fahrprofile (Einstellungen → Fahren)</string>
+    <string name="news_v121_3" formatted="false">Wischgeste vom unteren Rand jetzt an: links nach oben wischen für Zurück, rechts für den Startbildschirm. Ausschalten unter Einstellungen → Gesten</string>
+    <string name="news_v121_4" formatted="false">Schnell-Apps neben Karte/Medien (0 bis 3) und Apps im Kartenfeld, die sich per Berührung steuern lassen</string>
     <string name="set_logos_usb" formatted="false">Persönlicher Logo-Ordner</string>
     <string name="set_logos_usb_sub" formatted="false">Lege MG4Launcher/loghi/&lt;Ländercode&gt;.zip auf einen USB-Stick: es installiert sich selbst, ohne Internet</string>
-    <string name="chk_star" formatted="false">★-Tasten am Lenkrad</string>
+    <string name="news_v122_1" formatted="false">Intelligente Batterieheizung auch während der Fahrt, wie in der Original-App: rote Taste wenn eingeschaltet, roter Punkt auf der Gruppe Fahren und neue Taste im Schnellmenü</string>
+    <string name="news_v122_2" formatted="false">Indikatorkamera im Fahrzeugbereich: beim Blinken erscheint die seitliche Kamera der 360-App. Braucht die 360-App, standardmäßig aus (Einstellungen → Startseite). Danke an lukeet332</string>
+    <string name="chk_star_keys" formatted="false">Lenkrad-★-Tasten (ausgeschlossen)</string>
+    <string name="set_ind_cam" formatted="false">Indikatorkamera im Fahrzeugbereich</string>
+    <string name="set_ind_cam_sub">Beim Blinken blendet der ganze Fahrzeugbereich in die seitliche Kamera von %s über und wieder zurück. Standardmäßig aus</string>
+    <string name="chk_ind_cam" formatted="false">Indikatorkamera</string>
+    <string name="qm_batt_heat" formatted="false">Batterieheizung</string>
 </resources>
