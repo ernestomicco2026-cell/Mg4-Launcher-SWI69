@@ -877,4 +877,8 @@
     <string name="news_v130_2" formatted="false">Météo à côté de la température extérieure, avec alerte verglas</string>
     <string name="news_v130_3" formatted="false">Menu climatisation à 8 touches : direction de l\'air, désembuage, lunette arrière et désembuage rapide</string>
     <string name="news_v130_4" formatted="false">Boutons sous la voiture et éléments du groupe Conduite : choisissez lesquels afficher et dans quel ordre. Corrections de la boîte noire et des contrôles</string>
+    <string name="chk_radio_app" formatted="false">Bouton Radio</string>
+    <string name="chk_shared_folder" formatted="false">Dossier commun MG4</string>
+    <string name="news_v133_1" formatted="false">Logos, favoris et liste DAB dans un dossier commun avec MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">Le bouton Radio ouvre MG4 Radio quand elle est active</string>
 </resources>

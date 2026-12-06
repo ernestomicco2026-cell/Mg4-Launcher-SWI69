@@ -877,4 +877,8 @@
     <string name="news_v130_2" formatted="false">Weather next to the outside temperature, with an ice warning</string>
     <string name="news_v130_3" formatted="false">Climate menu with 8 keys: air direction, demist, rear window and quick defrost</string>
     <string name="news_v130_4" formatted="false">Buttons under the car and Drive group items: choose which to show and in what order. Black box and check fixes</string>
+    <string name="chk_radio_app" formatted="false">Radio button</string>
+    <string name="chk_shared_folder" formatted="false">MG4 shared folder</string>
+    <string name="news_v133_1" formatted="false">Logos, favourites and DAB list in a folder shared with MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">The Radio button opens MG4 Radio when it is active</string>
 </resources>

@@ -877,4 +877,8 @@
     <string name="news_v130_2" formatted="false">Tiempo junto a la temperatura exterior, con aviso de riesgo de hielo</string>
     <string name="news_v130_3" formatted="false">Menú de clima con 8 teclas: dirección del aire, desempañado, luneta y desempañado rápido</string>
     <string name="news_v130_4" formatted="false">Botones bajo el coche y elementos del grupo Conducción: elige cuáles mostrar y en qué orden. Correcciones de la caja negra y de los controles</string>
+    <string name="chk_radio_app" formatted="false">Botón Radio</string>
+    <string name="chk_shared_folder" formatted="false">Carpeta común MG4</string>
+    <string name="news_v133_1" formatted="false">Logotipos, favoritos y lista DAB en una carpeta común con MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">El botón Radio abre MG4 Radio cuando está activa</string>
 </resources>

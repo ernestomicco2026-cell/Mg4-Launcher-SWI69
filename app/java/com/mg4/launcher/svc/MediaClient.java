@@ -355,6 +355,7 @@ public final class MediaClient {
         if (started) return;
         started = true;
         running = true;
+        setResuming(false);   // 0.6.3: nessuna ripresa in corso all'avvio del launcher (prima di un'eventuale ripresa qui sotto)
         if (bg == null) {
             thread.start();
             bg = new Handler(thread.getLooper());
@@ -367,6 +368,7 @@ public final class MediaClient {
         bt.connect();
         radioMbs.connect();
         remote.connect();
+        bg.post(this::setupSharedLists);     // 0.6.3: preferiti ed elenco DAB nella cartella comune MG4
         bg.post(loop);
         WheelKeys.start(ctx);
         WheelKeys.setMedia(wheel);
@@ -868,6 +870,7 @@ public final class MediaClient {
     }
 
     private void poll() {
+        if (sharedLists && SystemClock.uptimeMillis() - sharedCheckAt > 5000) reloadShared(false);   // 0.6.3: cambi di MG4 Radio
         State s = new State();
 
         // CarPlay / Android Auto collegato?
@@ -1120,7 +1123,7 @@ public final class MediaClient {
             s.radioUnit = d != null ? d.ensemble : "";
             s.subtitle = !artist.isEmpty() ? artist : nz(dabText);
             s.stationKey = StationLogos.key(BAND_DAB, d != null ? d.sid : 0, 0, name);
-            if (art != null) logos.put(s.stationKey, art);
+            if (art != null) logos.put(s.stationKey, name, art);   // 0.6.3: anche in MG4/loghi/_stazioni se il pacchetto non ce l'ha
             s.logo = art != null ? art : logos.get(s.stationKey, name);
         } else {
             Station f = fmCurrent;
@@ -1714,6 +1717,23 @@ public final class MediaClient {
     private volatile boolean resuming;
     private int savedSrcLogged = -1;
 
+    /**
+     * 0.6.3 (come la SWI68 1.3.3, blocco 4): ripresa della sorgente all'accensione in corso. Si scrive anche in
+     * Settings.Global "mg4_ripresa_sorgente" ("1" durante la ripresa, "0" alla fine e a ogni avvio del launcher), così
+     * MG4 Radio e MG4 Voice non fanno verifiche o comandi automatici sulla radio mentre il launcher riprende la sorgente.
+     */
+    public static final String KEY_RESUMING = "mg4_ripresa_sorgente";
+
+    private void setResuming(boolean on) {
+        resuming = on;
+        try {
+            String v = on ? "1" : "0";
+            if (!v.equals(android.provider.Settings.Global.getString(ctx.getContentResolver(), KEY_RESUMING)))
+                android.provider.Settings.Global.putString(ctx.getContentResolver(), KEY_RESUMING, v);
+        } catch (Throwable ignored) {
+        }
+    }
+
     private void rememberSource(int active, int deviceType) {
         if (active == 0 || active == SRC_APP) return;   // 0.4.8: l'app che suona non si riprende all'accensione (la apre l'utente)
         int saved = sp.getInt("media.ultimaSorgente", 0);
@@ -1978,8 +1998,8 @@ public final class MediaClient {
                 return;
             }
             BootLog.mark(ctx, "ripresa", sourceName(saved));
-            resuming = true;
-            bg.postDelayed(() -> resuming = false, 20_000);
+            setResuming(true);
+            bg.postDelayed(() -> setResuming(false), 20_000);
             int target = saved;
             String note = "";
             if (target == SRC_BT) {
@@ -2081,8 +2101,8 @@ public final class MediaClient {
             Diag.put("media.avvio", head + " · ripresa RADIO: scaduti i 90 s senza telefono");
             chosen = SRC_RADIO;
             launcherStartedSrc = SRC_RADIO;   // 0.5.0: si ferma se l'auto si spegne mentre suona
-            resuming = true;
-            bg.postDelayed(() -> resuming = false, 20_000);
+            setResuming(true);
+            bg.postDelayed(() -> setResuming(false), 20_000);
             startRadio("telefono non arrivato in 90 s");
             return;
         }
@@ -2154,8 +2174,8 @@ public final class MediaClient {
         if (a2dpOk && avrcpOk) {
             btWaitDone();
             Diag.put("media.bt.attesa", "aspettato " + Math.round(waited / 1000.0) + " s · collegato (" + trigger + ") · " + states);
-            resuming = true;
-            bg.postDelayed(() -> resuming = false, 20_000);
+            setResuming(true);
+            bg.postDelayed(() -> setResuming(false), 20_000);
             startBt("accensione, dopo " + Math.round(waited / 1000.0) + " s di attesa");
             return;
         }
@@ -2547,6 +2567,129 @@ public final class MediaClient {
             Diag.error("radio.elenco.salva", e.toString());
         }
         sp.edit().putString(key, a.toString()).apply();
+        // 0.6.3: l'elenco DAB va anche nella cartella comune, unito a quello di MG4 Radio (si aggiunge, non si toglie)
+        if ("radio_dab_elenco".equals(key) && sharedLists) {
+            List<JSONObject> add = new ArrayList<>();
+            for (int i = 0; i < a.length(); i++) add.add(a.optJSONObject(i));
+            post(() -> {
+                try {
+                    SharedMg4.updateStations(sharedDabFile(), add, null, MediaClient::stationId);
+                    reloadShared(true);
+                } catch (Exception e) {
+                    Diag.error("radio.condivisa.dab", e.getClass().getSimpleName());
+                }
+            });
+        }
+    }
+
+    // ---- 0.6.3 (blocco 1): preferiti ed elenco DAB nella cartella comune MG4/radio, condivisi con MG4 Radio ----------
+
+    private volatile boolean sharedLists;
+    private long sharedFavMtime = -1, sharedDabMtime = -1, sharedCheckAt;
+
+    static java.io.File sharedFavFile() {
+        return new java.io.File(SharedMg4.radio(), "preferiti.json");
+    }
+
+    static java.io.File sharedDabFile() {
+        return new java.io.File(SharedMg4.radio(), "dab-elenco.json");
+    }
+
+    /**
+     * Stessa stazione per launcher e MG4 Radio: DAB per sid (o nome se manca), FM/AM per frequenza. Campi del file comune
+     * = quelli del launcher SWI69 (band 1 FM, 2 AM, 4 DAB; khz; sid, eid, index, pty, type, channel, name, ensemble).
+     */
+    static String stationId(JSONObject o) {
+        int band = o.optInt("band", BAND_FM);
+        if (band == BAND_DAB) {
+            long sid = o.optLong("sid");
+            return sid != 0 ? "dab:" + Long.toHexString(sid) : "dab:" + o.optString("name", "").trim().toLowerCase(java.util.Locale.ROOT);
+        }
+        return (band == BAND_AM ? "am:" : "fm:") + o.optInt("khz");
+    }
+
+    private static List<JSONObject> jsonList(List<Station> l) {
+        List<JSONObject> out = new ArrayList<>();
+        for (Station st : l) {
+            try {
+                out.add(st.toJson());
+            } catch (Exception ignored) {
+            }
+        }
+        return out;
+    }
+
+    private static List<Station> stations(JSONArray a) {
+        List<Station> out = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null) continue;
+            Station st = Station.fromJson(o);
+            st.key = StationLogos.key(st.band, st.sid, st.khz, st.name);
+            out.add(st);
+        }
+        return out;
+    }
+
+    /**
+     * All'avvio (thread bg): se la cartella comune si può usare, spostamento una tantum delle liste "radio_preferiti" e
+     * "radio_dab_elenco" (unite a quelle che MG4 Radio ha già scritto), poi si legge solo da lì. Se non si può, tutto
+     * resta nelle preferenze del launcher come prima.
+     */
+    void setupSharedLists() {
+        if (!SharedMg4.usable(ctx)) {
+            sharedLists = false;
+            Diag.put("radio.condivisa.elenchi", "preferiti ed elenco DAB nella memoria del launcher (cartella comune non usabile)");
+            return;
+        }
+        if (!sp.getBoolean("spostamentoRadio063", false)) {
+            int nf = favorites.size(), nd = dabList.size();
+            try {
+                JSONArray f = SharedMg4.updateStations(sharedFavFile(), jsonList(favorites), null, MediaClient::stationId);
+                JSONArray d = SharedMg4.updateStations(sharedDabFile(), jsonList(dabList), null, MediaClient::stationId);
+                sp.edit().putBoolean("spostamentoRadio063", true).apply();
+                SharedMg4.noteMove("radio", "preferiti " + nf + " dal launcher → " + f.length() + " nella cartella comune · elenco DAB "
+                        + nd + " → " + d.length());
+            } catch (Exception e) {
+                SharedMg4.noteMove("radio", "preferiti ed elenco DAB non spostati: " + e.getClass().getSimpleName()
+                        + " (restano nel launcher, si riprova al prossimo avvio)");
+                return;
+            }
+        }
+        sharedLists = true;
+        reloadShared(true);
+        Diag.put("radio.condivisa.elenchi", "cartella comune " + SharedMg4.radio().getPath() + " · preferiti " + favorites.size()
+                + " · elenco DAB " + dabList.size());
+    }
+
+    /** Rilegge i file comuni se sono cambiati (MG4 Radio può aggiungere o togliere). Le preferenze restano una copia. */
+    private synchronized void reloadShared(boolean force) {
+        sharedCheckAt = SystemClock.uptimeMillis();
+        java.io.File ff = sharedFavFile(), fd = sharedDabFile();
+        long mf = ff.lastModified(), md = fd.lastModified();
+        boolean changed = false;
+        if (force || mf != sharedFavMtime) {
+            sharedFavMtime = mf;
+            if (ff.isFile()) {
+                JSONArray a = SharedMg4.readStations(ff);
+                favorites = stations(a);
+                sp.edit().putString("radio_preferiti", a.toString()).apply();
+                changed = true;
+            }
+        }
+        if (force || md != sharedDabMtime) {
+            sharedDabMtime = md;
+            if (fd.isFile()) {
+                JSONArray a = SharedMg4.readStations(fd);
+                List<Station> l = stations(a);
+                java.util.Collections.sort(l, (x, y) -> x.name.compareToIgnoreCase(y.name));
+                dabList = l;
+                sp.edit().putString("radio_dab_elenco", a.toString()).apply();
+                changed = true;
+            }
+        }
+        if (changed && !force) Diag.put("radio.condivisa.elenchi", "aggiornati dalla cartella comune · preferiti " + favorites.size()
+                + " · elenco DAB " + dabList.size());
     }
 
     /** Unisce stazioni FM all'elenco (stessa frequenza = stessa stazione); replace = risultato di una ricerca completa. */
@@ -2724,6 +2867,26 @@ public final class MediaClient {
     }
 
     private void saveFavorites(List<Station> list) {
+        // 0.6.3: nella cartella comune si scrive solo la modifica (aggiunte e tolte), unita a quello che c'è nel file:
+        // una stazione tolta qui sparisce anche in MG4 Radio, e viceversa
+        if (sharedLists) {
+            java.util.Map<String, JSONObject> before = new java.util.LinkedHashMap<>(), after = new java.util.LinkedHashMap<>();
+            for (JSONObject o : jsonList(favorites)) before.put(stationId(o), o);
+            for (JSONObject o : jsonList(list)) after.put(stationId(o), o);
+            List<JSONObject> add = new ArrayList<>();
+            List<String> remove = new ArrayList<>();
+            for (java.util.Map.Entry<String, JSONObject> e : after.entrySet()) if (!before.containsKey(e.getKey())) add.add(e.getValue());
+            for (String k : before.keySet()) if (!after.containsKey(k)) remove.add(k);
+            post(() -> {
+                try {
+                    SharedMg4.updateStations(sharedFavFile(), add, remove, MediaClient::stationId);
+                    reloadShared(true);
+                    Diag.put("radio.preferiti", favorites.size() + " stazioni (cartella comune)");
+                } catch (Exception e) {
+                    Diag.error("radio.condivisa.preferiti", e.getClass().getSimpleName());
+                }
+            });
+        }
         JSONArray a = new JSONArray();
         try {
             for (Station st : list) a.put(st.toJson());

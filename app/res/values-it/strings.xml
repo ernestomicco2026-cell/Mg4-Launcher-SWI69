@@ -877,4 +877,8 @@
     <string name="news_v130_2" formatted="false">Meteo accanto alla temperatura esterna, con l\'avviso di rischio ghiaccio</string>
     <string name="news_v130_3" formatted="false">Menu Clima a 8 tasti: direzione dell\'aria, sbrinamento, lunotto e sbrinamento rapido</string>
     <string name="news_v130_4" formatted="false">Pulsanti sotto l\'auto e voci del gruppo Guida: scegli quali mostrare e in che ordine. Correzioni della scatola nera e dei controlli</string>
+    <string name="chk_radio_app" formatted="false">Tasto Radio</string>
+    <string name="chk_shared_folder" formatted="false">Cartella comune MG4</string>
+    <string name="news_v133_1" formatted="false">Loghi, preferiti ed elenco DAB in una cartella comune con MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">Il tasto Radio apre MG4 Radio quando è attiva</string>
 </resources>

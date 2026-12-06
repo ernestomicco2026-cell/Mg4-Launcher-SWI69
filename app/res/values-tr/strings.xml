@@ -877,4 +877,8 @@
     <string name="news_v130_2" formatted="false">Dış sıcaklığın yanında hava durumu ve buzlanma uyarısı</string>
     <string name="news_v130_3" formatted="false">8 tuşlu klima menüsü: hava yönü, buğu giderme, arka cam ve hızlı buz çözme</string>
     <string name="news_v130_4" formatted="false">Aracın altındaki düğmeler ve Sürüş grubu öğeleri: hangilerinin ve hangi sırayla görüneceğini seçin. Kara kutu ve kontrol düzeltmeleri</string>
+    <string name="chk_radio_app" formatted="false">Radyo düğmesi</string>
+    <string name="chk_shared_folder" formatted="false">Ortak MG4 klasörü</string>
+    <string name="news_v133_1" formatted="false">Logolar, favoriler ve DAB listesi MG4 Radio ile ortak bir klasörde</string>
+    <string name="news_v133_2" formatted="false">Radyo düğmesi, etkin olduğunda MG4 Radio\'yu açar</string>
 </resources>

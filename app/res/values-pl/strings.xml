@@ -877,4 +877,8 @@
     <string name="news_v130_2" formatted="false">Pogoda obok temperatury zewnętrznej, z ostrzeżeniem o oblodzeniu</string>
     <string name="news_v130_3" formatted="false">Menu klimatyzacji z 8 przyciskami: kierunek nawiewu, odparowanie, tylna szyba i szybkie odmrażanie</string>
     <string name="news_v130_4" formatted="false">Przyciski pod autem i pozycje grupy Jazda: wybierz, co pokazać i w jakiej kolejności. Poprawki czarnej skrzynki i kontroli</string>
+    <string name="chk_radio_app" formatted="false">Przycisk Radio</string>
+    <string name="chk_shared_folder" formatted="false">Wspólny folder MG4</string>
+    <string name="news_v133_1" formatted="false">Loga, ulubione i lista DAB we wspólnym folderze z MG4 Radio</string>
+    <string name="news_v133_2" formatted="false">Przycisk Radio otwiera MG4 Radio, gdy jest aktywne</string>
 </resources>
