@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-0.5.4.apk"><img alt="Scarica / Download 0.5.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.5.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-0.6.0.apk"><img alt="Scarica / Download 0.6.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -41,6 +41,30 @@
 ## Schermate / Screenshots
 
 <table>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-tendina-notte.png" alt="Tendina dall'alto nuova (tipo A), tema notte (simulazione)" width="100%"><br>
+<sub><b>Tendina dall'alto</b>: ora, meteo, luminosità e 8 riquadri · <i><b>Top panel</b>: clock, weather, brightness and 8 tiles</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-tendina-giorno.png" alt="Tendina dall'alto nuova (tipo A), tema giorno (simulazione)" width="100%"><br>
+<sub>Tendina, tema giorno · <i>Top panel, day theme</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-home-meteo-notte.png" alt="Home con il meteo accanto alla temperatura, tema notte (simulazione)" width="100%"><br>
+<sub><b>Meteo</b> accanto alla temperatura esterna · <i><b>Weather</b> next to the outside temperature</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-home-meteo-giorno.png" alt="Home con il meteo accanto alla temperatura, tema giorno (simulazione)" width="100%"><br>
+<sub>Home con il meteo, tema giorno · <i>Home with weather, day theme</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-clima-notte.png" alt="Menu Clima a 8 tasti, tema notte (simulazione)" width="100%"><br>
+<sub><b>Menu Clima a 8 tasti</b>: direzione dell'aria, sbrinamento, lunotto, sbrinamento rapido · <i><b>8-key climate menu</b></i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-clima-giorno.png" alt="Menu Clima a 8 tasti, tema giorno (simulazione)" width="100%"><br>
+<sub>Menu Clima, tema giorno · <i>Climate menu, day theme</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-impostazioni-voci-guida-giorno.png" alt="Impostazioni, voci del gruppo Guida (simulazione)" width="100%"><br>
+<sub><b>Voci del gruppo Guida</b>: mostra o nascondi, trascina per l'ordine · <i><b>Driving group items</b>: show or hide, drag to reorder</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.6.0-impostazioni-voci-ricarica-notte.png" alt="Impostazioni, pulsanti della barra di ricarica (simulazione)" width="100%"><br>
+<sub><b>Pulsanti sotto l'auto</b>: quali e in che ordine · <i><b>Buttons below the car</b>: which and in what order</i></sub></td>
+</tr>
 <tr>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.5.3-guida-riscaldamento-notte.png" alt="Gruppo Guida con il riscaldamento della batteria acceso in rosso (simulazione)" width="100%"><br>
 <sub><b>Riscaldamento della batteria</b> acceso: pulsante rosso e puntino rosso sul pulsante Guida · <i><b>Battery heating</b> on: red button and red dot on the Driving button</i></sub></td>
@@ -198,6 +222,9 @@ Se lo provi su un'altra versione, le segnalazioni sono benvenute: con l'invio de
   **5 profili di guida** che si applicano all'accensione, quando colleghi il tuo telefono o con un tocco, solo ad auto
   ferma. Idee prese da **MG4 Control** di **SliDeeN**.
   Il **riscaldamento intelligente della batteria** si cambia anche in marcia (dalla 0.5.3) ed è rosso quando è acceso.
+- **Tendina dall'alto** (dalla 0.6.0): ora, data, meteo, luminosità e 8 riquadri da scegliere (Wi-Fi, Bluetooth,
+  dati, hotspot, tema notte, gesto dal bordo, voce del navigatore, spegni schermo). **Meteo** accanto alla temperatura
+  esterna e **menu Clima a 8 tasti** con sbrinamento rapido.
 - **Telecamera degli indicatori** (dalla 0.5.3, di **lukeet332**): con la freccia il riquadro dell'auto mostra la
   telecamera laterale dell'app 360. Facoltativa, spenta di serie; serve l'app 360 con l'anteprima.
 - **Gesti**: scorri in su dal bordo basso sopra qualunque app: a sinistra Indietro, a destra il launcher (idea presa da
@@ -272,7 +299,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI69-0.5.4.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI69-0.6.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -289,7 +316,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.5.4.apk
+   adb install -r -f MG4Launcher-SWI69-0.6.0.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -371,6 +398,27 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.6.0
+Correzioni
+- **Scatola nera**: niente più falsi "riavvii inattesi". Uno spegnimento normale resta normale anche se Android scrive
+  ancora qualche riga dopo; il rapporto automatico parte solo con un indizio vero (crash del sistema, o auto accesa
+  nell'ultima riga). Le chiamate alla radio si scrivono solo quando cambia qualcosa, più un riassunto al minuto; nei
+  file e nei log non ci sono più caratteri vuoti.
+- Controllo funzioni: niente ✗ per errori di altri (crash della versione di prima, app 360 senza anteprima, internet
+  assente, app rapide disinstallate, tasti del volante non premuti).
+
+Novità
+- **Tendina dall'alto nuova**: ora, data, meteo, icone di stato, luminosità grande e 8 riquadri (Wi-Fi, Bluetooth, dati
+  mobili, hotspot, tema notte, gesto dal bordo, voce del navigatore, spegni schermo). Tocco = accende/spegne, pressione
+  lunga = impostazioni. Quali e in che ordine si sceglie in Gesti; segue il dito quando la apri.
+- **Meteo** accanto alla temperatura esterna, con una parola ("poco nuvoloso", "rischio ghiaccio"…). Dall'app meteo di
+  serie, se c'è, o da Open-Meteo con una posizione approssimata che non si salva; gelo e caldo anche senza internet. Si
+  spegne in Home.
+- **Menu Clima a 8 tasti**: AUTO, A/C, ricircolo, direzione dell'aria, sbrinamento, lunotto, sbrinamento rapido e il
+  tasto per aprire il clima.
+- **Pulsanti sotto l'auto e voci del gruppo Guida**: scegli quali mostrare e in che ordine (trascinando). Nascosti tutti
+  i pulsanti, l'auto prende lo spazio.
 
 #### 0.5.4
 Correzioni
@@ -912,6 +960,9 @@ it should work on **every version with the Color Radio**. Reports from other ver
   profiles** applied at start-up, when your phone connects or with one tap, only when stopped. Ideas taken from
   **MG4 Control** by **SliDeeN**.
   **Intelligent battery heating** can be changed while driving too (since 0.5.3) and is red when on.
+- **Top panel** (since 0.6.0): clock, date, weather, brightness and 8 tiles to choose (Wi-Fi, Bluetooth, data,
+  hotspot, night theme, edge gesture, navigation voice, screen off). **Weather** next to the outside temperature and an
+  **8-key climate menu** with quick defrost.
 - **Indicator camera** (since 0.5.3, by **lukeet332**): with the turn signal on, the car card shows the 360 app side
   camera. Optional, off by default; needs the 360 app with the preview.
 - **Gestures**: swipe up from the bottom edge over any app: left is Back, right is the launcher (idea taken from
@@ -982,7 +1033,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI69-0.5.4.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI69-0.6.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -998,7 +1049,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.5.4.apk
+   adb install -r -f MG4Launcher-SWI69-0.6.0.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1076,6 +1127,27 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.6.0
+Fixes
+- **Black box**: no more false "unexpected restarts". A normal shutdown stays normal even if Android writes a few more
+  lines afterwards; the automatic report is sent only with real evidence (a system crash, or the car on in the last
+  line). Radio calls are written only when something changes, plus a summary every minute; no more empty characters in
+  the files and logs.
+- Function check: no ✗ for other people's errors (crashes of the previous version, 360 app without preview, no
+  internet, uninstalled quick apps, steering wheel keys not pressed).
+
+New
+- **New top panel**: clock, date, weather, status icons, large brightness bar and 8 tiles (Wi-Fi, Bluetooth, mobile
+  data, hotspot, night theme, edge gesture, navigation voice, screen off). Tap = on/off, long press = settings. Which and
+  in what order is chosen in Gestures; it follows your finger when you open it.
+- **Weather** next to the outside temperature, with a word ("partly cloudy", "ice risk"…). From the built-in weather
+  app, if present, or from Open-Meteo with an approximate position that is never saved; frost and heat even without
+  internet. It can be turned off in Home.
+- **8-key climate menu**: AUTO, A/C, recirculation, air direction, defrost, rear window, quick defrost and the key to
+  open the climate app.
+- **Buttons below the car and Driving group items**: choose which to show and in what order (by dragging). With all
+  buttons hidden, the car takes the space.
 
 #### 0.5.4
 Fixes

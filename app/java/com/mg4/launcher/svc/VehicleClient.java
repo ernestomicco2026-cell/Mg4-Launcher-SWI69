@@ -55,7 +55,7 @@ public final class VehicleClient {
     private static final int AC_SWITCH_DEFROST = 27, AC_GET_DEFROST = 28;     // parabrezza
     /**
      * 0.4.6 (punto 10, PR #39 della SWI68 di sommistica): direzione dell'aria e lunotto, come l'app clima originale EH32
-     * (HvacMainFragment t11_eh32): setFanDirection(int) / getFanDirection, gli stessi 7 modi SAIC di AirflowModes
+     * (HvacMainFragment t11_eh32): setFanDirection(int) / getFanDirection, gli stessi 7 modi SAIC della SWI68 (0 viso … 6)
      * (0 viso, 1 viso+piedi, 2 piedi, 3 parabrezza+piedi, 4 parabrezza, 5 tutti, 6 parabrezza+viso);
      * lunotto switchRearDefrostStatus() che commuta, getRearDefrostStatus (boolean).
      */
@@ -1482,19 +1482,21 @@ public final class VehicleClient {
 
     private volatile boolean dirSupported = true, rearSupported = true;
 
-    /** 0.4.6 (punto 10): apre o chiude una direzione dell'aria nei 7 modi SAIC (almeno una resta aperta). */
-    public void toggleAirDirection(int direction) {
-        if (bg == null || !last.connected || last.blowerMode < 0) return;
+    /**
+     * 0.6.0 (porting della SWI68 1.3.0, punto 6): direzione dell'aria scelta direttamente (uno dei sette modi SAIC, 0..6,
+     * gli stessi della SWI68), con rilettura. Usata dal tasto "Direzione dell'aria" del menu Clima (viso → viso+piedi →
+     * piedi → parabrezza+piedi) e dallo sbrinamento rapido. SWI69: setFanDirection di ICarHvacService (BIND_HVAC).
+     */
+    public void setAirMode(int mode) {
+        if (bg == null || !last.connected || mode < 0 || mode > 6) return;
         bg.post(() -> {
-            int current = predicted(AC_GET_FAN_DIR, last.blowerMode);
-            int next = AirflowModes.toggle(current, direction);
-            if (next == current) return;
+            int current = last.blowerMode;
             try {
                 IBinder a = sub(BIND_HVAC);
                 if (a == null) return;
-                Rpc.call(a, AC, AC_SET_FAN_DIR, p -> p.writeInt(next));
-                hold(AC_GET_FAN_DIR, next);
-                Diag.put("comando.ultimo", "clima.direzione " + current + " → " + next);
+                Rpc.call(a, AC, AC_SET_FAN_DIR, p -> p.writeInt(mode));
+                hold(AC_GET_FAN_DIR, mode);
+                Diag.put("comando.ultimo", "clima.direzione " + current + " → " + mode);
             } catch (Exception e) {
                 synchronized (holds) {
                     holds.remove(AC_GET_FAN_DIR);

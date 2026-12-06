@@ -49,8 +49,13 @@ public final class SafetyPause {
         return lastGear == VehicleClient.GEAR_P && Math.abs(lastSpeedRaw) < 1f ? 1 : 0;
     }
 
-    /** In P, ferma e auto spenta (non READY, accensione 0 o 1): lo schermo che si spegne adesso è una fine normale. */
+    /**
+     * In P, ferma e auto spenta (non READY, accensione 0 o 1): lo schermo che si spegne adesso è una fine normale.
+     * 0.6.0 (SWI69): nei log del 05/12 l'accensione su alcune auto non si legge (-1); in quel caso basta READY 0 letto.
+     */
     public static synchronized boolean carOffParked() {
-        return parked() == 1 && lastReady != 1 && lastIgn != NONE && lastIgn >= 0 && lastIgn <= 1;
+        if (parked() != 1 || lastReady == NONE) return false;
+        if (lastIgn == NONE || lastIgn < 0) return lastReady == 0;
+        return lastReady != 1 && lastIgn <= 1;
     }
 }

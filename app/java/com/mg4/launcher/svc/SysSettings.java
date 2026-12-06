@@ -88,6 +88,55 @@ public final class SysSettings {
         }
     }
 
+    // ---- 0.6.0 (porting della SWI68 1.3.0, tendina nuova): stessa interfaccia della SWI68 ----------------------------
+
+    /**
+     * Volume della voce del navigatore da 0 a {@link #navVolumeMax()}, -1 se non leggibile. Sulla SWI69 passa dal
+     * CarAudioManager (uso 11, come la tendina R45); la SWI68 usa il servizio audio SAIC. Aspetta il CarService al
+     * massimo 1,5 s: solo da un thread di lavoro.
+     */
+    public static int navVolume() {
+        waitAudio(1500);
+        int[] v = navVoice();
+        return v == null ? -1 : v[0] - v[1];
+    }
+
+    public static int navVolumeMax() {
+        waitAudio(1500);
+        int[] v = navVoice();
+        return v == null ? -1 : v[2] - v[1];
+    }
+
+    public static void setNavVolume(int v) throws Exception {
+        int[] now = navVoice();
+        if (now == null) throw new IllegalStateException("CarAudioManager non collegato");
+        setNavVoice(Math.max(now[1], Math.min(now[2], now[1] + v)));
+    }
+
+    /**
+     * "Spegni schermo" come la tendina di sistema R45 (QSPanelView → DisplayController.setScreenLockState): si scrive
+     * Settings.System "screen_off_state" = 1 e il sistema spegne lo schermo; toccandolo si riaccende. Sulla SWI68 la
+     * stessa cosa passa dal broadcast com.saicmotor.screen.off. Serve la firma platform (impostazione non pubblica).
+     */
+    public static final String SCREEN_OFF_STATE = "screen_off_state";
+
+    public static void screenOff(Context c) {
+        try {
+            Settings.System.putInt(c.getContentResolver(), SCREEN_OFF_STATE, 1);
+        } catch (Throwable e) {
+            Diag.error("tendina.schermo", e.getClass().getSimpleName());
+        }
+    }
+
+    /** true se il sistema ha lo spegnimento dello schermo della tendina R45 (la SystemUI scrive il valore all'avvio). */
+    public static boolean saicSystem(Context c) {
+        try {
+            return Settings.System.getInt(c.getContentResolver(), SCREEN_OFF_STATE, -1) != -1;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     // ---- hotspot (0.4.9, porting SWI68 1.1.0 punto 7) --------------------------------------------------------------
     // Sulla SWI69 la tendina di sistema R45 (SystemUI ApController) non usa il servizio SAIC della SWI68: legge
     // WifiManager.isWifiApEnabled() e accende/spegne con startSoftAp(null) / stopSoftAp(). Sono metodi nascosti di

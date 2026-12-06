@@ -2306,6 +2306,14 @@ public final class MediaClient {
 
     // ---- 0.4.3 (punto 10): letture per il Controllo funzioni (solo lettura, nessun comando) ----------------
 
+    /**
+     * 0.6.0 (dalla SWI68 1.3.0): profilo radio "vecchio" (R40–R59) della SWI68. Sulla SWI69 quel servizio radio non c'è:
+     * sempre false (nessun avviso di MG4 Diagnostica, nessuna eccezione nei controlli della radio).
+     */
+    public boolean oldRadio() {
+        return false;
+    }
+
     public boolean radioLinked() {
         return radio.binder() != null;
     }
