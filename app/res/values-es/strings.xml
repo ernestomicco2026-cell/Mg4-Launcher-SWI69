@@ -857,6 +857,8 @@
     <string name="air_face_feet" formatted="false">Cara y pies</string>
     <string name="air_glass_feet" formatted="false">Parabrisas y pies</string>
     <string name="air_other" formatted="false">Otro</string>
+    <string name="news_v131_1" formatted="false">Tiempo más fiable: pide la ubicación aproximada cuando hace falta</string>
+    <string name="news_v131_2" formatted="false">Caja negra sin falsas alarmas con el coche parado</string>
     <string name="news_v130_1" formatted="false">Nuevo panel superior: hora, tiempo, brillo y 8 botones grandes a elegir (Ajustes → Gestos)</string>
     <string name="news_v130_2" formatted="false">Tiempo junto a la temperatura exterior, con aviso de riesgo de hielo</string>
     <string name="news_v130_3" formatted="false">Menú de clima con 8 teclas: dirección del aire, desempañado, luneta y desempañado rápido</string>

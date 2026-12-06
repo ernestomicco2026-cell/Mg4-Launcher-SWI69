@@ -478,6 +478,13 @@ public final class SelfCheck {
                     set(it, FAIL, "non riesce a scrivere: " + err + " · " + prev, "");
                     break;
                 }
+                // 0.6.1: regola degli indizi (auto in marcia sì, in P e ferma o dati non validi no)
+                String rule = BlackBox.ruleCheck();
+                if (rule != null) {
+                    set(it, FAIL, "regola degli indizi sbagliata: " + rule + " · " + prev, "");
+                    break;
+                }
+                prev += " · regola indizi ok (in P e ferma o dati non validi: nessun allarme)";
                 set(it, OK, "scrive · " + (BlackBox.size() / 1024) + " kB su 128 · " + prev
                         + (BlackBox.END_CRASH.equals(BlackBox.prevEnd()) ? " ⚠" : ""), String.valueOf(BlackBox.size()));
                 break;
@@ -485,9 +492,11 @@ public final class SelfCheck {
             case "meteo": {
                 // 1.3.0 (punto 4): fonte del meteo disponibile ✓ / —
                 if (!new com.mg4.launcher.ui.Prefs(c).weather()) { set(it, ABSENT, "spento nelle impostazioni", ""); break; }
+                // 0.6.1 (come la SWI68 1.3.1): con la fonte della posizione (mai la posizione) e i fornitori del sistema
+                String pos = " · posizione: " + Weather.positionSource() + " · fornitori: " + Weather.providers();
                 if (Weather.available()) set(it, OK, "fonte " + Weather.source() + " · aggiornato " + Weather.ageMinutes()
-                        + " min fa · " + Weather.lastResult(), "");
-                else set(it, ABSENT, "nessun dato recente: " + Weather.lastResult() + " (resta la temperatura; gelo/caldo dall'auto)", "");
+                        + " min fa · " + Weather.lastResult() + pos, "");
+                else set(it, ABSENT, "nessun dato recente: " + Weather.lastResult() + pos + " (resta la temperatura; gelo/caldo dall'auto)", "");
                 break;
             }
             case "tendina": {

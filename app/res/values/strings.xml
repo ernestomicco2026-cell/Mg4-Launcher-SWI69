@@ -857,6 +857,8 @@
     <string name="air_face_feet" formatted="false">Face and feet</string>
     <string name="air_glass_feet" formatted="false">Windscreen and feet</string>
     <string name="air_other" formatted="false">Other</string>
+    <string name="news_v131_1" formatted="false">More reliable weather: asks for the approximate location when needed</string>
+    <string name="news_v131_2" formatted="false">Black box without false alarms when the car is stopped</string>
     <string name="news_v130_1" formatted="false">New top panel: time, weather, brightness and 8 large tiles of your choice (Settings → Gestures)</string>
     <string name="news_v130_2" formatted="false">Weather next to the outside temperature, with an ice warning</string>
     <string name="news_v130_3" formatted="false">Climate menu with 8 keys: air direction, demist, rear window and quick defrost</string>

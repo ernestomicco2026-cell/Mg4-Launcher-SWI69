@@ -857,6 +857,8 @@
     <string name="air_face_feet" formatted="false">Twarz i nogi</string>
     <string name="air_glass_feet" formatted="false">Szyba i nogi</string>
     <string name="air_other" formatted="false">Inne</string>
+    <string name="news_v131_1" formatted="false">Pewniejsza pogoda: w razie potrzeby pyta o przybliżoną lokalizację</string>
+    <string name="news_v131_2" formatted="false">Czarna skrzynka bez fałszywych alarmów, gdy auto stoi</string>
     <string name="news_v130_1" formatted="false">Nowy panel u góry: godzina, pogoda, jasność i 8 dużych kafelków do wyboru (Ustawienia → Gesty)</string>
     <string name="news_v130_2" formatted="false">Pogoda obok temperatury zewnętrznej, z ostrzeżeniem o oblodzeniu</string>
     <string name="news_v130_3" formatted="false">Menu klimatyzacji z 8 przyciskami: kierunek nawiewu, odparowanie, tylna szyba i szybkie odmrażanie</string>

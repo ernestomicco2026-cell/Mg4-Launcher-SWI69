@@ -857,6 +857,8 @@
     <string name="air_face_feet" formatted="false">Yüz ve ayaklar</string>
     <string name="air_glass_feet" formatted="false">Ön cam ve ayaklar</string>
     <string name="air_other" formatted="false">Diğer</string>
+    <string name="news_v131_1" formatted="false">Daha güvenilir hava durumu: gerektiğinde yaklaşık konumu ister</string>
+    <string name="news_v131_2" formatted="false">Araç dururken yanlış alarm vermeyen kara kutu</string>
     <string name="news_v130_1" formatted="false">Yeni üst panel: saat, hava durumu, parlaklık ve seçebileceğiniz 8 büyük kutu (Ayarlar → Hareketler)</string>
     <string name="news_v130_2" formatted="false">Dış sıcaklığın yanında hava durumu ve buzlanma uyarısı</string>
     <string name="news_v130_3" formatted="false">8 tuşlu klima menüsü: hava yönü, buğu giderme, arka cam ve hızlı buz çözme</string>

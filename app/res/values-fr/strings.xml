@@ -857,6 +857,8 @@
     <string name="air_face_feet" formatted="false">Visage et pieds</string>
     <string name="air_glass_feet" formatted="false">Pare-brise et pieds</string>
     <string name="air_other" formatted="false">Autre</string>
+    <string name="news_v131_1" formatted="false">Météo plus fiable : demande la position approximative quand il le faut</string>
+    <string name="news_v131_2" formatted="false">Boîte noire sans fausses alertes voiture à l\'arrêt</string>
     <string name="news_v130_1" formatted="false">Nouveau volet du haut : heure, météo, luminosité et 8 grandes tuiles au choix (Réglages → Gestes)</string>
     <string name="news_v130_2" formatted="false">Météo à côté de la température extérieure, avec alerte verglas</string>
     <string name="news_v130_3" formatted="false">Menu climatisation à 8 touches : direction de l\'air, désembuage, lunette arrière et désembuage rapide</string>

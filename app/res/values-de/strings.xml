@@ -857,6 +857,8 @@
     <string name="air_face_feet" formatted="false">Gesicht und Füße</string>
     <string name="air_glass_feet" formatted="false">Scheibe und Füße</string>
     <string name="air_other" formatted="false">Andere</string>
+    <string name="news_v131_1" formatted="false">Zuverlässigeres Wetter: fragt bei Bedarf nach dem ungefähren Standort</string>
+    <string name="news_v131_2" formatted="false">Blackbox ohne Fehlalarme bei stehendem Auto</string>
     <string name="news_v130_1" formatted="false">Neue Leiste von oben: Uhrzeit, Wetter, Helligkeit und 8 große Kacheln nach Wahl (Einstellungen → Gesten)</string>
     <string name="news_v130_2" formatted="false">Wetter neben der Außentemperatur, mit Glättewarnung</string>
     <string name="news_v130_3" formatted="false">Klima-Menü mit 8 Tasten: Luftrichtung, Scheibe frei, Heckscheibe und Schnellenteisung</string>

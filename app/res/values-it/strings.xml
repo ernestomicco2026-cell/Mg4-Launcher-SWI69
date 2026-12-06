@@ -857,6 +857,8 @@
     <string name="air_face_feet" formatted="false">Viso e piedi</string>
     <string name="air_glass_feet" formatted="false">Parabrezza e piedi</string>
     <string name="air_other" formatted="false">Altro</string>
+    <string name="news_v131_1" formatted="false">Meteo più affidabile: chiede la posizione approssimata quando serve</string>
+    <string name="news_v131_2" formatted="false">Scatola nera senza falsi allarmi a auto ferma</string>
     <string name="news_v130_1" formatted="false">Tendina dall\'alto nuova: ora, meteo, luminosità e 8 riquadri grandi da scegliere (Impostazioni → Gesti)</string>
     <string name="news_v130_2" formatted="false">Meteo accanto alla temperatura esterna, con l\'avviso di rischio ghiaccio</string>
     <string name="news_v130_3" formatted="false">Menu Clima a 8 tasti: direzione dell\'aria, sbrinamento, lunotto e sbrinamento rapido</string>
