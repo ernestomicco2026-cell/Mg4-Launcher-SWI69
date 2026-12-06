@@ -354,6 +354,23 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         Diag.put("avvisi.stato", "letti " + updater.noticeIds + " · " + updater.noticeShown);
     }
 
+    /**
+     * 0.6.2 (come la SWI68 1.3.2, punto 2): scaricamento grosso con la connessione dati dell'auto: si chiede prima, col
+     * peso vero. Tasto di sinistra "Aspetta il Wi-Fi", tasto principale "Scarica ora".
+     */
+    private void askDataDownload(String what, long bytes, boolean important, Runnable now, Runnable waitWifi) {
+        if (isFinishing() || root == null) {
+            waitWifi.run();
+            return;
+        }
+        String size = com.mg4.launcher.svc.NetGate.size(bytes);
+        boolean upd = what.startsWith("MG4 Launcher");
+        String msg = important ? L.f(R.string.net_ask_important, size) : upd ? L.f(R.string.net_ask_update, size)
+                : L.f(R.string.net_ask_pack, what, size);
+        com.mg4.launcher.ui.Confirm.show(root, theme, L.s(R.string.net_ask_title), msg,
+                L.s(R.string.net_wait), L.s(R.string.net_now), now, waitWifi);
+    }
+
     /** Pulsante Aggiorna fuori dalle impostazioni: apre la sezione Sistema e installa (o controlla, se non c'è ancora la versione). */
     private void updateNow(Updater.Release r) {
         SettingsView.openAt(SettingsView.SEC_SYSTEM);
@@ -528,6 +545,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "0.6.2":
+                return new int[]{R.string.news_v132_1, R.string.news_v132_2};
             case "0.6.1":
                 return new int[]{R.string.news_v131_1, R.string.news_v131_2};   // la 3 della SWI68 è solo per i firmware vecchi
             case "0.6.0":
@@ -642,6 +661,18 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         if (d.getSystemUiVisibility() != IMMERSIVE) d.setSystemUiVisibility(IMMERSIVE);
     }
 
+    /**
+     * 0.6.2 (come la SWI68 1.3.2): barre rimaste visibili con i flag già giusti (barre "temporanee" di Android, che la
+     * SystemUI SAIC non rinasconde mai): per un attimo si toglie solo IMMERSIVE_STICKY (le barre restano nascoste, quelle
+     * temporanee spariscono) e poi lo si rimette. Nessun lampeggio.
+     */
+    private void forceFullscreen() {
+        if (isFinishing() || isDestroyed() || inCall()) return;
+        View d = getWindow().getDecorView();
+        d.setSystemUiVisibility(IMMERSIVE & ~View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        d.post(() -> d.setSystemUiVisibility(IMMERSIVE));
+    }
+
     // ---- 0.4.7 (punto 7, PR #44 di lukeet332): barre di sistema durante le chiamate ------------------------------------------
     // La finestra della chiamata SAIC riporta le barre sopra la home: riscrivere i flag immersivi durante la chiamata le
     // fa lampeggiare e non le nasconde. Durante la chiamata i flag non si toccano; a chiamata finita, con il launcher
@@ -723,6 +754,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     protected void onPause() {
         inFront = false;
         if (front != null && front.get() == this) front = null;
+        com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(null);
+        com.mg4.launcher.svc.NetGate.setAsker(null);
         callBars.removeCallbacks(hideBars);
         super.onPause();
     }
@@ -732,6 +765,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         super.onResume();
         inFront = true;
         front = new java.lang.ref.WeakReference<>(this);
+        // 0.6.2 (SWI68 1.3.2, issue #57): se dopo la tendina restano dock o barra di stato, si rimette lo schermo intero
+        com.mg4.launcher.svc.SystemPanels.setLauncherFullscreen(() -> runOnUiThread(this::forceFullscreen));
+        // 0.6.2 (punto 2): domanda "Scarica ora / Aspetta il Wi-Fi" con i dati dell'auto, solo col launcher davanti
+        com.mg4.launcher.svc.NetGate.setAsker(this::askDataDownload);
         if (wrongFirmware) {
             hideBarsSoon(0);
             return;

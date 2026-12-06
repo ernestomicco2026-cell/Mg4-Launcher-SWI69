@@ -112,7 +112,7 @@ public final class ChargePack {
                     if (!force && lastTry > 0 && System.currentTimeMillis() - lastTry < RETRY_MISSING_MS) return;
                     sp.edit().putLong(key + ".tentativo", System.currentTimeMillis()).apply();
                 }
-                download(c, color);
+                download(c, color, force);
                 if (complete(c, color)) sp.edit().putLong(key, System.currentTimeMillis()).apply();
                 if (complete(c, color)) buildFrames(c, color);
                 generation++;
@@ -206,7 +206,7 @@ public final class ChargePack {
         return true;
     }
 
-    private static void download(Context c, String color) {
+    private static void download(Context c, String color, boolean byUser) {
         JSONObject entry;
         try {
             entry = entry(color);
@@ -222,6 +222,17 @@ public final class ChargePack {
         }
         String url = entry.optString("url", ""), sha = entry.optString("sha256", "").toLowerCase(Locale.ROOT);
         long size = entry.optLong("size", -1);
+        // 0.6.2 (come la SWI68 1.3.2): in Wi-Fi subito; con i dati dell'auto si chiede prima (col peso che manca); la
+        // parte già scaricata resta e si riprende da lì
+        String key = "ricarica " + color;
+        File partNow = new File(root(c), slug(color) + ".zip.part");
+        long left = size > 0 && partNow.isFile() ? Math.max(0, size - partNow.length()) : size;
+        if (!NetGate.allowed(c, key, com.mg4.launcher.L.f(com.mg4.launcher.R.string.net_what_charge, color), left, false, byUser,
+                () -> ensure(c, color, true))) {
+            state = "pacchetto " + color + " in attesa: " + Diag.value("aggiornamenti.rete");
+            Diag.put("ricarica.pacchetto", state);
+            return;
+        }
         File root = root(c);
         //noinspection ResultOfMethodCallIgnored
         root.mkdirs();
@@ -272,6 +283,7 @@ public final class ChargePack {
             state = "pacchetto " + color + " · errore di download: " + e.getClass().getSimpleName()
                     + (e.getMessage() == null ? "" : " " + e.getMessage()) + " (riprende la prossima volta)";
         }
+        NetGate.done(key);
         Diag.put("ricarica.pacchetto", state);
     }
 

@@ -26,6 +26,7 @@ import android.widget.TextView;
 import com.mg4.launcher.L;
 import com.mg4.launcher.R;
 import com.mg4.launcher.svc.Diag;
+import com.mg4.launcher.svc.SystemPanels;
 import com.mg4.launcher.svc.NetToggles;
 import com.mg4.launcher.svc.SysSettings;
 import com.mg4.launcher.svc.Weather;
@@ -159,6 +160,12 @@ public final class TopPanel {
         r.addView(pn, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+        // 0.6.2 (SWI68 1.3.2, issue #57): la tendina prende il fuoco; senza chiedere lo schermo intero Android rimostrava il dock
+        // SAIC a sinistra e la barra di stato (e la SystemUI SAIC non li rinasconde da sola). Ora la finestra chiede lo
+        // stesso schermo intero del launcher: nessun pannello di sistema compare.
+        r.setSystemUiVisibility(SystemPanels.IMMERSIVE);
+        lp.systemUiVisibility = SystemPanels.IMMERSIVE;
+        SystemPanels.beforeOpen(svc);
         try {
             ((WindowManager) svc.getSystemService(Context.WINDOW_SERVICE)).addView(r, lp);
         } catch (Throwable e) {
@@ -175,6 +182,7 @@ public final class TopPanel {
         r.requestFocus();
         tick.run();
         readAll(c);
+        SystemPanels.afterOpen(svc);
         return true;
     }
 
@@ -899,8 +907,14 @@ public final class TopPanel {
                 closing = false;
             }
         };
-        if (panel != null && panel.getHeight() > 0) animateTo(-panel.getHeight(), remove);
-        else remove.run();
+        if (panel != null && panel.getHeight() > 0) animateTo(-panel.getHeight(), () -> {
+            remove.run();
+            SystemPanels.afterClose(svc);
+        });
+        else {
+            remove.run();
+            SystemPanels.afterClose(svc);
+        }
     }
 
     // ---- Controllo funzioni --------------------------------------------------------------------------------
