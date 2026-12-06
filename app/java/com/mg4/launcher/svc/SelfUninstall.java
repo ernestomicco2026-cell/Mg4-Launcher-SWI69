@@ -86,10 +86,13 @@ public final class SelfUninstall {
         Diag.put("disinstalla", "esito: non disinstallato (" + why + ") · segno tolto, launcher come prima");
         new Thread(() -> HomeLock.apply(app, "disinstallazione annullata"), "mg4-homelock").start();
         BootAccessibility.ensureEnabled(app);
+        new Thread(() -> DockHide.sync(app, "disinstallazione annullata"), "mg4-dock").start();   // 0.6.4 (SWI68 1.3.4)
         if (result != null) result.onFailed(why);
     }
 
     private static void uninstall(Context app, Result result) {
+        // 0.6.4 (SWI68 1.3.4): dock di sistema rimesso com'era (policy_control) prima di togliere il launcher
+        DockHide.restore(app, "disinstallazione");
         // 2) servizio di accessibilità del launcher tolto dall'elenco (gli altri restano)
         try {
             String me = new ComponentName(app, BootAccessibility.class).flattenToString();

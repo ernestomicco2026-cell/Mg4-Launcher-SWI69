@@ -1082,6 +1082,31 @@ public final class MediaClient {
         }
     }
 
+    /** 0.6.4: ultima lettura della stazione corrente (RAD_CURRENT). */
+    private long radioReadAt;
+    private long screenCheckedAt;
+    private boolean screenOnCached = true;
+
+    /**
+     * 0.6.4: schermo acceso? Spento = sistema non interattivo, oppure schermo spento dalla tendina SAIC/del launcher
+     * (Settings.System "screen_off_state" = 1, R45). Letto al massimo ogni 2 s; in dubbio (errore) acceso, come prima.
+     */
+    private boolean screenOn() {
+        long now = SystemClock.uptimeMillis();
+        if (now - screenCheckedAt < 2000) return screenOnCached;
+        screenCheckedAt = now;
+        boolean on = true;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            if (pm != null && !pm.isInteractive()) on = false;
+            if (on && android.provider.Settings.System.getInt(ctx.getContentResolver(), "screen_off_state", 0) == 1) on = false;
+        } catch (Throwable e) {
+            on = true;
+        }
+        screenOnCached = on;
+        return on;
+    }
+
     /** Radio: sessione RadioMBService (nome, testo, logo DAB, stato) + frequenza da IRadioManager. */
     private void fillRadio(State s) {
         MediaController c = radioMbs.controller;
@@ -1095,7 +1120,14 @@ public final class MediaClient {
 
         // stazione FM/AM corrente (frequenza) dal servizio radio
         IBinder b = radio.binder();
+        // 0.6.4 (come la SWI68 1.3.4, meno chiamate alla radio): la stazione si legge al massimo una volta al secondo e
+        // solo con il launcher davanti e lo schermo acceso (o durante la ripresa della sorgente, che deve vedere quando la
+        // radio è pronta). Launcher dietro o schermo spento: nessuna lettura a ripetizione, restano gli eventi del
+        // servizio. Gli aggiornamenti chiesti dagli eventi usano l'ultima stazione letta.
+        long nowRead = SystemClock.uptimeMillis();
+        if (b != null && !resuming && (!running || nowRead - radioReadAt < 900 || !screenOn())) b = null;
         if (b != null) {
+            radioReadAt = nowRead;
             try {
                 Station cur = Rpc.call(b, RAD, RAD_CURRENT, Rpc.NONE, p -> Rpc.readNullable(p, MediaClient::readRadioStation));
                 if (cur != null) {

@@ -194,6 +194,8 @@ public final class BootAccessibility extends AccessibilityService {
         Diag.put("avvio.accessibilita", "attivo");
         HomeMode.checkExpiry(this);
         StartGuard.openWindow(this, "accensione");
+        // 0.6.4 (SWI68 1.3.4): dock di sistema d'accordo con l'opzione (spenta = valore di prima rimesso, se era rimasto il nostro)
+        new Thread(() -> DockHide.sync(this, "avvio"), "mg4-dock").start();
         // 1.0.6 (issue #43): ripresa della sorgente a ogni accensione (solo se Android è partito da poco)
         if (SystemClock.elapsedRealtime() < 4 * 60_000L) MediaClient.powerOnFromSystem("accensione (servizio di accessibilità)");
         // la home MG potrebbe essere già in primo piano
@@ -258,7 +260,8 @@ public final class BootAccessibility extends AccessibilityService {
         }
         if (e.getPackageName() == null) return;
         if (e.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && !StartGuard.otherDisplay(e.getPackageName().toString()))
-            BlackBox.foreground(e.getPackageName().toString());   // 0.5.4: app davanti nella scatola nera (solo il pacchetto)
+            BlackBox.foreground(e.getPackageName().toString(), "com.android.systemui".equals(e.getPackageName().toString())
+                    ? SystemPanels.describe(this, e) : null);   // 0.6.4 (SWI68 1.3.4): per la SystemUI anche il nome della finestra (mai il contenuto)
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();
 
