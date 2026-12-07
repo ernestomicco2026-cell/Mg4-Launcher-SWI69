@@ -170,6 +170,14 @@ public final class VehicleClient {
         public int wheelHeat = -1;                         // 0.4.2: 1 acceso, 0 spento, -1 nascosto
         /** 0.4.2: fari dall'auto: anabbaglianti 0/1, luci di posizione (3 = accese), interruttore (1 = a mano); -1 non letti. */
         public int lowBeam = -1, sideLight = -1, lightSwitch = -1;
+        /**
+         * 0.6.5 (issue #10): figura dell'auto con «Luci e gomme» accesa. Abbaglianti 0/1 (MAIN_BEAM_LGHT), leva delle
+         * frecce 0/1/2/3 ({@link TurnSignal}), temperatura gomme in °C (AS, AD, PS, PD); -1 / NaN = non letti.
+         * Letture nuove solo in P e ferma; in marcia restano i valori che il launcher legge già (fari, leva della
+         * telecamera delle frecce).
+         */
+        public int highBeam = -1, lever = -1;
+        public float[] tireTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
         /** 0.4.2 (punto 7d): limite di ricarica visibile (auto che supporta il comando o scelta Mostra). */
         public boolean chargeLimitShown;
         /** 0.4.2 (punto 7d): ricarica programmata: modo 1 orario, 2 spenta, 3 fino al limite; -1 = l'auto non la supporta. */
@@ -608,6 +616,70 @@ public final class VehicleClient {
         Diag.putQuiet("veicolo.correnteA/tensioneV", amps + " / " + volts);
     }
 
+    // ---- 0.6.5 (issue #10): luci e gomme sulla figura dell'auto ----------------------------------------------------------
+
+    /** Impostazioni → Home «Luci e gomme sulla figura dell'auto» (spenta di serie): la imposta la home. */
+    public static volatile boolean figureWanted;
+    /** Abbaglianti (YFVehicleProperty.MAIN_BEAM_LGHT, booleana come DIPD_BEAM_LGHT degli anabbaglianti). */
+    static final int MAIN_BEAM_LGHT = 555782943;
+    /** Temperatura gomme (YFVehicleProperty.SENSOR_TIRE_TEMP_FL/FR/RL/RR, accanto alle pressioni 557847891-894). */
+    static final int[] TIRE_TEMP = {557847899, 557847900, 557847901, 557847902};
+    private long figureTempAt;
+    private int figureHigh = -1;
+    private final float[] figureTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
+    private String figureTempRaw = "", figureLast = "";
+
+    /**
+     * Valori per la figura. Con l'opzione spenta non si legge niente. In P e ferma: abbaglianti e leva a ogni giro,
+     * temperatura gomme ogni 5 s (solo proprietà che l'auto elenca: le altre non si chiamano). In marcia (o marcia non
+     * ancora letta) nessuna chiamata nuova: abbaglianti e temperatura non si mostrano, la leva arriva solo dalla
+     * telecamera delle frecce se è già accesa.
+     */
+    private void readFigure(State s) {
+        if (!figureWanted) {
+            figureHigh = -1;
+            java.util.Arrays.fill(figureTemp, Float.NaN);
+            figureLast = "";
+            return;
+        }
+        boolean stopped = SafetyPause.parked() == 1;
+        if (stopped && props != null && props.ready()) {
+            figureHigh = props.getBoolQuiet(MAIN_BEAM_LGHT);
+            s.lever = TurnSignal.read();
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - figureTempAt > 5000) {
+                figureTempAt = now;
+                StringBuilder raw = new StringBuilder();
+                boolean allZero = true;
+                int[] v = new int[4];
+                for (int i = 0; i < 4; i++) {
+                    v[i] = props.getIntQuiet(TIRE_TEMP[i]);
+                    if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
+                    raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
+                }
+                // valore in °C come le altre temperature del CarService; fuori da -30..110 o tutti 0 (sensore che
+                // non risponde, come il CarAdapter R45 che restituisce sempre 0) = non mostrata
+                for (int i = 0; i < 4; i++) figureTemp[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
+                figureTempRaw = raw.toString();
+            }
+        } else {
+            figureHigh = -1;
+            java.util.Arrays.fill(figureTemp, Float.NaN);
+            s.lever = com.mg4.launcher.ui.IndicatorCam.lastLever();
+        }
+        s.highBeam = figureHigh;
+        System.arraycopy(figureTemp, 0, s.tireTemp, 0, 4);
+        String desc = (stopped ? "in P" : "in marcia: niente letture nuove") + " · anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight
+                + " · abbaglianti " + s.highBeam + " · leva " + s.lever + (stopped ? " (" + TurnSignal.source() + ")" : " (telecamera frecce)")
+                + " · gomme °C grezzo " + (figureTempRaw.isEmpty() ? "—" : figureTempRaw);
+        Diag.putQuiet("home.figura", desc);
+        // riga nel log solo quando cambia qualcosa (non a ogni giro)
+        if (!desc.equals(figureLast)) {
+            figureLast = desc;
+            Diag.put("home.figura", desc);
+        }
+    }
+
     // ---- TPMS e validità della temperatura esterna dal CarService (0.9.5: la temperatura interna non c'è) ----------------------------------------------
 
     private CarProps props;
@@ -877,6 +949,7 @@ public final class VehicleClient {
                 + (lampStateOk ? " (servizio luci)" : " (CarService)");
         Diag.putQuiet("luci.fari", "anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight + " · interruttore " + s.lightSwitch
                 + (lampStateOk ? " (servizio luci)" : " (CarService)"));
+        readFigure(s);
         try {
             readAssist(s, android.os.SystemClock.uptimeMillis());
         } catch (Exception e) {

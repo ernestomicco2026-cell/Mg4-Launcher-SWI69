@@ -986,6 +986,7 @@ public final class MediaClient {
         }
 
         last = s;
+        if (firstListPending && s.source != 0 && s.source != SRC_RADIO) firstDabList("sorgente diversa dalla radio");   // 0.6.5
         main.post(() -> {
             if (listener != null) listener.onMediaState(s);
         });
@@ -1290,7 +1291,7 @@ public final class MediaClient {
                         mergeFm(found, true);
                         sp.edit().putString("radio_fm_fonte", "servizio radio (ricerca)").apply();
                     }
-                    radioListWhy = "servizio radio: ricerca finita";
+                    radioListWhy = "evento del servizio: ricerca finita" + askedBy();
                     if (band != BAND_DAB) LogoPacks.noteStations(BAND_FM, found);
                 } else if (code == 3) {            // onRadioBandChanged(int)
                     bandFromCallback = data.readInt();
@@ -1325,7 +1326,7 @@ public final class MediaClient {
                         sp.edit().putString("radio_dab_fonte", "servizio radio (elenco DAB)").apply();
                     }
                     Diag.put("radio.dab.elenco", out.size() + " stazioni");
-                    radioListWhy = "servizio radio: elenco DAB";
+                    radioListWhy = "evento del servizio: elenco DAB" + askedBy();
                     // paese RDS dalle stazioni DAB (conferma o corregge il paese automatico dei loghi)
                     LogoPacks.noteStations(BAND_DAB, out);
                 } else if (code == 3) {            // notifyDabMainInfoChanged(RadioDabStation)
@@ -1362,9 +1363,55 @@ public final class MediaClient {
         }
         try {
             Rpc.call(b, RAD, RAD_ADD_DAB_CB, p -> p.writeStrongBinder(dabCallback));
-            Rpc.call(b, RAD, RAD_DAB_QUERY_LIST, Rpc.NONE);
         } catch (Exception e) {
             Diag.error("radio.dab.registra", e.toString());
+        }
+        // 0.6.5: niente più richiesta dell'elenco DAB a ogni collegamento. Sulla R45 queryDabStationList è la "ricerca"
+        // del sintonizzatore (nell'app Radio di serie la chiama solo il tasto di ricerca, btn_dab_scan) e con la radio in
+        // onda passa per le altre stazioni dell'ensemble. Si chiede solo se il launcher non ha nessun elenco e la radio
+        // non è in onda (firstDabList).
+        firstDabList("collegamento al servizio radio");
+    }
+
+    /** 0.6.5: chi ha chiesto l'ultimo elenco/ricerca al servizio ("" = nessuno: evento arrivato da solo, es. app Radio). */
+    private volatile String lastAsk = "";
+
+    private String askedBy() {
+        String a = lastAsk;
+        lastAsk = "";
+        return a.isEmpty() ? " (non chiesto dal launcher)" : " (chiesto da: " + a + ")";
+    }
+
+    /** 0.6.5: in attesa del primo elenco DAB finché la radio non è sorgente in onda. */
+    private volatile boolean firstListPending;
+
+    /**
+     * 0.6.5: primo elenco DAB (launcher senza elenco DAB e senza file comune). Si chiede al servizio solo con una sorgente
+     * diversa dalla radio in onda; con la radio in onda (o sorgente non ancora letta) si aspetta, e lo si chiede da poll
+     * appena la sorgente non è la radio. Sempre senza comandi in più.
+     */
+    private void firstDabList(String why) {
+        if (!dabList.isEmpty()) {
+            firstListPending = false;
+            Diag.put("radio.elenco.primo", "non serve: " + dabList.size() + " stazioni DAB già note (" + (sharedLists ? "cartella comune" : "launcher") + ")");
+            return;
+        }
+        State st = last;
+        if (st.source == 0 || st.source == SRC_RADIO) {
+            firstListPending = true;
+            Diag.put("radio.elenco.primo", "rimandato: " + (st.source == 0 ? "sorgente non ancora letta" : "radio in onda") + " (" + why + ")");
+            return;
+        }
+        firstListPending = false;
+        IBinder b = radio.binder();
+        if (b == null) return;
+        try {
+            radioListWhy = "primo elenco (radio non in onda)";
+            lastAsk = "primo elenco, radio non in onda";
+            Rpc.call(b, RAD, RAD_DAB_QUERY_LIST, Rpc.NONE);
+            Diag.put("radio.elenco.primo", "chiesto al servizio: nessun elenco DAB e radio non in onda (" + why + ")");
+        } catch (Exception e) {
+            Diag.error("radio.elenco.primo", e.getClass().getSimpleName());
         }
     }
 
@@ -2720,6 +2767,7 @@ public final class MediaClient {
                 changed = true;
             }
         }
+        if (changed && !force) radioListWhy = "cartella comune (MG4 Radio)";   // 0.6.5: motivo nella riga radio.elenco
         if (changed && !force) Diag.put("radio.condivisa.elenchi", "aggiornati dalla cartella comune · preferiti " + favorites.size()
                 + " · elenco DAB " + dabList.size());
     }
@@ -2789,6 +2837,8 @@ public final class MediaClient {
     }
 
     private volatile String radioListWhy = "avvio", radioListLog = "";
+    /** 0.6.5: motivo dell'ultima rilettura (radioListWhy può cambiare nel frattempo, es. cartella comune). */
+    private volatile String refreshWhy = "";
 
     /**
      * 0.4.3 (punto 6): rilegge l'elenco delle stazioni (ritorno nel launcher, ad esempio dall'app Radio). Sulla SWI69 R45
@@ -2796,25 +2846,61 @@ public final class MediaClient {
      * fine ricerca (anche quando la ricerca la fa l'app Radio): l'elenco FM pre-scansionato resta interno all'app Radio.
      */
     public void refreshRadioLists(String why) {
-        radioListWhy = why;
+        radioListWhy = why;   // 0.6.5: solo rilettura di quello che c'è già (vedi radioRefresh)
+        refreshWhy = why;
         Handler h = bg;
         if (h == null) return;
         h.removeCallbacks(radioRefresh);
         h.postDelayed(radioRefresh, 500);
     }
 
+    /**
+     * 0.6.5 (segnalazione SWI69 del 07/12): al ritorno nella home NON si chiede più al servizio di rifare l'elenco DAB
+     * (RAD_DAB_QUERY_LIST): con la radio in onda il sintonizzatore passava per le altre stazioni dell'ensemble e la
+     * stazione cambiava a ogni tasto Home. Si usa quello che il launcher ha già: eventi del servizio, file comune
+     * MG4/radio/dab-elenco.json, stazione corrente (codice 16). In più il controllo "Home senza cambio stazione".
+     */
     private final Runnable radioRefresh = () -> {
-        IBinder b = MediaClient.this.radio.binder();
-        if (b != null) {
-            try {
-                Rpc.call(b, RAD, RAD_DAB_QUERY_LIST, Rpc.NONE);
-            } catch (Exception e) {
-                Diag.error("radio.elenco", e.getClass().getSimpleName());
-            }
-        }
+        if (sharedLists) reloadShared(false);
         radioListLog = "";
         if (running) poll();
+        homeReturnCheck(this.refreshWhy);
     };
+
+    // ---- 0.6.5: controllo "Home senza cambio stazione" (solo letture già fatte, nessuna chiamata in più) ------------
+
+    private String homeStationBefore = "";
+    private int homeReturns, homeChanges;
+    private String homeChangeLast = "";
+
+    private static String stationId(State st) {
+        if (st == null || st.source != SRC_RADIO) return "";
+        return st.radioBand + ":" + (st.stationKey.isEmpty() ? st.radioFreq + " " + st.title : st.stationKey);
+    }
+
+    /** Al ritorno nella home: stazione di prima, poi la stessa dopo 3 s (quando il cambio, prima, arrivava a ~1,5 s). */
+    private void homeReturnCheck(String why) {
+        Handler h = bg;
+        String before = stationId(last);
+        if (h == null || before.isEmpty() || !"ritorno nel launcher".equals(why)) return;
+        homeStationBefore = before;
+        h.postDelayed(() -> {
+            String after = stationId(last);
+            if (after.isEmpty() || homeStationBefore.isEmpty()) return;
+            homeReturns++;
+            if (!after.equals(homeStationBefore)) {
+                homeChanges++;
+                homeChangeLast = homeStationBefore + " → " + after;
+            }
+            Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
+                    + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : ""));
+        }, 3000);
+    }
+
+    /** 0.6.5: per il Controllo funzioni: {ritorni con la radio in onda, volte in cui la stazione è cambiata, ultimo cambio}. */
+    public Object[] homeReturnStats() {
+        return new Object[]{homeReturns, homeChanges, homeChangeLast};
+    }
 
     /** FM: ricerca completa delle stazioni (scan dell'app Radio). DAB: aggiorna l'elenco dal servizio. */
     public void searchStations() {
@@ -2824,6 +2910,8 @@ public final class MediaClient {
             try {
                 IBinder b = radio.binder();
                 if (b == null) throw new RemoteException("servizio radio non collegato");
+                radioListWhy = "utente: ricerca / Aggiorna elenco";   // 0.6.5: unica strada che chiede l'elenco con la radio in onda
+                lastAsk = "utente";
                 if (band == BAND_DAB) {
                     Rpc.call(b, RAD, RAD_DAB_QUERY_LIST, Rpc.NONE);
                 } else {

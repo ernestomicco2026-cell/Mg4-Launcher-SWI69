@@ -1085,6 +1085,14 @@ public final class SettingsView extends FrameLayout {
                     prefs.setShowTpms(on);
                     host.settingsChanged(true);
                     reshow();
+                }), false));
+        // 0.6.5 (issue #10): luci e gomme sulla figura dell'auto (spenta di serie)
+        card.addView(row(c, L.s(R.string.set_figure_title), L.s(R.string.set_figure_sub),
+                toggle(c, prefs.carFigure(), on -> {
+                    prefs.setCarFigure(on);
+                    com.mg4.launcher.svc.Diag.put("home.figura", on ? "accesa dalle impostazioni" : "spenta dalle impostazioni");
+                    host.settingsChanged(true);
+                    reshow();
                 }), true));
         col.addView(card, topFull(14));
     }

@@ -220,6 +220,8 @@ public final class HomeView extends LinearLayout {
     private float lastOutside = Float.NaN;
     private VehicleClient.State lastInsideState;
     private LinearLayout tpmsRow, tpmsFront, tpmsRear;
+    /** 0.6.5: «Luci e gomme sulla figura dell'auto». */
+    private boolean figure;
     private FrameLayout seatLeftBtn, seatRightBtn, wheelBtn;
     // 0.8.2: gruppi Clima / Comfort, LKA e OPD
     private boolean grouped;
@@ -429,6 +431,9 @@ public final class HomeView extends LinearLayout {
         tpmsRow.addView(new View(c), Ui.lpWeight(0, 1, 0.07f));
         // lo spazio della pressione è sempre riservato (anche prima che arrivi il dato): l'auto non cambia dimensione
         tpmsRow.setVisibility(prefs.showTpms() && carShown ? INVISIBLE : GONE);
+        // 0.6.5 (issue #10): luci e gomme sulla figura (spenta di serie); il servizio auto legge solo se accesa
+        figure = prefs.carFigure();
+        com.mg4.launcher.svc.VehicleClient.figureWanted = figure;
         p.addView(tpmsRow, Ui.margins(new LayoutParams(-1, -2), 0, 0, 0, dp(10)));
 
         // pulsanti di ricarica (opzione): limite, corrente AC, avvia/ferma; spenti = più spazio all'auto
@@ -964,6 +969,12 @@ public final class HomeView extends LinearLayout {
         // 0.4.2 (punto 7b): fari accesi sull'auto disegnata (se lo stato non si legge l'auto resta com'è)
         boolean known = s.lowBeam >= 0 || s.sideLight >= 0;
         car.setLights(known && (s.lowBeam == 1 || s.sideLight == 3 || s.lightSwitch == 1));
+        if (figure) {
+            // 0.6.5: fari distinti (abbaglianti solo se letti, cioè in P) e frecce dalla leva
+            int beam = !known && s.highBeam < 0 ? -1 : s.highBeam == 1 ? 3 : s.lowBeam == 1 || s.lightSwitch == 1 ? 2 : s.sideLight == 3 ? 1 : 0;
+            car.setFigure(beam, s.lever);
+            showTyreTemp(s.tireTemp);
+        }
         // 0.4.4 (dalla SWI68 1.0.4): animazione di ricarica sull'auto disegnata
         lastOutside = outOk ? s.outsideTemp : Float.NaN;   // 0.6.0 (SWI68 1.3.0): meteo
         updateWeather();
@@ -3000,7 +3011,26 @@ public final class HomeView extends LinearLayout {
         TextView v = Ui.oneLine(Ui.text(c, "— · — bar", 27, t.text, Ui.MEDIUM));
         v.setGravity(Gravity.CENTER);
         b.addView(v, new LayoutParams(-2, -2));
+        // 0.6.5: temperatura delle gomme sotto la pressione (solo con «Luci e gomme» e un valore letto)
+        TextView temp = Ui.oneLine(Ui.text(c, "", 20, t.sub, Ui.REGULAR));
+        temp.setGravity(Gravity.CENTER);
+        temp.setVisibility(GONE);
+        b.addView(temp, new LayoutParams(-2, -2));
         return b;
+    }
+
+    /** 0.6.5: "24° · 25°C" sotto la pressione; nascosta se l'auto non dà la temperatura (o in marcia). */
+    private void showTyreTemp(float[] c) {
+        setTyreTemp(tpmsFront, c[0], c[1]);
+        setTyreTemp(tpmsRear, c[2], c[3]);
+    }
+
+    private static void setTyreTemp(LinearLayout block, float left, float right) {
+        if (block == null || block.getChildCount() < 3) return;
+        TextView v = (TextView) block.getChildAt(2);
+        boolean ok = !Float.isNaN(left) || !Float.isNaN(right);
+        v.setVisibility(ok ? VISIBLE : GONE);
+        if (ok) v.setText((Float.isNaN(left) ? "—" : Math.round(left) + "°") + " · " + (Float.isNaN(right) ? "—" : Math.round(right) + "°") + "C");
     }
 
     private void showTpms(float[] bar, int clusterUnit) {
