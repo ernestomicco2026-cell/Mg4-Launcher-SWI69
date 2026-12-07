@@ -1661,6 +1661,15 @@ public final class SettingsView extends FrameLayout {
             prefs.setResumeAudio(on);
             com.mg4.launcher.svc.Diag.put("media.ripresa", "opzione \"Riprendi l'audio all'accensione\" " + (on ? "accesa" : "spenta"));
         }), false));
+        // 0.6.6: tasti avanti/indietro imparati nel Controllo funzioni, con «Azzera» (si torna a 87/88 e 299/300)
+        int[] wk = com.mg4.launcher.svc.WheelKeys.learnedCodes();
+        boolean anyKey = wk[0] > 0 || wk[1] > 0;
+        String wkTxt = anyKey ? L.f(R.string.set_keys_learned_sub, wk[0] > 0 ? String.valueOf(wk[0]) : "87/300", wk[1] > 0 ? String.valueOf(wk[1]) : "88/299")
+                : L.s(R.string.set_keys_learned_none);
+        card.addView(row(c, L.s(R.string.set_keys_learned), wkTxt, anyKey ? button(c, L.s(R.string.btn_reset_keys), v -> {
+            com.mg4.launcher.svc.WheelKeys.reset(getContext());
+            reshow();
+        }) : null, false));
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
         boolean tile = AaTile.available(c);

@@ -899,4 +899,12 @@
     <string name="news_v135_1" formatted="false">The Home key no longer changes the radio station</string>
     <string name="news_v135_2" formatted="false">New icon</string>
     <string name="news_v135_3" formatted="false">Lights and tyres on the car picture (turn it on in Settings)</string>
+    <string name="chk_keys_valid" formatted="false">Learned buttons valid</string>
+    <string name="check_key_system_next">This is the %s button: press NEXT on the steering wheel</string>
+    <string name="check_key_system_prev">This is the %s button: press PREVIOUS on the steering wheel</string>
+    <string name="set_keys_learned" formatted="false">Learned next/previous buttons</string>
+    <string name="set_keys_learned_sub">Next %1$s · previous %2$s (from the function check)</string>
+    <string name="set_keys_learned_none" formatted="false">None: the standard codes are used (87/88 and 299/300)</string>
+    <string name="btn_reset_keys" formatted="false">Reset</string>
+    <string name="news_v136_1" formatted="false">The Home key no longer changes the station: steering wheel button learning fixed</string>
 </resources>

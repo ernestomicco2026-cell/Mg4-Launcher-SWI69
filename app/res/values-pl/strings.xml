@@ -899,4 +899,12 @@
     <string name="news_v135_1" formatted="false">Przycisk Home nie zmienia już stacji radiowej</string>
     <string name="news_v135_2" formatted="false">Nowa ikona</string>
     <string name="news_v135_3" formatted="false">Światła i opony na rysunku auta (włącz w Ustawieniach)</string>
+    <string name="chk_keys_valid" formatted="false">Nauczone przyciski poprawne</string>
+    <string name="check_key_system_next">To jest przycisk %s: naciśnij DALEJ na kierownicy</string>
+    <string name="check_key_system_prev">To jest przycisk %s: naciśnij WSTECZ na kierownicy</string>
+    <string name="set_keys_learned" formatted="false">Nauczone przyciski dalej/wstecz</string>
+    <string name="set_keys_learned_sub">Dalej %1$s · wstecz %2$s (z kontroli funkcji)</string>
+    <string name="set_keys_learned_none" formatted="false">Brak: używane są kody fabryczne (87/88 i 299/300)</string>
+    <string name="btn_reset_keys" formatted="false">Wyzeruj</string>
+    <string name="news_v136_1" formatted="false">Przycisk Home nie zmienia już stacji: poprawiono uczenie przycisków na kierownicy</string>
 </resources>

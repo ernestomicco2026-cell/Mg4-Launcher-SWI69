@@ -899,4 +899,12 @@
     <string name="news_v135_1" formatted="false">Die Home-Taste wechselt den Radiosender nicht mehr</string>
     <string name="news_v135_2" formatted="false">Neues Symbol</string>
     <string name="news_v135_3" formatted="false">Licht und Reifen am Autobild (in den Einstellungen einschalten)</string>
+    <string name="chk_keys_valid" formatted="false">Gelernte Tasten gültig</string>
+    <string name="check_key_system_next">Das ist die Taste %s: drücke WEITER am Lenkrad</string>
+    <string name="check_key_system_prev">Das ist die Taste %s: drücke ZURÜCK am Lenkrad</string>
+    <string name="set_keys_learned" formatted="false">Gelernte Tasten Weiter/Zurück</string>
+    <string name="set_keys_learned_sub">Weiter %1$s · zurück %2$s (aus der Funktionsprüfung)</string>
+    <string name="set_keys_learned_none" formatted="false">Keine: es gelten die Standardcodes (87/88 und 299/300)</string>
+    <string name="btn_reset_keys" formatted="false">Zurücksetzen</string>
+    <string name="news_v136_1" formatted="false">Die Home-Taste wechselt den Sender nicht mehr: Anlernen der Lenkradtasten korrigiert</string>
 </resources>

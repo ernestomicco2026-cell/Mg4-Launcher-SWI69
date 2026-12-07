@@ -899,4 +899,12 @@
     <string name="news_v135_1" formatted="false">A tecla Início já não muda a estação de rádio</string>
     <string name="news_v135_2" formatted="false">Ícone novo</string>
     <string name="news_v135_3" formatted="false">Luzes e pneus na figura do carro (ativar nas Definições)</string>
+    <string name="chk_keys_valid" formatted="false">Botões aprendidos válidos</string>
+    <string name="check_key_system_next">Esta é a tecla %s: carrega em SEGUINTE no volante</string>
+    <string name="check_key_system_prev">Esta é a tecla %s: carrega em ANTERIOR no volante</string>
+    <string name="set_keys_learned" formatted="false">Botões seguinte/anterior aprendidos</string>
+    <string name="set_keys_learned_sub">Seguinte %1$s · anterior %2$s (da verificação de funções)</string>
+    <string name="set_keys_learned_none" formatted="false">Nenhum: usam-se os códigos de série (87/88 e 299/300)</string>
+    <string name="btn_reset_keys" formatted="false">Repor</string>
+    <string name="news_v136_1" formatted="false">A tecla Início já não muda a estação: corrigida a aprendizagem dos botões do volante</string>
 </resources>

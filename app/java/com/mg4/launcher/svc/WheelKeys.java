@@ -28,6 +28,44 @@ public final class WheelKeys {
     private static final String K_NEXT = "tastoAvanti", K_PREV = "tastoIndietro";
     private static volatile int learnedNext = -1, learnedPrev = -1;
 
+    /**
+     * 0.6.6: codici che non possono mai essere AVANTI o INDIETRO. Sono tasti di sistema e di navigazione, o codici che
+     * Android usa già per altro. Il passo guidato li rifiuta; se erano già stati imparati (fino alla 0.6.5 il passo
+     * salvava il primo tasto premuto, anche Home), all'avvio si cancellano; e non fanno mai uno skip.
+     * Esempio: SWI69 4b86b690 e 595e5d3c con "tastoIndietro" = 3: Home cambiava la stazione 1,5 s dopo.
+     */
+    private static final android.util.SparseArray<String> EXCLUDED = new android.util.SparseArray<>();
+
+    static {
+        EXCLUDED.put(3, "Home");                 // KEYCODE_HOME
+        EXCLUDED.put(4, "Indietro");             // KEYCODE_BACK
+        EXCLUDED.put(5, "Chiamata");             // KEYCODE_CALL
+        EXCLUDED.put(6, "Riaggancia");           // KEYCODE_ENDCALL
+        EXCLUDED.put(24, "Volume +");            // KEYCODE_VOLUME_UP
+        EXCLUDED.put(25, "Volume −");            // KEYCODE_VOLUME_DOWN
+        EXCLUDED.put(26, "Accensione");          // KEYCODE_POWER
+        EXCLUDED.put(82, "Menu");                // KEYCODE_MENU
+        EXCLUDED.put(84, "Cerca");               // KEYCODE_SEARCH
+        EXCLUDED.put(85, "Play/pausa");          // KEYCODE_MEDIA_PLAY_PAUSE
+        EXCLUDED.put(86, "Stop");                // KEYCODE_MEDIA_STOP
+        EXCLUDED.put(91, "Microfono muto");      // KEYCODE_MUTE
+        EXCLUDED.put(126, "Play");               // KEYCODE_MEDIA_PLAY
+        EXCLUDED.put(127, "Pausa");              // KEYCODE_MEDIA_PAUSE
+        EXCLUDED.put(164, "Muto");               // KEYCODE_VOLUME_MUTE
+        EXCLUDED.put(187, "App recenti");        // KEYCODE_APP_SWITCH
+        EXCLUDED.put(219, "Assistente");         // KEYCODE_ASSIST
+        EXCLUDED.put(220, "Luminosità −");       // KEYCODE_BRIGHTNESS_DOWN
+        EXCLUDED.put(221, "Luminosità +");       // KEYCODE_BRIGHTNESS_UP
+        EXCLUDED.put(223, "Spegni schermo");     // KEYCODE_SLEEP
+        EXCLUDED.put(224, "Accendi schermo");    // KEYCODE_WAKEUP
+        EXCLUDED.put(231, "Assistente vocale");  // KEYCODE_VOICE_ASSIST
+    }
+
+    /** 0.6.6: nome del tasto escluso (Home, Indietro, …) oppure null se il codice può essere avanti/indietro. */
+    public static String excluded(int code) {
+        return code < 0 ? null : EXCLUDED.get(code);
+    }
+
     public interface Listener {
         void onKey(int code, boolean down, boolean longPress);
     }
@@ -44,6 +82,7 @@ public final class WheelKeys {
         android.content.SharedPreferences sp = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
         learnedNext = sp.getInt(K_NEXT, -1);
         learnedPrev = sp.getInt(K_PREV, -1);
+        repair(sp);
         try {
             c.getApplicationContext().registerReceiver(new BroadcastReceiver() {
                 @Override
@@ -64,6 +103,44 @@ public final class WheelKeys {
         }
     }
 
+    /**
+     * 0.6.6: riparazione delle auto già sbagliate. Un codice escluso salvato come avanti o indietro si cancella; si
+     * torna ai codici di serie (87/88, 299/300). Log tasti.volante.riparati, solo quando cancella qualcosa (poi il
+     * codice non c'è più, quindi una volta).
+     */
+    private static void repair(android.content.SharedPreferences sp) {
+        StringBuilder sb = new StringBuilder();
+        android.content.SharedPreferences.Editor e = sp.edit();
+        String n = excluded(learnedNext), p = excluded(learnedPrev);
+        if (n != null) {
+            sb.append("avanti ").append(learnedNext).append(" (").append(n).append(")");
+            e.remove(K_NEXT);
+            learnedNext = -1;
+        }
+        if (p != null) {
+            sb.append(sb.length() == 0 ? "" : " · ").append("indietro ").append(learnedPrev).append(" (").append(p).append(")");
+            e.remove(K_PREV);
+            learnedPrev = -1;
+        }
+        if (sb.length() == 0) return;
+        e.apply();
+        Diag.put("tasti.volante.riparati", "tolto " + sb + ": tasto di sistema, non può essere avanti/indietro · ora in uso: " + learnedText());
+    }
+
+    /** 0.6.6: Impostazioni → Media «Azzera»: si torna ai codici di serie. */
+    public static void reset(Context c) {
+        c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit().remove(K_NEXT).remove(K_PREV).apply();
+        String was = "avanti " + learnedNext + " · indietro " + learnedPrev;
+        learnedNext = -1;
+        learnedPrev = -1;
+        Diag.put("tasti.volante", "azzerati dalle impostazioni (prima: " + was + ") · ora in uso: " + learnedText());
+    }
+
+    /** 0.6.6: codici imparati (-1 = nessuno): avanti, indietro. */
+    public static int[] learnedCodes() {
+        return new int[]{learnedNext, learnedPrev};
+    }
+
     /** Prova del Controllo funzioni: riceve i tasti finché non si rimette null. */
     public static void setProbe(Listener l) {
         probe = l;
@@ -80,7 +157,8 @@ public final class WheelKeys {
 
     /** 1 avanti, -1 indietro, 0 nessuno dei due: codici di Android, della home EH32 e quelli imparati nel passo guidato. */
     public static int direction(int code) {
-        if (code < 0) return 0;
+        // 0.6.6: Home, Indietro, Menu… non sono mai uno skip, anche se fossero stati imparati
+        if (code < 0 || excluded(code) != null) return 0;
         if (code == learnedNext) return 1;
         if (code == learnedPrev) return -1;
         if (code == NEXT || code == EH32_NEXT) return 1;
@@ -100,6 +178,9 @@ public final class WheelKeys {
 
     /** Passo guidato del Controllo funzioni: codici di AVANTI e INDIETRO (-1 = non premuto). */
     public static void learn(Context c, int next, int prev) {
+        // 0.6.6: un codice escluso non si salva mai (il passo guidato li rifiuta già; questo è il ripiego)
+        if (excluded(next) != null) next = -1;
+        if (excluded(prev) != null) prev = -1;
         android.content.SharedPreferences.Editor e = c.getSharedPreferences("mg4launcher", Context.MODE_PRIVATE).edit();
         if (next > 0) {
             learnedNext = next;

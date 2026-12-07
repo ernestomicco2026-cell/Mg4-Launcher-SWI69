@@ -899,4 +899,12 @@
     <string name="news_v135_1" formatted="false">Il tasto Home non cambia più la stazione radio</string>
     <string name="news_v135_2" formatted="false">Icona nuova</string>
     <string name="news_v135_3" formatted="false">Luci e gomme sulla figura dell\'auto (da accendere in Impostazioni)</string>
+    <string name="chk_keys_valid" formatted="false">Tasti imparati validi</string>
+    <string name="check_key_system_next">Questo è il tasto %s: premi AVANTI sul volante</string>
+    <string name="check_key_system_prev">Questo è il tasto %s: premi INDIETRO sul volante</string>
+    <string name="set_keys_learned" formatted="false">Tasti avanti/indietro imparati</string>
+    <string name="set_keys_learned_sub">Avanti %1$s · indietro %2$s (dal Controllo funzioni)</string>
+    <string name="set_keys_learned_none" formatted="false">Nessuno: si usano i codici di serie (87/88 e 299/300)</string>
+    <string name="btn_reset_keys" formatted="false">Azzera</string>
+    <string name="news_v136_1" formatted="false">Il tasto Home non cambia più la stazione: corretto l\'apprendimento dei tasti al volante</string>
 </resources>

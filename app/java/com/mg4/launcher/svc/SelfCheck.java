@@ -61,6 +61,10 @@ public final class SelfCheck {
         /** Prova dei tasti: passo (1 = premi AVANTI, 2 = premi INDIETRO) e secondi che restano (thread principale); 0 = finita. */
         void onKeysCountdown(int step, int seconds);
 
+        /** 0.6.6: nel passo guidato è arrivato un tasto di sistema (Home, Indietro…): rifiutato, si aspetta ancora. */
+        default void onKeysRejected(int step, int code, String name) {
+        }
+
         /** 1.0.4: prova dei fari: secondi che restano (sul thread principale); 0 = finita. */
         default void onLightsCountdown(int seconds) {
         }
@@ -114,6 +118,7 @@ public final class SelfCheck {
         l.add(new Item("stazioni", R.string.chk_stations));
         l.add(new Item("homeRadio", R.string.chk_home_radio));   // 0.6.5: il tasto Home non cambia la stazione
         l.add(new Item("tastiVolante", R.string.chk_keys));
+        l.add(new Item("tastiValidi", R.string.chk_keys_valid));
         l.add(new Item("tastoClima", R.string.chk_sys_button));
         l.add(new Item("spiaFendinebbia", R.string.chk_fog_window));
         l.add(new Item("sediliVolante", R.string.chk_comfort));
@@ -700,7 +705,16 @@ public final class SelfCheck {
                     final int[] seen = {-1};
                     Object lock = new Object();
                     WheelKeys.setProbe((code, down, lp) -> {
-                        if (down || code < 0 || code == 24 || code == 25 || code == 164 || code == 5 || code == 6) return;
+                        if (down || code < 0) return;
+                        // 0.6.6: Home, Indietro, Menu, volume, chiamata… non sono mai AVANTI/INDIETRO. Fino alla 0.6.5 qui
+                        // si escludevano solo volume, muto e chiamata: chi premeva Home durante «premi INDIETRO» si
+                        // ritrovava Home = indietro, e Home cambiava la stazione. Ora si rifiuta e si continua ad aspettare.
+                        String sys = WheelKeys.excluded(code);
+                        if (sys != null) {
+                            Diag.put("tasti.volante", "passo guidato: rifiutato " + code + " (" + sys + "), si aspetta " + (st == 2 ? "INDIETRO" : "AVANTI"));
+                            if (p != null) main.post(() -> p.onKeysRejected(st, code, sys));
+                            return;
+                        }
                         if (st == 2 && code == got[1]) return;   // AVANTI premuto di nuovo: si aspetta INDIETRO
                         synchronized (lock) {
                             if (seen[0] < 0) seen[0] = code;
@@ -728,6 +742,17 @@ public final class SelfCheck {
                 else if (got[1] > 0 || got[2] > 0) set(it, FAIL, txt + " · un tasto non è arrivato", got[1] > 0 ? "#" + got[1] : "#" + got[2]);
                 // 0.6.0 (come la SWI68 1.3.0): nessun tasto premuto = prova non fatta (come i fari), non un errore
                 else set(it, SKIPPED, "non provato: nessun tasto avanti/indietro premuto in 2 × 10 s · " + Diag.value("media.tastiVolante"), "");
+                break;
+            }
+            case "tastiValidi": {
+                // 0.6.6: nessun tasto di sistema (Home, Indietro…) tra i codici imparati per avanti/indietro
+                int[] lc = WheelKeys.learnedCodes();
+                String bad = "";
+                for (int k : lc) if (WheelKeys.excluded(k) != null) bad += (bad.isEmpty() ? "" : ", ") + k + " (" + WheelKeys.excluded(k) + ")";
+                String rep = Diag.value("tasti.volante.riparati");
+                String txt = "in uso " + WheelKeys.learnedText() + ("—".equals(rep) ? "" : " · riparati all'avvio: " + rep);
+                if (bad.isEmpty()) set(it, OK, txt, lc[0] > 0 || lc[1] > 0 ? "#" + lc[0] + "/#" + lc[1] : "87/88");
+                else set(it, FAIL, "tasti di sistema imparati: " + bad + " · " + txt, bad);
                 break;
             }
             case "ready": {

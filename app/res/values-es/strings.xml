@@ -899,4 +899,12 @@
     <string name="news_v135_1" formatted="false">La tecla Inicio ya no cambia la emisora de radio</string>
     <string name="news_v135_2" formatted="false">Icono nuevo</string>
     <string name="news_v135_3" formatted="false">Luces y neumáticos en la figura del coche (se activa en Ajustes)</string>
+    <string name="chk_keys_valid" formatted="false">Botones aprendidos válidos</string>
+    <string name="check_key_system_next">Esta es la tecla %s: pulsa SIGUIENTE en el volante</string>
+    <string name="check_key_system_prev">Esta es la tecla %s: pulsa ANTERIOR en el volante</string>
+    <string name="set_keys_learned" formatted="false">Botones siguiente/anterior aprendidos</string>
+    <string name="set_keys_learned_sub">Siguiente %1$s · anterior %2$s (de la comprobación de funciones)</string>
+    <string name="set_keys_learned_none" formatted="false">Ninguno: se usan los códigos de serie (87/88 y 299/300)</string>
+    <string name="btn_reset_keys" formatted="false">Restablecer</string>
+    <string name="news_v136_1" formatted="false">La tecla Inicio ya no cambia la emisora: corregido el aprendizaje de los botones del volante</string>
 </resources>

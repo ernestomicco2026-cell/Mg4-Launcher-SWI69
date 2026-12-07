@@ -899,4 +899,12 @@
     <string name="news_v135_1" formatted="false">Ana ekran tuşu artık radyo istasyonunu değiştirmiyor</string>
     <string name="news_v135_2" formatted="false">Yeni simge</string>
     <string name="news_v135_3" formatted="false">Araç resminde ışıklar ve lastikler (Ayarlar’dan açın)</string>
+    <string name="chk_keys_valid" formatted="false">Öğrenilen tuşlar geçerli</string>
+    <string name="check_key_system_next">Bu %s tuşu: direksiyonda İLERİ tuşuna bas</string>
+    <string name="check_key_system_prev">Bu %s tuşu: direksiyonda GERİ tuşuna bas</string>
+    <string name="set_keys_learned" formatted="false">Öğrenilen ileri/geri tuşları</string>
+    <string name="set_keys_learned_sub">İleri %1$s · geri %2$s (işlev kontrolünden)</string>
+    <string name="set_keys_learned_none" formatted="false">Yok: standart kodlar kullanılır (87/88 ve 299/300)</string>
+    <string name="btn_reset_keys" formatted="false">Sıfırla</string>
+    <string name="news_v136_1" formatted="false">Ana ekran tuşu artık istasyonu değiştirmiyor: direksiyon tuşlarının öğrenilmesi düzeltildi</string>
 </resources>
