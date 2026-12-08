@@ -1,6 +1,6 @@
 {
-  "version": "0.6.6",
-  "apk": "releases/MG4Launcher-SWI69-0.6.6.apk",
-  "size": 1620615,
-  "notes": "Correzioni: il tasto Home non cambia più la stazione: corretto l'apprendimento dei tasti al volante."
+  "version": "0.6.7",
+  "apk": "releases/MG4Launcher-SWI69-0.6.7.apk",
+  "size": 1624711,
+  "notes": "Correzioni: elenco delle stazioni e ricerca FM sistemati."
 }

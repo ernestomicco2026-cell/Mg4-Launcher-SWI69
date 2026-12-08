@@ -177,6 +177,18 @@ public final class HomeView extends LinearLayout {
     private android.widget.ScrollView stationScroll;
     private TextView stationTitle, stationCount, stationSearch;
     private String stationSignature = "";
+    /**
+     * 0.6.7 (issue #11): dito sull'elenco stazioni. Mentre l'utente tocca o scorre l'elenco non si ricostruisce
+     * (la riga sotto il dito non deve cambiare): l'aggiornamento si fa appena il dito si alza, o al massimo dopo 1 s.
+     */
+    private boolean stationFingerDown;
+    private long stationTouchAt, stationDeferredSince;
+    private MediaClient.State stationPending;
+    private int scanFailuresSeen = -1;
+    private final Runnable stationApply = () -> {
+        MediaClient.State p = stationPending;
+        if (p != null) showStations(p);
+    };
     private int stationBand = -1;
     private String srcSignature = "";
     private int pendingSource, pendingBand;
@@ -1819,7 +1831,23 @@ public final class HomeView extends LinearLayout {
         stationSearch.setOnClickListener(v -> media.searchStations());
         sh.addView(stationSearch, Ui.margins(new LayoutParams(-2, -2), dp(10), 0, 0, 0));
         stationPanel.addView(sh, new LayoutParams(-1, -2));
-        android.widget.ScrollView ss = new android.widget.ScrollView(c);
+        android.widget.ScrollView ss = new android.widget.ScrollView(c) {
+            @Override
+            public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+                // 0.6.7: si ricorda se il dito è sull'elenco (vedi showStations)
+                int a = e.getActionMasked();
+                stationTouchAt = android.os.SystemClock.uptimeMillis();
+                if (a == android.view.MotionEvent.ACTION_DOWN) stationFingerDown = true;
+                else if (a == android.view.MotionEvent.ACTION_UP || a == android.view.MotionEvent.ACTION_CANCEL) {
+                    stationFingerDown = false;
+                    if (stationPending != null) {
+                        removeCallbacks(stationApply);
+                        post(stationApply);   // dopo il clic della riga (che parte su ACTION_UP)
+                    }
+                }
+                return super.dispatchTouchEvent(e);
+            }
+        };
         ss.setVerticalScrollBarEnabled(false);
         ss.setOverScrollMode(OVER_SCROLL_NEVER);
         stationList = Ui.column(c);
@@ -2076,14 +2104,15 @@ public final class HomeView extends LinearLayout {
     }
 
     /** Riga dell'elenco stazioni: logo (o iniziali) + nome + frequenza; tocca per sintonizzare. */
-    private View stationRow(Context c, MediaClient.Station st, boolean current) {
+    private View stationRow(Context c, MediaClient.Station st, boolean current, int index, int count) {
         LinearLayout row = Ui.row(c);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(10), 0, dp(12), 0);
         row.setBackground(current ? Ui.round(t.chip, dp(14)) : Ui.pressable(c, 0, 14, t));
         row.setClickable(true);
         row.setContentDescription(st.label());
-        row.setOnClickListener(v -> media.tune(st));
+        // 0.6.7: la riga sintonizza la sua stazione (st è quella disegnata nella riga) e la verifica dopo 2 s
+        row.setOnClickListener(v -> media.tuneFromList(st, index, count));
         // SWI69: tieni premuto per aggiungere o togliere la stazione dai preferiti
         row.setOnLongClickListener(v -> {
             media.toggleFavorite(st);
@@ -2134,12 +2163,36 @@ public final class HomeView extends LinearLayout {
         stationCount.setText(m.stations.isEmpty() ? "" : String.valueOf(m.stations.size()));
         stationSearch.setText(L.s(m.scanning ? R.string.radio_searching : dab ? R.string.radio_refresh : R.string.radio_search));
         stationSearch.setAlpha(m.scanning ? 0.5f : 1f);
-        StringBuilder sig = new StringBuilder(m.stationKey).append('#').append(m.radioBand);
+        // 0.6.7: avviso breve quando una ricerca non riesce (non all'avvio)
+        if (scanFailuresSeen >= 0 && m.scanFailures > scanFailuresSeen)
+            android.widget.Toast.makeText(getContext(), L.s(R.string.radio_search_failed), android.widget.Toast.LENGTH_SHORT).show();
+        scanFailuresSeen = m.scanFailures;
+        // 0.6.7: la stazione in onda FM si riconosce dalla frequenza (il nome RDS cambia di continuo e ricostruiva
+        // l'elenco ogni pochi secondi, anche sotto il dito); DAB dalla chiave del servizio, come prima
+        String curId = dab ? m.stationKey : "fm" + m.radioKhz;
+        StringBuilder sig = new StringBuilder(curId).append('#').append(m.radioBand);
         for (MediaClient.Station st : m.stations) sig.append('|').append(st.key).append(st.logo != null ? '+' : '-');
         boolean empty = m.stations.isEmpty();
         stationScroll.setVisibility(empty ? GONE : VISIBLE);
         stationEmpty.setVisibility(empty ? VISIBLE : GONE);
-        if (sig.toString().equals(stationSignature)) return;
+        if (sig.toString().equals(stationSignature)) {
+            stationPending = null;
+            return;
+        }
+        // 0.6.7: dito sull'elenco (o appena alzato): si aspetta, al massimo 1 s
+        long nowT = android.os.SystemClock.uptimeMillis();
+        if ((stationFingerDown || nowT - stationTouchAt < 150) && m.radioBand == stationBand) {
+            if (stationPending == null) stationDeferredSince = nowT;
+            stationPending = m;
+            if (nowT - stationDeferredSince < 1000) {
+                removeCallbacks(stationApply);
+                postDelayed(stationApply, 200);
+                return;
+            }
+        }
+        stationPending = null;
+        removeCallbacks(stationApply);
+        int keepY = stationScroll.getScrollY();
         boolean firstForBand = m.radioBand != stationBand;
         stationBand = m.radioBand;
         stationSignature = sig.toString();
@@ -2148,10 +2201,12 @@ public final class HomeView extends LinearLayout {
         int currentIndex = -1;
         for (int i = 0; i < m.stations.size(); i++) {
             MediaClient.Station st = m.stations.get(i);
-            boolean cur = st.key.equals(m.stationKey);
+            boolean cur = dab ? st.key.equals(m.stationKey) : st.khz > 0 && st.khz == m.radioKhz;
             if (cur) currentIndex = i;
-            stationList.addView(stationRow(c, st, cur), Ui.margins(new LayoutParams(-1, tp(STATION_ROW)), 0, 0, 0, dp(2)));
+            stationList.addView(stationRow(c, st, cur, i, m.stations.size()), Ui.margins(new LayoutParams(-1, tp(STATION_ROW)), 0, 0, 0, dp(2)));
         }
+        // 0.6.7: stessa posizione di prima (la riga sotto il dito resta quella)
+        if (!firstForBand) stationScroll.scrollTo(0, keepY);
         // porta in vista la stazione in onda
         if (currentIndex >= 0) {
             final int idx = currentIndex;

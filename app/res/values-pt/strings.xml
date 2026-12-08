@@ -907,4 +907,8 @@
     <string name="set_keys_learned_none" formatted="false">Nenhum: usam-se os códigos de série (87/88 e 299/300)</string>
     <string name="btn_reset_keys" formatted="false">Repor</string>
     <string name="news_v136_1" formatted="false">A tecla Início já não muda a estação: corrigida a aprendizagem dos botões do volante</string>
+    <string name="radio_search_failed" formatted="false">Pesquisa falhou</string>
+    <string name="chk_radio_tap" formatted="false">Toque na lista de estações</string>
+    <string name="chk_radio_search" formatted="false">Pesquisa de estações</string>
+    <string name="news_v137_1" formatted="false">Lista de estações e pesquisa FM corrigidas</string>
 </resources>

@@ -907,4 +907,8 @@
     <string name="set_keys_learned_none" formatted="false">Keine: es gelten die Standardcodes (87/88 und 299/300)</string>
     <string name="btn_reset_keys" formatted="false">Zurücksetzen</string>
     <string name="news_v136_1" formatted="false">Die Home-Taste wechselt den Sender nicht mehr: Anlernen der Lenkradtasten korrigiert</string>
+    <string name="radio_search_failed" formatted="false">Suche fehlgeschlagen</string>
+    <string name="chk_radio_tap" formatted="false">Tippen auf die Senderliste</string>
+    <string name="chk_radio_search" formatted="false">Sendersuche</string>
+    <string name="news_v137_1" formatted="false">Senderliste und UKW-Suche korrigiert</string>
 </resources>

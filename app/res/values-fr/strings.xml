@@ -907,4 +907,8 @@
     <string name="set_keys_learned_none" formatted="false">Aucun : les codes d’origine sont utilisés (87/88 et 299/300)</string>
     <string name="btn_reset_keys" formatted="false">Réinitialiser</string>
     <string name="news_v136_1" formatted="false">La touche Accueil ne change plus la station : apprentissage des boutons au volant corrigé</string>
+    <string name="radio_search_failed" formatted="false">Recherche échouée</string>
+    <string name="chk_radio_tap" formatted="false">Appui sur la liste des stations</string>
+    <string name="chk_radio_search" formatted="false">Recherche des stations</string>
+    <string name="news_v137_1" formatted="false">Liste des stations et recherche FM corrigées</string>
 </resources>

@@ -907,4 +907,8 @@
     <string name="set_keys_learned_none" formatted="false">Brak: używane są kody fabryczne (87/88 i 299/300)</string>
     <string name="btn_reset_keys" formatted="false">Wyzeruj</string>
     <string name="news_v136_1" formatted="false">Przycisk Home nie zmienia już stacji: poprawiono uczenie przycisków na kierownicy</string>
+    <string name="radio_search_failed" formatted="false">Wyszukiwanie nie powiodło się</string>
+    <string name="chk_radio_tap" formatted="false">Dotknięcie listy stacji</string>
+    <string name="chk_radio_search" formatted="false">Wyszukiwanie stacji</string>
+    <string name="news_v137_1" formatted="false">Poprawiono listę stacji i wyszukiwanie FM</string>
 </resources>

@@ -907,4 +907,8 @@
     <string name="set_keys_learned_none" formatted="false">None: the standard codes are used (87/88 and 299/300)</string>
     <string name="btn_reset_keys" formatted="false">Reset</string>
     <string name="news_v136_1" formatted="false">The Home key no longer changes the station: steering wheel button learning fixed</string>
+    <string name="radio_search_failed" formatted="false">Search failed</string>
+    <string name="chk_radio_tap" formatted="false">Tap on the station list</string>
+    <string name="chk_radio_search" formatted="false">Station search</string>
+    <string name="news_v137_1" formatted="false">Station list and FM search fixed</string>
 </resources>

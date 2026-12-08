@@ -907,4 +907,8 @@
     <string name="set_keys_learned_none" formatted="false">Yok: standart kodlar kullanılır (87/88 ve 299/300)</string>
     <string name="btn_reset_keys" formatted="false">Sıfırla</string>
     <string name="news_v136_1" formatted="false">Ana ekran tuşu artık istasyonu değiştirmiyor: direksiyon tuşlarının öğrenilmesi düzeltildi</string>
+    <string name="radio_search_failed" formatted="false">Arama başarısız</string>
+    <string name="chk_radio_tap" formatted="false">İstasyon listesine dokunma</string>
+    <string name="chk_radio_search" formatted="false">İstasyon araması</string>
+    <string name="news_v137_1" formatted="false">İstasyon listesi ve FM araması düzeltildi</string>
 </resources>

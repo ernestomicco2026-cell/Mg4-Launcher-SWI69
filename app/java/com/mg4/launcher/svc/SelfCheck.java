@@ -117,6 +117,8 @@ public final class SelfCheck {
         l.add(new Item("bluetooth", R.string.chk_bt));
         l.add(new Item("stazioni", R.string.chk_stations));
         l.add(new Item("homeRadio", R.string.chk_home_radio));   // 0.6.5: il tasto Home non cambia la stazione
+        l.add(new Item("radioTocco", R.string.chk_radio_tap));      // 0.6.7: tocco = esattamente quella stazione
+        l.add(new Item("radioRicerca", R.string.chk_radio_search)); // 0.6.7: la ricerca finisce (o avvisa) entro 60 s
         l.add(new Item("tastiVolante", R.string.chk_keys));
         l.add(new Item("tastiValidi", R.string.chk_keys_valid));
         l.add(new Item("tastoClima", R.string.chk_sys_button));
@@ -650,6 +652,22 @@ public final class SelfCheck {
                 if (st != 2) set(it, ABSENT, "nessun telefono collegato in Bluetooth (stato " + st + ")", "");
                 else set(it, OK, "telefono collegato · titoli da " + (MediaClient.btMetaSource.isEmpty() ? "— (aprire la sorgente Bluetooth)"
                         : MediaClient.btMetaSource) + " · " + Diag.value("media.bt.attesa"), "");
+                break;
+            }
+            case "radioTocco":
+            case "radioRicerca": {
+                // 0.6.7 (issue #11): ultimo tocco sull'elenco (uguale ✓ / diverso ✗) e ultima ricerca (finita ✓ / scaduta ✗)
+                if (m == null) {
+                    set(it, ABSENT, "media non avviato", "");
+                    break;
+                }
+                Object[] r = m.radioChecks();
+                boolean tap = "radioTocco".equals(it.key);
+                int res = (Integer) r[tap ? 0 : 2];
+                String txt = String.valueOf(r[tap ? 1 : 3]);
+                if (res == 1) set(it, OK, txt, "");
+                else if (res == 0) set(it, FAIL, txt, "");
+                else set(it, SKIPPED, tap ? "non provato: nessun tocco sull'elenco delle stazioni" : "non provata: nessuna ricerca", "");
                 break;
             }
             case "homeRadio": {
