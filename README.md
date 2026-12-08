@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-0.6.7.apk"><img alt="Scarica / Download 0.6.7" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.7-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-0.6.8.apk"><img alt="Scarica / Download 0.6.8" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.6.8-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -299,7 +299,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI69-0.6.7.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI69-0.6.8.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -316,7 +316,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.6.7.apk
+   adb install -r -f MG4Launcher-SWI69-0.6.8.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -398,6 +398,18 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.6.8
+Correzioni
+- CarPlay e Android Auto nel riquadro mappe interi, senza tagli; «Apri a tutto schermo» non lascia più lo schermo nero
+- Le app aperte restano davanti: Indietro e gesti non spariscono più sopra le app
+- Scatola nera: dopo un riavvio inatteso riporta anche la causa salvata da Android; riavvii in marcia classificati meglio
+- Telecamera delle frecce più stabile (grazie a lukeet332)
+
+Novità
+- Nuova opzione: CarPlay o Android Auto nel riquadro mappe quando colleghi il telefono (spenta di serie)
+- Tasto 360: scegli quale app apre (Automatica, 360 originale, MG4 Vista e le altre app 360)
+- Studi in sola lettura (finestrini, schermata clima, SystemUI) per preparare le prossime versioni
 
 #### 0.6.7
 Correzioni
@@ -1071,7 +1083,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI69-0.6.7.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI69-0.6.8.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -1087,7 +1099,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.6.7.apk
+   adb install -r -f MG4Launcher-SWI69-0.6.8.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1165,6 +1177,18 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.6.8
+Fixes
+- CarPlay and Android Auto fit fully in the map panel, nothing cut off; «Open full screen» no longer leaves a black screen
+- Opened apps stay in front: Back and gestures no longer disappear over apps
+- Black box: after an unexpected restart it also reports the cause saved by Android; restarts while driving classified better
+- More stable turn-signal camera (thanks to lukeet332)
+
+New
+- New option: CarPlay or Android Auto in the map panel when you connect the phone (off by default)
+- 360 button: choose which app it opens (Automatic, original 360, MG4 Vista and the other 360 apps)
+- Read-only studies (windows, climate screen, SystemUI) to prepare the next versions
 
 #### 0.6.7
 Fixes

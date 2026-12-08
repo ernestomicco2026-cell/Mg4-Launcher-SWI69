@@ -60,6 +60,10 @@
     <!-- 0.5.0 (porting SWI68 1.2.0 punto 11): esporta i profili di guida in MG4Launcher/profili-guida.json -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
+    <!-- 0.6.8 (come SWI68 1.3.7): READ_LOGS e PACKAGE_USAGE_STATS servono per leggere il DropBox di Android dopo un
+         riavvio inatteso (sezione «CAUSA SECONDO ANDROID»; firma platform). DUMP c'è già (0.4.2). -->
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
 
     <!-- 0.8.2: riavvio del dongle CarPlay/AA (permesso USB e reset della porta, arresto del servizio Allgo) -->
     <uses-permission android:name="android.permission.MANAGE_USB" />

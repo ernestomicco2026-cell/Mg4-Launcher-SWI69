@@ -1,6 +1,6 @@
 {
-  "version": "0.6.7",
-  "apk": "releases/MG4Launcher-SWI69-0.6.7.apk",
-  "size": 1624711,
-  "notes": "Correzioni: elenco delle stazioni e ricerca FM sistemati."
+  "version": "0.6.8",
+  "apk": "releases/MG4Launcher-SWI69-0.6.8.apk",
+  "size": 1657479,
+  "notes": "Correzioni: CarPlay e Android Auto interi nel riquadro, app aperte che restano davanti, cause dei riavvii nella scatola nera. Novità: scelta automatica del tasto 360, Android Auto nel riquadro al collegamento (spenta di serie)."
 }

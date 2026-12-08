@@ -467,6 +467,7 @@ public final class VehicleClient {
                     int readFan = !power ? FAN_OFF : auto ? FAN_AUTO : speed;
                     s.fanLevel = (now < fanHoldUntil && heldFan >= 0) ? heldFan : readFan;
                     s.hvacPower = power ? 1 : 0;
+                    Studio.hvacPower(s.hvacPower);   // 0.6.8 (come SWI68 1.3.7): studio della SystemUI (nessuna lettura in più)
                     s.outsideTemp = Rpc.callFloat(a, AC, AC_GET_OUT_TEMP);
                     // 0.9.3: valore non valido (flag del firmware, come il SystemUI originale) o -40 di "nessun dato": non si mostra
                     float rawOut = s.outsideTemp;

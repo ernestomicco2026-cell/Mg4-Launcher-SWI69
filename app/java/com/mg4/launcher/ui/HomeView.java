@@ -2222,13 +2222,16 @@ public final class HomeView extends LinearLayout {
     }
 
     private void showFavorites(MediaClient.State m) {
-        StringBuilder sig = new StringBuilder(m.stationKey);
+        // 0.6.8 (come SWI68 1.3.7): preferiti evidenziati come l'elenco: FM per frequenza, DAB per servizio
+        StringBuilder sig = new StringBuilder(m.radioBand != MediaClient.BAND_DAB && m.radioKhz > 0 ? "khz:" + m.radioKhz : m.stationKey);
         for (MediaClient.Station st : m.favorites) sig.append('|').append(st.key).append(st.logo != null ? '+' : '-');
         if (sig.toString().equals(favSignature)) return;
         favSignature = sig.toString();
         favRow.removeAllViews();
         for (MediaClient.Station st : m.favorites) {
-            favRow.addView(stationTile(getContext(), st, st.key.equals(m.stationKey)), Ui.margins(new LayoutParams(-2, -2), 0, 0, dp(8), 0));
+            boolean favOn = st.band != MediaClient.BAND_DAB && m.radioBand != MediaClient.BAND_DAB && m.radioKhz > 0 ? st.khz == m.radioKhz
+                    : st.key.equals(m.stationKey);
+            favRow.addView(stationTile(getContext(), st, favOn), Ui.margins(new LayoutParams(-2, -2), 0, 0, dp(8), 0));
         }
     }
 
@@ -2308,6 +2311,7 @@ public final class HomeView extends LinearLayout {
             w[0] = new NavWindow(getContext(), prefs, new NavWindow.Listener() {
                 @Override
                 public void refused() {
+                    com.mg4.launcher.svc.AaConnect.tileFailed("non partita o errore");   // 0.6.8 (come SWI68 1.3.7, punto 8C)
                     post(() -> {
                         if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
                         if (aaWin == w[0]) aaWin = null;
@@ -2324,6 +2328,7 @@ public final class HomeView extends LinearLayout {
                 @Override
                 public void started() {
                     aaFails[ty] = 0;
+                    com.mg4.launcher.svc.AaConnect.tileStarted();   // 0.6.8 (come SWI68 1.3.7, punto 8C)
                 }
 
                 @Override
@@ -2332,6 +2337,29 @@ public final class HomeView extends LinearLayout {
                     if (aaWin == w[0]) aaWin = null;
                     updateTabsAutoHide();   // 0.6.4 (SWI68 1.3.4)
                     media.openProjection();
+                }
+
+                /**
+                 * 0.6.8 (come SWI68 1.3.7, SWI69 #12): «ingrandisci» ha spostato la proiezione sullo schermo principale.
+                 * Dopo 1,5 s si controlla che sia davvero davanti; se no si apre come prima (mai schermo nero).
+                 */
+                @Override
+                public void movedToMain() {
+                    if (w[0].getParent() != null) ((ViewGroup) w[0].getParent()).removeView(w[0]);
+                    if (aaWin == w[0]) aaWin = null;
+                    updateTabsAutoHide();
+                    com.mg4.launcher.svc.AaConnect.userOpened();
+                    String want = MediaClient.projectionComponent(m.deviceType).getPackageName();
+                    postDelayed(() -> android.os.AsyncTask.THREAD_POOL_EXECUTOR.execute(() -> {
+                        String top = com.mg4.launcher.svc.StartGuard.topPackage(getContext());
+                        if (want.equals(top)) {
+                            com.mg4.launcher.svc.Diag.put("aa.finestra", "ingrandisci: " + want + " davanti a tutto schermo");
+                            return;
+                        }
+                        com.mg4.launcher.svc.Diag.put("aa.finestra", "ingrandisci: dopo 1,5 s davanti c'è " + top
+                                + " invece di " + want + ": riaperta a tutto schermo come prima");
+                        post(() -> media.openProjection());
+                    }), 1500);
                 }
             }, MediaClient.projectionComponent(m.deviceType));
             aaWin = w[0];
@@ -3307,7 +3335,8 @@ public final class HomeView extends LinearLayout {
                     res = "non aperta: " + e.getClass().getSimpleName();
                 }
                 com.mg4.launcher.svc.Diag.put("barra.tasto360", "premuto → " + what + " · " + res + " · originale " + state);
-                if (cam.kind != Cam360.MG4) return;
+                // 0.6.8 (come SWI68 1.3.7, issue SWI68 #62): la rete di sicurezza vale per ogni app al posto dell'originale
+                if (cam.kind != Cam360.MG4 && cam.kind != Cam360.APP) return;
                 postDelayed(() -> new Thread(() -> {
                     String top = com.mg4.launcher.svc.StartGuard.topPackage(app);
                     if (cam.pkg.equals(top)) return;
@@ -3326,7 +3355,7 @@ public final class HomeView extends LinearLayout {
                         } catch (Throwable e) {
                             r2 = "360 originale non aperta: " + e.getClass().getSimpleName();
                         }
-                        com.mg4.launcher.svc.Diag.put("barra.tasto360", "MG4 360 non davanti dopo 3 s (davanti " + top + ") → " + r2);
+                        com.mg4.launcher.svc.Diag.put("barra.tasto360", what + " non davanti dopo 3 s (davanti " + top + ") → " + r2);
                     });
                 }, "mg4-tasto360").start(), 3000);
             });

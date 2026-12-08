@@ -36,11 +36,24 @@ public final class SafetyPause {
             BlackBox.line("auto: marcia " + VehicleClient.gearName(gear) + " · velocità " + (s10 < 0 ? "?" : s10 + " km/h")
                     + " · READY " + ready + " · accensione " + ignition);
         }
+        Studio.vehicle(gear, speed, ready, ignition);   // 0.6.8 (come SWI68 1.3.7): studi (solo letture)
         lastSpeedRaw = speed;
         lastGear = gear;
         lastReady = ready;
         lastIgn = ignition;
         lastSpeed10 = s10;
+    }
+
+    /** 0.6.8 (come SWI68 1.3.7): retromarcia inserita (ultima lettura; 2 = R come nella SWI68). */
+    public static synchronized boolean reverse() {
+        return lastGear == 2;
+    }
+
+    /** 0.6.8 (come SWI68 1.3.7): riga dell'auto con l'ultimo stato letto (per la fine normale), null se non ancora letta. */
+    static synchronized String snapshot() {
+        if (lastGear == NONE) return null;
+        return "auto: marcia " + VehicleClient.gearName(lastGear) + " · velocità " + (lastSpeed10 < 0 ? "?" : lastSpeed10 + " km/h")
+                + " · READY " + lastReady + " · accensione " + lastIgn;
     }
 
     /** 1 in P e ferma, 0 no, -1 non si sa ancora (servizio dell'auto non letto). */

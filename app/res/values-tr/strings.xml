@@ -911,4 +911,17 @@
     <string name="chk_radio_tap" formatted="false">İstasyon listesine dokunma</string>
     <string name="chk_radio_search" formatted="false">İstasyon araması</string>
     <string name="news_v137_1" formatted="false">İstasyon listesi ve FM araması düzeltildi</string>
+    <string name="set_aa_connect" formatted="false">Telefon bağlandığında</string>
+    <string name="set_aa_connect_sub" formatted="false">Telefonu bağladığınızda Android Auto / CarPlay\'in açılacağı yer</string>
+    <string name="aa_connect_full" formatted="false">Tam ekran</string>
+    <string name="aa_connect_tile" formatted="false">Harita panelinde</string>
+    <string name="cam360_auto" formatted="false">Otomatik</string>
+    <string name="chk_study_windows" formatted="false">İnceleme: camlar (yalnızca okuma)</string>
+    <string name="chk_study_clima" formatted="false">İnceleme: açılışta klima ekranı</string>
+    <string name="chk_systemui" formatted="false">SystemUI incelemesi (yalnızca okuma)</string>
+    <string name="news_v138_1" formatted="false">CarPlay ve Android Auto harita panelinde tam görünür, kesilmez; «Tam ekran aç» artık siyah ekran bırakmaz</string>
+    <string name="news_v138_2" formatted="false">Yeni seçenek: telefon bağlandığında CarPlay veya Android Auto harita panelinde (varsayılan olarak kapalı)</string>
+    <string name="news_v138_3" formatted="false">360 tuşu: hangi uygulamayı açacağını seç (Otomatik, orijinal 360, MG4 Vista ve diğer 360 uygulamaları)</string>
+    <string name="news_v138_4" formatted="false">Açılan uygulamalar önde kalır: Geri ve hareketler artık uygulamaların üstünde kaybolmaz</string>
+    <string name="news_v138_5" formatted="false">Daha kararlı sinyal kamerası (lukeet332\'ye teşekkürler)</string>
 </resources>

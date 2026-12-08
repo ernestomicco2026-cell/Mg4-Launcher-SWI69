@@ -223,6 +223,7 @@ public final class WheelKeys {
     }
 
     private static synchronized void note(int code, boolean down, boolean lp) {
+        Studio.key(code);   // 1.3.7
         count++;
         Integer n = perCode.get(code);
         perCode.put(code, n == null ? 1 : n + 1);

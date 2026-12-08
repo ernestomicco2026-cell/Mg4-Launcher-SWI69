@@ -153,6 +153,10 @@ public final class SelfCheck {
         l.add(new Item("radioApp", R.string.chk_radio_app));
         l.add(new Item("cartellaComune", R.string.chk_shared_folder));
         l.add(new Item("climaMenu", R.string.chk_clima_menu));
+        // 0.6.8 (come SWI68 1.3.7): studi in sola lettura (finestrini, schermata clima all'accensione, SystemUI)
+        l.add(new Item("studioFinestrini", R.string.chk_study_windows));
+        l.add(new Item("studioClima", R.string.chk_study_clima));
+        l.add(new Item("systemui", R.string.chk_systemui));
         return l;
     }
 
@@ -502,8 +506,10 @@ public final class SelfCheck {
                     break;
                 }
                 prev += " · regola indizi ok (in P e ferma o dati non validi: nessun allarme)";
+                // 0.6.8 (come SWI68 1.3.7): si dice anche se le cause salvate da Android (DropBox, last_kmsg, pstore) si possono leggere
                 set(it, OK, "scrive · " + (BlackBox.size() / 1024) + " kB su 128 · " + prev
-                        + (BlackBox.END_CRASH.equals(BlackBox.prevEnd()) ? " ⚠" : ""), String.valueOf(BlackBox.size()));
+                        + (BlackBox.END_CRASH.equals(BlackBox.prevEnd()) ? " ⚠" : "") + " · cause di Android: " + CausaAndroid.check(c),
+                        String.valueOf(BlackBox.size()));
                 break;
             }
             case "meteo": {
@@ -668,6 +674,29 @@ public final class SelfCheck {
                 if (res == 1) set(it, OK, txt, "");
                 else if (res == 0) set(it, FAIL, txt, "");
                 else set(it, SKIPPED, tap ? "non provato: nessun tocco sull'elenco delle stazioni" : "non provata: nessuna ricerca", "");
+                break;
+            }
+            case "studioFinestrini": {
+                // 0.6.8 (punto 8A): solo letture delle posizioni dei finestrini, una volta per accensione in P
+                String w = Diag.value("studio.finestrini");
+                if (!Studio.active(c)) set(it, ABSENT, "spento: 14 giorni passati", "");
+                else if ("—".equals(w)) set(it, SKIPPED, "non ancora letto: accendi l'auto in P e rifai il controllo", "");
+                else set(it, w.contains("errore") || w.contains("non collegato") ? FAIL : OK, w, "");
+                break;
+            }
+            case "studioClima": {
+                // 0.6.8 (punto 8B): schermata clima nei primi 60 s dall'accensione (solo osservazione)
+                String w = Diag.value("studio.climaAvvio");
+                if (!Studio.active(c)) set(it, ABSENT, "spento: 14 giorni passati", "");
+                // SWI69 (famiglia B): si osserva il dialogo grande/piccolo del clima, quindi la voce vale anche qui
+                else if ("—".equals(w)) set(it, SKIPPED, "non ancora osservato: serve un'accensione con il launcher già partito", "");
+                else set(it, OK, w, "");
+                break;
+            }
+            case "systemui": {
+                // 0.6.8 (punto 9): verifica.systemui
+                Object[] r = Studio.check(c);
+                set(it, (Boolean) r[0] ? OK : ABSENT, (String) r[1], "");
                 break;
             }
             case "homeRadio": {

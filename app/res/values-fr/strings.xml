@@ -911,4 +911,17 @@
     <string name="chk_radio_tap" formatted="false">Appui sur la liste des stations</string>
     <string name="chk_radio_search" formatted="false">Recherche des stations</string>
     <string name="news_v137_1" formatted="false">Liste des stations et recherche FM corrigées</string>
+    <string name="set_aa_connect" formatted="false">À la connexion du téléphone</string>
+    <string name="set_aa_connect_sub" formatted="false">Où s\'ouvre Android Auto / CarPlay quand vous connectez le téléphone</string>
+    <string name="aa_connect_full" formatted="false">Plein écran</string>
+    <string name="aa_connect_tile" formatted="false">Dans le panneau carte</string>
+    <string name="cam360_auto" formatted="false">Automatique</string>
+    <string name="chk_study_windows" formatted="false">Étude : vitres (lecture seule)</string>
+    <string name="chk_study_clima" formatted="false">Étude : écran climat au démarrage</string>
+    <string name="chk_systemui" formatted="false">Étude de la SystemUI (lecture seule)</string>
+    <string name="news_v138_1" formatted="false">CarPlay et Android Auto entiers dans le panneau carte, sans coupure ; « Ouvrir en plein écran » ne laisse plus l\'écran noir</string>
+    <string name="news_v138_2" formatted="false">Nouvelle option : CarPlay ou Android Auto dans le panneau carte à la connexion du téléphone (désactivée par défaut)</string>
+    <string name="news_v138_3" formatted="false">Bouton 360 : choisissez l\'app qu\'il ouvre (Automatique, 360 d\'origine, MG4 Vista et les autres apps 360)</string>
+    <string name="news_v138_4" formatted="false">Les apps ouvertes restent devant : Retour et les gestes ne disparaissent plus au-dessus des apps</string>
+    <string name="news_v138_5" formatted="false">Caméra des clignotants plus stable (merci à lukeet332)</string>
 </resources>

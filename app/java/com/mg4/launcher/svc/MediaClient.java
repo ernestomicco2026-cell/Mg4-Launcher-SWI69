@@ -906,6 +906,7 @@ public final class MediaClient {
         }
         Diag.putQuiet("proiezione", "fonte " + projSrc + " · " + (s.deviceType == DEV_AAUTO ? "AA" : s.deviceType == DEV_CARPLAY ? "CarPlay" : "nessuna"));
         if (radioInsteadOfPhoneAt != 0 && s.deviceType != 0) phoneArrivedLate(s);
+        AaConnect.onDevice(ctx, s.deviceType);   // 0.6.8 (come SWI68 1.3.7, punto 8C): collegamento del telefono
 
         // sorgenti disponibili
         s.sources.add(SRC_RADIO);
@@ -987,6 +988,7 @@ public final class MediaClient {
             }
         }
 
+        Studio.audioSource(sourceName(s.source));   // 0.6.8: studio della SystemUI (sorgente audio cambiata, nessuna lettura in più)
         last = s;
         if (firstListPending && s.source != 0 && s.source != SRC_RADIO) firstDabList("sorgente diversa dalla radio");   // 0.6.5
         main.post(() -> {
@@ -3337,6 +3339,7 @@ public final class MediaClient {
 
     /** Apre CarPlay o Android Auto a schermo intero. */
     public boolean openProjection() {
+        AaConnect.userOpened();   // 0.6.8 (come SWI68 1.3.7): aperta dall'utente: niente riquadro automatico
         // 1.1.0: se AA/CarPlay è nel riquadro mappe (schermo virtuale) lo si chiude prima, così si apre davvero a tutto
         // schermo e non resta "agganciato" allo schermo del riquadro
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper())
