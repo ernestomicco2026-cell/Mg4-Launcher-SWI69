@@ -73,11 +73,12 @@ public final class EdgeGestures {
         Context c = svc.getApplicationContext();
         if (pkg == null || pkg.isEmpty()) return "app sconosciuta";
         if ("com.android.systemui".equals(pkg)) return "pannelli di sistema";
-        if (RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))) return "telecamera/360";
+        if (RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))
+                || OrigCamera.isAnyCamera(c, pkg) || BottomSwipe.isKnown360(pkg)) return "telecamera/360";   // 0.6.9: anche MG4 Vista
         String cam = new Prefs(c).cam360();
         if (cam.startsWith(Prefs.CAM_APP) && pkg.equals(cam.substring(Prefs.CAM_APP.length()))) return "telecamera/360";
         VehicleClient v = SelfCheck.vehicle();
-        if (v != null && v.last().gear == 2   /* SWI69: marcia del servizio stato, 2 = R */) return "retromarcia";
+        if ((v != null && v.last().gear == 2   /* SWI69: marcia del servizio stato, 2 = R */) || SafetyPause.reverse()) return "retromarcia";
         if (inCall(c)) return "chiamata";
         if (keyboardOpen(svc)) return "tastiera aperta";
         return null;
@@ -252,6 +253,11 @@ public final class EdgeGestures {
 
                 @Override
                 void onSwipe(float downRawX) {
+                    // 0.6.9: con il pannello rapido della SystemUI aperto il nostro menu non si apre sopra (niente due menu)
+                    if (MenuRapido.isOpen()) {
+                        Diag.put("menu.gesto", "menu rapido del launcher non aperto: pannello rapido della SystemUI aperto");
+                        return;
+                    }
                     remove(left);
                     left = null;
                     QuickMenu.open(svc, lastPkg, () -> H.post(EdgeGestures::apply));

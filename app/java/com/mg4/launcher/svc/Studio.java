@@ -10,7 +10,6 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.SystemClock;
-import android.view.accessibility.AccessibilityWindowInfo;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -38,20 +37,28 @@ import java.util.Locale;
  *   0x2140f445 a ogni cambio).</li>
  * </ul>
  * Limiti: righe con l'ora al millisecondo; studio.systemui al massimo 200 righe al giorno; tutti i moduli si spengono da
- * soli 14 giorni dopo il primo avvio della 0.6.8; niente letture in retromarcia o con una telecamera davanti; ogni
- * lettura che fallisce o supera 300 ms scrive una riga e si salta.
+ * soli 14 giorni dopo il primo avvio della versione installata (0.6.9: si conta di nuovo da capo); niente letture in
+ * retromarcia o con una telecamera davanti; ogni lettura che fallisce o supera 300 ms scrive una riga e si salta.
+ * <p>
+ * 0.6.9 (come SWI68 1.3.8, punto 2): riga studio.systemui.avvio con lo stato del bootloader (sole proprietà di sistema);
+ * i dialoghi del clima e il pannello rapido si leggono con un dumpsys mirato (SysWindows, titoli veri del firmware R45:
+ * HvacLargeDialogImplEH32, HvacDialogImpl, QSPanel) invece che dalle finestre dell'accessibilità, al massimo un giro ogni
+ * 2 s dopo un evento delle finestre; la ricarica wireless arriva da VehicleEvents (stessa lettura, un solo giro per tutti).
  */
 public final class Studio {
     static final long DAYS_14 = 14L * 24 * 3600_000L;
+    /** 0.6.9: i 14 giorni partono dal primo avvio di questa versione. */
+    static final String FIRST_KEY = "primoAvvio069", VERSION = "0.6.9";
+    static final long PAGES_MIN_MS = 2000;
+    static final String[] BOOT_PROPS = {"ro.boot.verifiedbootstate", "ro.boot.flash.locked", "ro.boot.vbmeta.device_state", "ro.boot.veritymode"};
     static final int SYSUI_MAX_PER_DAY = 200;
     static final long SLOW_MS = 300;
     private static final String SYSUI = "com.android.systemui";
     /** Famiglia A (SWI68/SWI133): servizio con interfaccia. Sulla SWI69 non c'è: si controlla e si scrive. */
     private static final String START_SERVICE = "com.android.systemui.StartActivityService";
     private static final String START_ACTION = "com.android.systemui.saicmotor.action.StartActivity";
-    /** Famiglia B (SWI69/SWI132): titoli delle finestre della SystemUI R45 (gli stessi di SystemPanels). */
-    private static final String HVAC_LARGE = "hvaclargedialog", HVAC_SMALL = "hvacdialogimpl", QS_TITLE = "qspanel";
-    private static final String HVAC_TITLE = HVAC_LARGE;
+    /** Famiglia B (SWI69/SWI132): titoli delle finestre della SystemUI R45, in minuscolo (vedi SysWindows). */
+    private static final String HVAC_LARGE = SysWindows.HVAC_LARGE, HVAC_SMALL = SysWindows.HVAC_SMALL, QS_TITLE = SysWindows.QS;
     /** Finestrini SWI69 (CarCabinManager, decimali, area globale 0x1000000) e proprietà di Android. */
     static final int[] WIN_PROPS = {0x11603801, 0x11603802, 0x11603803, 0x11603804};
     static final int WINDOW_POS = 0x13400bc0, WINDOW_LOCK = 0x13200bc4;
@@ -67,7 +74,6 @@ public final class Studio {
             "5 oggetto estraneo", "6 sovratemperatura", "7 altro guasto", "8 bloccata dalla chiave (PEPS)"};
 
     private static volatile Context app;
-    private static volatile java.lang.ref.WeakReference<AccessibilityService> svcRef;
     private static volatile Handler h;
     private static volatile boolean off;
     private static volatile String offWhy = "";
@@ -96,19 +102,19 @@ public final class Studio {
         return c.getSharedPreferences("mg4studio", Context.MODE_PRIVATE);
     }
 
-    /** true se gli studi sono ancora attivi (14 giorni dal primo avvio della 0.6.8). */
+    /** true se gli studi sono ancora attivi (14 giorni dal primo avvio della 0.6.9). */
     static boolean active(Context c) {
         if (off) return false;
         try {
             SharedPreferences p = sp(c);
-            long first = p.getLong("primoAvvio068", 0);
+            long first = p.getLong(FIRST_KEY, 0);
             if (first == 0) {
                 first = now();
-                p.edit().putLong("primoAvvio068", first).apply();
+                p.edit().putLong(FIRST_KEY, first).apply();
             }
             if (now() - first > DAYS_14) {
                 off = true;
-                offWhy = "spento da solo: 14 giorni dal primo avvio della 0.6.8 (" + new SimpleDateFormat("dd/MM", Locale.ROOT).format(new Date(first)) + ")";
+                offWhy = "spento da solo: 14 giorni dal primo avvio della " + VERSION + " (" + new SimpleDateFormat("dd/MM", Locale.ROOT).format(new Date(first)) + ")";
                 Diag.put("studio.systemui", offWhy);
                 return false;
             }
@@ -122,6 +128,11 @@ public final class Studio {
 
     /** Righe studio.systemui di oggi (al massimo 200). */
     static boolean sysuiLine(String text) {
+        return line("studio.systemui", text);
+    }
+
+    /** Riga con la chiave data (studio.systemui o studio.systemui.avvio), nel conto delle 200 del giorno. */
+    static boolean line(String key, String text) {
         Context c = app;
         if (c == null) return false;
         try {
@@ -131,7 +142,7 @@ public final class Studio {
             if (n >= SYSUI_MAX_PER_DAY) return false;
             n++;
             p.edit().putString("giorno", day).putInt("righe", n).apply();
-            Diag.put("studio.systemui", ms(now()) + " " + text + (n == SYSUI_MAX_PER_DAY ? " · (200 righe oggi: basta fino a domani)" : ""));
+            Diag.put(key, ms(now()) + " " + text + (n == SYSUI_MAX_PER_DAY ? " · (200 righe oggi: basta fino a domani)" : ""));
             return true;
         } catch (Throwable e) {
             return false;
@@ -150,7 +161,6 @@ public final class Studio {
 
     /** Dal servizio di accessibilità, una volta per processo dopo lo sblocco. */
     public static synchronized void start(AccessibilityService svc) {
-        svcRef = new java.lang.ref.WeakReference<>(svc);
         if (h != null) return;
         app = svc.getApplicationContext();
         if (!active(app)) return;
@@ -158,7 +168,8 @@ public final class Studio {
         t.start();
         h = new Handler(t.getLooper());
         h.postDelayed(Studio::startupInfo, 15_000);   // dopo l'avvio, a sistema calmo
-        h.postDelayed(WIRELESS_POLL, 20_000);
+        // 0.6.9: la ricarica wireless arriva da VehicleEvents (una sola lettura ogni 10 s per studio e icona)
+        VehicleEvents.add(EVENTS);
         h.postDelayed(SWC_POLL, 16_000);
         // broadcast del pannello rapido ascoltato (è una lettura: il launcher non ne manda)
         try {
@@ -172,6 +183,18 @@ public final class Studio {
         } catch (Throwable e) {
             Diag.putQuiet("studio.systemui.broadcast", "non registrato: " + e.getClass().getSimpleName());
         }
+    }
+
+    private static final VehicleEvents.Listener EVENTS = new VehicleEvents.Listener() {
+        @Override
+        public void onWireless(int value, long at) {
+            wirelessChanged(value);
+        }
+    };
+
+    /** 0.6.9: pannello rapido QSPanel visto aperto all'ultima lettura. */
+    public static boolean quickPanelOpen() {
+        return expandShown;
     }
 
     static boolean familyA(Context c) {
@@ -208,6 +231,7 @@ public final class Studio {
         }
         sysuiLine("componenti · " + comp + " · famiglia " + (familyA(c) ? "A (pannello clima «hvac page»)"
                 : "B (SWI69/SWI132: dialogo grande del clima HvacLargeDialogImplEH32, pannello rapido QSPanel; nessun servizio di comando)"));
+        bootLine();
         if (familyA(c)) readDescriptor(c);
         statusBarDump();
         originalLauncher(c);
@@ -242,6 +266,29 @@ public final class Studio {
         String r = read(b, CFG, CFG_WIRELESS, false);
         String what = "1".equals(r) || "2".equals(r) || "3".equals(r) ? "caricatore presente" : "0".equals(r) || "-1".equals(r) ? "assente" : "?";
         sysuiLine("ricarica wireless · getWirelessChargingConfig (57) = " + r + " · " + what);
+    }
+
+    /** 0.6.9 (come SWI68 1.3.8, punto 2): stato del bootloader e dell'avvio verificato, solo proprietà di sistema. */
+    static void bootLine() {
+        StringBuilder sb = new StringBuilder();
+        for (String k : BOOT_PROPS) {
+            String v = prop(k);
+            sb.append(sb.length() == 0 ? "" : " · ").append(k).append(" = ").append(v == null || v.isEmpty() ? "assente" : v);
+        }
+        line("studio.systemui.avvio", "bootloader e avvio verificato · " + sb);
+    }
+
+    /** Per le prove: proprietà finte (null = vere). */
+    static volatile java.util.function.Function<String, String> testProp;
+
+    static String prop(String k) {
+        java.util.function.Function<String, String> f = testProp;
+        if (f != null) return f.apply(k);
+        try {
+            return (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, k);
+        } catch (Throwable e) {
+            return null;
+        }
     }
 
     /** Collegamento UNA volta a StartActivityService: solo getInterfaceDescriptor() e pingBinder(), poi si scollega. */
@@ -294,7 +341,7 @@ public final class Studio {
 
     /** dumpsys statusbar (permesso DUMP), una volta, al massimo 300 ms; si tiene solo un riassunto. */
     static void statusBarDump() {
-        String out = dump("statusbar", SLOW_MS);
+        String out = SysWindows.dump("statusbar", new String[0], SLOW_MS);
         if (out == null) {
             sysuiLine("barra di stato · dumpsys non riuscito o oltre 300 ms: saltato");
             return;
@@ -308,49 +355,6 @@ public final class Studio {
         boolean bar = out.contains("mBar") || out.contains("registered");
         sysuiLine("barra di stato · dumpsys " + out.length() + " caratteri · " + (disabled.isEmpty() ? "disable —" : disabled)
                 + " · barra registrata: " + (bar ? "sì (scritto nel dump)" : "non scritto nel dump di Android 9") + (icons.isEmpty() ? "" : " · " + icons));
-    }
-
-    /** Dump di un servizio di sistema in un tubo, con tempo massimo; null se fallisce o è lento. */
-    static String dump(String service, long maxMs) {
-        try {
-            Class<?> sm = Class.forName("android.os.ServiceManager");
-            IBinder b = (IBinder) sm.getMethod("getService", String.class).invoke(null, service);
-            if (b == null) return null;
-            android.os.ParcelFileDescriptor[] p = android.os.ParcelFileDescriptor.createPipe();
-            Thread w = new Thread(() -> {
-                try {
-                    b.dump(p[1].getFileDescriptor(), new String[0]);
-                } catch (Throwable ignored) {
-                } finally {
-                    try {
-                        p[1].close();
-                    } catch (Throwable ignored) {
-                    }
-                }
-            }, "mg4-studio-dump");
-            w.start();
-            long until = SystemClock.uptimeMillis() + maxMs;
-            StringBuilder sb = new StringBuilder();
-            try (java.io.FileInputStream in = new java.io.FileInputStream(p[0].getFileDescriptor())) {
-                byte[] buf = new byte[4096];
-                while (SystemClock.uptimeMillis() < until) {
-                    if (in.available() <= 0) {
-                        if (!w.isAlive() && in.available() <= 0) break;
-                        Thread.sleep(10);
-                        continue;
-                    }
-                    int n = in.read(buf);
-                    if (n <= 0) break;
-                    if (sb.length() < 32_000) sb.append(new String(buf, 0, n, "UTF-8"));
-                }
-            } finally {
-                p[0].close();
-            }
-            if (w.isAlive()) return null;   // oltre il tempo massimo: si salta
-            return sb.toString();
-        } catch (Throwable e) {
-            return null;
-        }
     }
 
     // ---- eventi --------------------------------------------------------------------------------------------------
@@ -431,48 +435,43 @@ public final class Studio {
         }
     }
 
-    /** 0.6.8 (famiglia B): dialogo grande o piccolo del clima, con la misura; "no" se nessuno dei due. */
+    /** 0.6.8 (famiglia B): dialogo grande o piccolo del clima, con la misura; "no" se nessuno dei due. 0.6.9: dumpsys mirato. */
     static String hvacState() {
-        String l = windowState(HVAC_LARGE);
-        if (l.startsWith("visibile")) return "grande " + l;
-        String sm = windowState(HVAC_SMALL);
-        if (sm.startsWith("visibile")) return "piccolo " + sm;
-        return l.startsWith("errore") || l.startsWith("lenta") || l.startsWith("non") ? l : "no";
+        java.util.Map<String, SysWindows.Win> m = SysWindows.hvac();
+        if (m == null) return SysWindows.lastError().isEmpty() ? "non leggibile" : SysWindows.lastError();
+        return hvacText(m);
     }
 
-    /** Titolo di finestra: "visibile", "presente non attiva" o "no" (finestre dell'accessibilità, solo lettura). */
-    static String windowState(String title) {
-        AccessibilityService s = svcRef == null ? null : svcRef.get();
-        if (s == null) return "non leggibile";
-        long t0 = SystemClock.uptimeMillis();
-        try {
-            List<AccessibilityWindowInfo> ws = s.getWindows();
-            String r = "no";
-            if (ws != null) for (AccessibilityWindowInfo w : ws) {
-                CharSequence tt = w == null ? null : w.getTitle();
-                if (tt != null && tt.toString().toLowerCase(Locale.ROOT).contains(title)) {
-                    android.graphics.Rect b = new android.graphics.Rect();
-                    w.getBoundsInScreen(b);
-                    r = (b.height() > 0 ? "visibile " + b.width() + "×" + b.height() + " a y " + b.top : "presente, altezza 0");
-                    break;
-                }
-            }
-            long d = SystemClock.uptimeMillis() - t0;
-            return d > SLOW_MS ? "lenta (" + d + " ms)" : r;
-        } catch (Throwable e) {
-            return "errore " + e.getClass().getSimpleName();
-        }
+    static String hvacText(java.util.Map<String, SysWindows.Win> m) {
+        SysWindows.Win l = m.get(HVAC_LARGE), sm = m.get(HVAC_SMALL);
+        if (l != null && l.visible) return "grande " + l.text();
+        if (sm != null && sm.visible) return "piccolo " + sm.text();
+        return l != null || sm != null ? "no (presente, nascosto)" : "no";
     }
 
-    /** Dal servizio di accessibilità: finestre cambiate. Tendina «expand page» e pannello «hvac page». */
+    private static volatile long lastPagesAt;
+
+    /** Dal servizio di accessibilità: finestre cambiate. Pannello rapido QSPanel e dialoghi del clima. */
     public static void onWindows() {
         Context c = app;
         Handler hh = h;
         if (c == null || hh == null || off) return;
-        hh.post(() -> {
-            if (!active(c) || blocked(c)) return;
-            // 0.6.8 (famiglia B): pannello rapido QSPanel al posto della tendina «expand page» della SWI68
-            boolean ex = windowState(QS_TITLE).startsWith("visibile");
+        // 0.6.9 (come SWI68 1.3.8): un giro di dump mirati al massimo ogni 2 s (mai in continuo); un evento in mezzo si
+        // guarda alla fine dei 2 s
+        long wait = PAGES_MIN_MS - (SystemClock.uptimeMillis() - lastPagesAt);
+        hh.removeCallbacks(PAGES);
+        hh.postDelayed(PAGES, Math.max(0, wait));
+    }
+
+    private static final Runnable PAGES = () -> {
+        Context c = app;
+        if (c == null || !active(c) || blocked(c)) return;
+        lastPagesAt = SystemClock.uptimeMillis();
+        // 0.6.8 (famiglia B): pannello rapido QSPanel al posto della tendina «expand page» della SWI68
+        java.util.Map<String, SysWindows.Win> q = SysWindows.quickPanel();
+        if (q != null) {
+            SysWindows.Win w = q.get(QS_TITLE);
+            boolean ex = w != null && w.visible;
             if (ex != expandShown) {
                 long t = now();
                 String dur = !ex && qsOpenAt > 0 ? " dopo " + (t - qsOpenAt) + " ms" : "";
@@ -480,19 +479,21 @@ public final class Studio {
                 expandShown = ex;
                 sysuiLine("pannello rapido QSPanel " + (ex ? "aperto" : "chiuso" + dur) + " · prima: " + recent());
             }
-            String hs = hvacState();
-            boolean hv = hs.startsWith("grande") || hs.startsWith("piccolo");
-            if (hv != hvacShown) {
-                hvacShown = hv;
-                if (hv) {
-                    hvacShownAt = now();
-                    climaShown(c, hs);
-                } else {
-                    sysuiLine("dialogo clima chiuso dopo " + (now() - hvacShownAt) + " ms · prima: " + recent());
-                }
+        }
+        java.util.Map<String, SysWindows.Win> m = SysWindows.hvac();
+        if (m == null) return;   // lenta o non riuscita: si salta
+        String hs = hvacText(m);
+        boolean hv = hs.startsWith("grande") || hs.startsWith("piccolo");
+        if (hv != hvacShown) {
+            hvacShown = hv;
+            if (hv) {
+                hvacShownAt = now();
+                climaShown(c, hs);
+            } else {
+                sysuiLine("dialogo clima chiuso dopo " + (now() - hvacShownAt) + " ms · prima: " + recent());
             }
-        });
-    }
+        }
+    };
 
     /** 1.3.7: intervallo tra 0 e max (un orologio che torna indietro non deve far sembrare recente un evento vecchio). */
     static boolean within(long d, long max) {
@@ -628,35 +629,15 @@ public final class Studio {
     // ---- ricarica wireless (punto 9) -------------------------------------------------------------------------------
 
     private static int lastWireless = Integer.MIN_VALUE;
-    private static final Runnable WIRELESS_POLL = new Runnable() {
-        @Override
-        public void run() {
-            Context c = app;
-            Handler hh = h;
-            if (c == null || hh == null || !active(c)) return;
-            if (!blocked(c)) {
-                // 0.6.8 (SWI69): proprietà 0x2140f445 del CarService (CarBMSManager), come la SystemUI R45
-                CarProps cp = VehicleClient.carProps();
-                if (cp != null && cp.ready()) {
-                    long t0 = SystemClock.uptimeMillis();
-                    Boolean av = cp.available(WIRELESS_STATE);
-                    if (av == null) {   // elenco dell'auto non ancora letto: si riprova al prossimo giro
-                        hh.postDelayed(this, 10_000);
-                        return;
-                    }
-                    int w = av ? cp.getIntQuiet(WIRELESS_STATE) : Integer.MIN_VALUE + 1;
-                    long d = SystemClock.uptimeMillis() - t0;
-                    if (w == Integer.MIN_VALUE) w = Integer.MIN_VALUE + 1;
-                    if (w != lastWireless) {
-                        String before = lastWireless == Integer.MIN_VALUE ? "prima lettura" : "prima " + wirelessText(lastWireless);
-                        lastWireless = w;
-                        sysuiLine("ricarica wireless · 0x2140f445 = " + wirelessText(w) + " · " + before + (d > SLOW_MS ? " · lenta " + d + " ms" : ""));
-                    }
-                }
-            }
-            hh.postDelayed(this, 10_000);
-        }
-    };
+
+    /** 0.6.9: cambio della ricarica wireless (VehicleEvents, proprietà 0x2140f445 letta ogni 10 s). */
+    static synchronized void wirelessChanged(int w) {
+        Context c = app;
+        if (c == null || h == null || !active(c) || w == lastWireless) return;
+        String before = lastWireless == Integer.MIN_VALUE ? "prima lettura" : "prima " + wirelessText(lastWireless);
+        lastWireless = w;
+        sysuiLine("ricarica wireless · 0x2140f445 = " + wirelessText(w) + " · " + before + " · " + VehicleEvents.mode("ricarica"));
+    }
 
     static String wirelessText(int w) {
         if (w == Integer.MIN_VALUE + 1) return "non leggibile (proprietà non nell'elenco dell'auto)";
@@ -739,7 +720,8 @@ public final class Studio {
                 + (familyA(c) ? "A · interfaccia " + (descriptor.isEmpty() ? "non ancora letta" : descriptor) : "B (nessun servizio di comando)")
                 + " · comando al volante 0x21407b14 " + (lastSwc == Integer.MIN_VALUE ? "non letto" : lastSwc == Integer.MIN_VALUE + 1 ? "non nell'elenco dell'auto" : String.valueOf(lastSwc))
                 + " · righe oggi " + linesToday() + "/" + SYSUI_MAX_PER_DAY
-                + " · ricarica wireless " + (lastWireless == Integer.MIN_VALUE ? "non ancora letta" : lastWireless == Integer.MIN_VALUE + 1 ? "non leggibile" : wirelessText(lastWireless))};
+                + " · ricarica wireless " + (lastWireless == Integer.MIN_VALUE ? "non ancora letta" : wirelessText(lastWireless))
+                + " · finestre: dumpsys mirato" + (SysWindows.lastError().isEmpty() ? "" : " (ultima: " + SysWindows.lastError() + ")")};
     }
 
     /** Per le prove. */
@@ -757,6 +739,7 @@ public final class Studio {
         windowsReadThisIgnition = false;
         lastWireless = Integer.MIN_VALUE;
         descriptor = "";
+        lastPagesAt = 0;
         if (c != null) sp(c).edit().clear().apply();
     }
 

@@ -1,6 +1,6 @@
 {
-  "version": "0.6.8",
-  "apk": "releases/MG4Launcher-SWI69-0.6.8.apk",
-  "size": 1657479,
-  "notes": "Correzioni: CarPlay e Android Auto interi nel riquadro, app aperte che restano davanti, cause dei riavvii nella scatola nera. Novità: scelta automatica del tasto 360, Android Auto nel riquadro al collegamento (spenta di serie)."
+  "version": "0.6.9",
+  "apk": "releases/MG4Launcher-SWI69-0.6.9.apk",
+  "size": 1690401,
+  "notes": "Correzioni: CarPlay e Android Auto restano nel riquadro al collegamento, retromarcia sempre con una telecamera, menu rapido della barra che non si richiude per colpa del launcher. Novità: gesti accesi di serie, icona della ricarica wireless (spenta di serie)."
 }

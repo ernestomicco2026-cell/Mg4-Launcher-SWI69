@@ -18,6 +18,13 @@ import com.mg4.launcher.MainActivity;
  * <p>
  * Non succede mai: se l'utente ha aperto AA/CarPlay lui (icona nella barra, ingrandisci, ritorno dopo la retromarcia),
  * in retromarcia, in chiamata, o oltre {@link #WINDOW_MS} dal collegamento. Log aa.avvio.
+ * <p>
+ * 0.6.9 (log della SWI69 4b86b690 con la 0.6.8, 08/12 12:00): CarPlay era già partito nel riquadro (prima immagine alle
+ * 12:00:27) PRIMA che questa classe aspettasse il riquadro (12:00:28); l'avviso «partita» era quindi già passato, dopo
+ * 6 s scattava il ripiego e il riquadro che funzionava veniva chiuso per riaprire a tutto schermo. Ora: si ricorda
+ * l'ultima partenza del riquadro; se la proiezione non è davanti sullo schermo centrale (sta nel riquadro) non si fa
+ * niente; se AllGo l'ha portata a tutto schermo, il riquadro vecchio si chiude (il suo contenuto non c'è più) e riparte
+ * quando il launcher torna davanti.
  */
 public final class AaConnect {
     static final long WINDOW_MS = 20_000, USER_MS = 8_000, TILE_TIMEOUT_MS = 6_000;
@@ -31,6 +38,9 @@ public final class AaConnect {
     /** Per le prove: chi riporta davanti il launcher e chi riapre la proiezione (null = quelli veri). */
     static volatile Runnable testBringHome;
     static volatile Runnable testOpenFull;
+    /** Per le prove: app davanti sullo schermo centrale (null = vera). */
+    static volatile java.util.function.Supplier<String> testTop;
+    private static volatile long tileStartedAt;
 
     private AaConnect() {}
 
@@ -95,12 +105,27 @@ public final class AaConnect {
             Diag.put("aa.avvio", type + " al collegamento: tutto schermo (chiamata)");
             return;
         }
+        // 0.6.9: la proiezione è già nel riquadro (partita in questo collegamento) e sullo schermo centrale non c'è: niente da fare
+        java.util.function.Supplier<String> tt = testTop;
+        String top = tt != null ? tt.get() : StartGuard.topPackage(c);
+        boolean projFront = AA_PKG.equals(top) || CP_PKG.equals(top);
+        if (tileStartedAt > 0 && tileStartedAt >= connectedAt && !projFront) {
+            Diag.put("aa.avvio", type + " al collegamento: già nel riquadro mappe · davanti " + (top == null ? "sconosciuto" : top)
+                    + ": niente da fare");
+            handled = false;   // se poi AllGo la porta a tutto schermo, l'evento dopo la rimette nel riquadro
+            return;
+        }
+        final boolean releaseOld = projFront && tileStartedAt > 0 && tileStartedAt >= connectedAt;
         pending = true;
         pendingAt = now;
         Diag.put("aa.avvio", type + " al collegamento: nel riquadro mappe · launcher riportato davanti, riquadro in partenza");
-        H.post(() -> {
+        long hold = MenuRapido.holdMs("launcher davanti al collegamento del telefono");   // 0.6.9 (punto 4C)
+        H.postDelayed(() -> {
             try {
                 Runnable t = testBringHome;
+                // 0.6.9: AllGo ha portato a tutto schermo la proiezione che era nel riquadro: il riquadro vecchio è vuoto,
+                // si chiude e riparte quando il launcher torna davanti
+                if (releaseOld && t == null) com.mg4.launcher.ui.NavWindow.releaseActive("al collegamento: la proiezione è passata a tutto schermo, riparte nel riquadro");
                 if (t != null) t.run();
                 else c.startActivity(new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
@@ -109,9 +134,9 @@ public final class AaConnect {
                 Diag.put("aa.avvio", type + " al collegamento: launcher non riportato davanti (" + e.getClass().getSimpleName()
                         + "): resta a tutto schermo");
             }
-        });
+        }, hold);
         H.removeCallbacks(TIMEOUT);
-        H.postDelayed(TIMEOUT, TILE_TIMEOUT_MS);
+        H.postDelayed(TIMEOUT, TILE_TIMEOUT_MS + hold);
     }
 
     private static final Runnable TIMEOUT = () -> {
@@ -121,6 +146,7 @@ public final class AaConnect {
 
     /** Dal riquadro: la proiezione è partita (primo fotogramma). */
     public static void tileStarted() {
+        tileStartedAt = SystemClock.uptimeMillis();   // 0.6.9: anche quando non si aspetta (partenza prima della richiesta)
         if (!pending) return;
         pending = false;
         H.removeCallbacks(TIMEOUT);
@@ -148,7 +174,8 @@ public final class AaConnect {
             return;
         }
         Diag.put("aa.avvio", type + " al collegamento: " + why + " · riaperta a tutto schermo come prima");
-        H.post(() -> {
+        long hold = MenuRapido.holdMs("proiezione riaperta a tutto schermo");   // 0.6.9 (punto 4C)
+        H.postDelayed(() -> {
             try {
                 Runnable t = testOpenFull;
                 if (t != null) {
@@ -161,7 +188,7 @@ public final class AaConnect {
             } catch (Throwable e) {
                 Diag.error("aa.avvio", "riapertura a tutto schermo: " + e.getClass().getSimpleName());
             }
-        });
+        }, hold);
     }
 
     static boolean inCall(Context c) {
@@ -178,7 +205,8 @@ public final class AaConnect {
     /** Per le prove. */
     static void resetForTest() {
         lastType = 0;
-        connectedAt = projFrontAt = userOpenAt = pendingAt = 0;
+        connectedAt = projFrontAt = userOpenAt = pendingAt = tileStartedAt = 0;
+        testTop = null;
         handled = pending = false;
         testBringHome = testOpenFull = null;
         H.removeCallbacks(TIMEOUT);

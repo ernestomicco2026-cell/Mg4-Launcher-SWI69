@@ -124,6 +124,11 @@ public final class BootAccessibility extends AccessibilityService {
      * (retrocamera, 360°, CarPlay/Android Auto, chiamata...).
      */
     private void autoHomeNow() {
+        long hold = MenuRapido.holdMs("Home all'avvio");   // 0.6.9 (punto 4C)
+        if (hold > 0) {
+            h.postDelayed(autoHome, hold);
+            return;
+        }
         String top = StartGuard.topPackage(this);
         String result;
         if (getPackageName().equals(top)) {
@@ -191,7 +196,11 @@ public final class BootAccessibility extends AccessibilityService {
         if (started) return;
         started = true;
         StartGuard.a11yConnected = true;
+        VehicleEvents.start();   // 0.6.9 (come SWI68 1.3.8): marcia e ricarica wireless anche con il launcher in secondo piano
         Studio.start(this);   // 0.6.8 (come SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
+        RetroNet.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 6): rete di sicurezza della retromarcia
+        WirelessCharge.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 4A): icona della ricarica wireless (spenta di serie)
+        MenuRapido.start(this);   // 0.6.9 (punto 4C): il pannello rapido della SystemUI non si richiude per colpa nostra
         Diag.put("avvio.accessibilita", "attivo");
         HomeMode.checkExpiry(this);
         StartGuard.openWindow(this, "accensione");
@@ -257,6 +266,9 @@ public final class BootAccessibility extends AccessibilityService {
         if (e == null) return;
         if (e.getEventType() == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             if (started) Studio.onWindows();   // 0.6.8 (come SWI68 1.3.7): dialogo clima e pannello rapido (solo lettura)
+            // 0.6.9 (punto 4C): finestra aggiunta o tolta (anche il QSPanel aperto con il dito): si rilegge lo stato del pannello
+            if (started && (e.getWindowChanges() & (AccessibilityEvent.WINDOWS_CHANGE_ADDED | AccessibilityEvent.WINDOWS_CHANGE_REMOVED)) != 0)
+                MenuRapido.onSystemUiWindows();
             if (started) EdgeGestures.onWindowsChanged(this);   // 0.4.8: tastiera aperta/chiusa → i gesti si nascondono/ricompaiono
             return;
         }
@@ -275,6 +287,8 @@ public final class BootAccessibility extends AccessibilityService {
                     ? SystemPanels.describe(this, e) : null);   // 0.6.4 (SWI68 1.3.4): per la SystemUI anche il nome della finestra (mai il contenuto)
             AaConnect.onForeground(this, fp);   // 0.6.8 (punto 8C)
             Studio.onForeground(fp);
+            RetroNet.onForeground(fp);   // 0.6.9 (come SWI68 1.3.8, punto 6): chi risponde alla R
+            MenuRapido.onForeground(fp);   // 0.6.9 (punto 4C): per dire cosa ha chiuso il pannello rapido
         }
         if (!started || !StartGuard.a11yConnected) return;   // firmware sbagliato o utente non ancora sbloccato
         String pkg = e.getPackageName().toString();

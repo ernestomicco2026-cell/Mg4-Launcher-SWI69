@@ -651,7 +651,7 @@
     <string name="gest_right_app" formatted="false">An app…</string>
     <string name="gest_right_pick_sub" formatted="false">App to bring to the front with the launcher zone</string>
     <string name="gest_projection" formatted="false">Also over Android Auto and CarPlay</string>
-    <string name="gest_projection_sub" formatted="false">Off by default: over the phone the bottom edge stays free</string>
+    <string name="gest_projection_sub" formatted="false">On by default: over the phone only a thin strip stays on the bottom edge</string>
     <string name="gest_other_card" formatted="false">OTHER GESTURES</string>
     <string name="gest_top" formatted="false">Panel from the top</string>
     <string name="gest_top_sub" formatted="false">Swipe down from the top edge: the launcher panel opens with the screen brightness</string>
@@ -924,4 +924,22 @@
     <string name="news_v138_3" formatted="false">360 button: choose which app it opens (Automatic, original 360, MG4 Vista and the other 360 apps)</string>
     <string name="news_v138_4" formatted="false">Opened apps stay in front: Back and gestures no longer disappear over apps</string>
     <string name="news_v138_5" formatted="false">More stable turn-signal camera (thanks to lukeet332)</string>
+    <string name="news_v069_1" formatted="false">Gestures on for everyone: swipe from the bottom edge (also over Android Auto and CarPlay), top panel and quick menu from the left edge. Turn them off in Settings → Gestures</string>
+    <string name="news_v069_2" formatted="false">Android Auto in the map tile: the launcher measures where the video really lands and puts it back in place (no more black band at the top)</string>
+    <string name="news_v069_3" formatted="false">Reverse gear: if no camera shows up after 3 seconds, the launcher opens the original one</string>
+    <string name="set_wireless_icon" formatted="false">Phone wireless charging icon</string>
+    <string name="set_wireless_icon_sub" formatted="false">Top right on the home screen: phone charging, or a warning (tap the icon for the reason)</string>
+    <string name="wl_icon_desc" formatted="false">Phone wireless charging</string>
+    <string name="wl_fod" formatted="false">Check that there are no objects on the charging pad</string>
+    <string name="wl_over_voltage" formatted="false">Wireless charging stopped: voltage too high</string>
+    <string name="wl_low_voltage" formatted="false">Wireless charging stopped: voltage too low</string>
+    <string name="wl_over_temp" formatted="false">Wireless charging stopped: temperature too high</string>
+    <string name="wl_fault" formatted="false">Wireless charging stopped: charger fault</string>
+    <string name="chk_wireless" formatted="false">Phone wireless charging</string>
+    <string name="chk_reverse" formatted="false">Camera in reverse gear</string>
+    <string name="chk_gestures069" formatted="false">Gestures on by default</string>
+    <string name="news_v069_4" formatted="false">New option, off by default (Settings → Car): phone wireless charging icon, only on cars with the charger</string>
+    <string name="news_v069_5" formatted="false">System bar quick menu: the launcher no longer makes it close with its automatic actions</string>
+    <string name="set_phone_card" formatted="false">Phone</string>
+    <string name="chk_quick_panel" formatted="false">SystemUI quick menu</string>
 </resources>

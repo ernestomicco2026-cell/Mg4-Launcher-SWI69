@@ -989,6 +989,7 @@ public final class MediaClient {
         }
 
         Studio.audioSource(sourceName(s.source));   // 0.6.8: studio della SystemUI (sorgente audio cambiata, nessuna lettura in più)
+        MenuRapido.audioSource(sourceName(s.source));   // 0.6.9 (punto 4C): per dire cosa ha chiuso il pannello rapido
         last = s;
         if (firstListPending && s.source != 0 && s.source != SRC_RADIO) firstDabList("sorgente diversa dalla radio");   // 0.6.5
         main.post(() -> {
@@ -1749,6 +1750,11 @@ public final class MediaClient {
                 poll();
                 return;
             }
+            long hold = MenuRapido.holdMs("nuovo tentativo di avvio della radio");   // 0.6.9 (punto 4C)
+            if (hold > 0) {
+                bg.postDelayed(() -> radioStartCheck(why, attempt, n, waits), hold);
+                return;
+            }
             MediaController.TransportControls tc = radioMbs.controls();
             if (tc != null) tc.play();
             else radioMbs.connect();
@@ -2077,6 +2083,12 @@ public final class MediaClient {
 
     /** Ripresa della sorgente salvata, una volta per viaggio (da watchPower, sul thread bg). */
     private void resumeAfterPowerOn(String why) {
+        // 0.6.9 (punto 4C): con il pannello rapido della SystemUI appena aperto il cambio di audio lo richiuderebbe: si aspetta
+        long hold = MenuRapido.holdMs("ripresa dell'audio all'accensione");
+        if (hold > 0) {
+            bg.postDelayed(() -> resumeAfterPowerOn(why), hold);
+            return;
+        }
         {
             int saved = sp.getInt("media.ultimaSorgente", SRC_RADIO);
             State st = last;
@@ -2533,6 +2545,11 @@ public final class MediaClient {
     }
 
     private void resumeIfStillHijacked(int src) {
+        long hold = MenuRapido.holdMs("ripresa automatica di " + sourceName(ctx, src));   // 0.6.9 (punto 4C)
+        if (hold > 0) {
+            bg.postDelayed(() -> resumeIfStillHijacked(src), hold);
+            return;
+        }
         resumePending = false;
         Browser b = musicBrowser(src);
         String what = sourceName(ctx, src) + " dopo cambio a RADIO";

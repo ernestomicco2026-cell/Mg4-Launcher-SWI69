@@ -157,6 +157,11 @@ public final class SelfCheck {
         l.add(new Item("studioFinestrini", R.string.chk_study_windows));
         l.add(new Item("studioClima", R.string.chk_study_clima));
         l.add(new Item("systemui", R.string.chk_systemui));
+        // 0.6.9 (come SWI68 1.3.8): gesti di serie, icona della ricarica wireless, retromarcia; SWI69: pannello rapido
+        l.add(new Item("gesti", R.string.chk_gestures069));
+        l.add(new Item("ricaricaWireless", R.string.chk_wireless));
+        l.add(new Item("retromarcia", R.string.chk_reverse));
+        l.add(new Item("menuRapido", R.string.chk_quick_panel));
         return l;
     }
 
@@ -568,7 +573,11 @@ public final class SelfCheck {
                 String mis = com.mg4.launcher.ui.NavWindow.lastMeasure();
                 if (mis == null) set(it, SKIPPED, "non provato: nessuna app né Android Auto/CarPlay nel riquadro mappe da quando il launcher è partito · "
                         + Diag.value("riquadro.misura"), "");
-                else set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, mis, "");
+                else {
+                    // 0.6.9 (come SWI68 1.3.8, punto 5): ✗ anche se la superficie video non coincide con lo schermo virtuale
+                    String sup = com.mg4.launcher.ui.NavWindow.lastSurface();
+                    set(it, com.mg4.launcher.ui.NavWindow.lastMeasureOk() ? OK : FAIL, mis + (sup == null ? "" : " · " + sup), "");
+                }
                 break;
             }
             case "dockSistema": {
@@ -691,6 +700,30 @@ public final class SelfCheck {
                 // SWI69 (famiglia B): si osserva il dialogo grande/piccolo del clima, quindi la voce vale anche qui
                 else if ("—".equals(w)) set(it, SKIPPED, "non ancora osservato: serve un'accensione con il launcher già partito", "");
                 else set(it, OK, w, "");
+                break;
+            }
+            case "gesti": {
+                // 0.6.9 (come SWI68 1.3.8, punto 3): accesi una volta a tutti, poi la scelta dell'utente; mai sopra telecamere e retromarcia
+                com.mg4.launcher.ui.Prefs gp = new com.mg4.launcher.ui.Prefs(c);
+                String st = BottomSwipe.gesturesState(c);
+                set(it, gp.gesturesOnceDone() ? OK : FAIL, (gp.gesturesOnceDone() ? "accesi una volta (0.6.9) · " : "accensione di serie NON fatta · ")
+                        + st + " · bordo basso adesso: " + Diag.value("home.gesto"), "");
+                break;
+            }
+            case "ricaricaWireless": {
+                Object[] r = WirelessCharge.check(c);
+                set(it, (Boolean) r[0] ? OK : ABSENT, (String) r[1], "");
+                break;
+            }
+            case "retromarcia": {
+                Object[] r = RetroNet.check(c);
+                set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "menuRapido": {
+                // 0.6.9 (punto 4C): verifica.menuRapido
+                Object[] r = MenuRapido.check(c);
+                set(it, (Boolean) r[0] ? OK : ABSENT, (String) r[1], "");
                 break;
             }
             case "systemui": {

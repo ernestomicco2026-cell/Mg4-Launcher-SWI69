@@ -666,6 +666,20 @@ public final class SettingsView extends FrameLayout {
         if (!any) card.addView(row(c, L.s(R.string.drv_none), L.s(R.string.drv_none_sub), spacer0(c), false));
         col.addView(card, topFull(14));
 
+        // 0.6.9 (come SWI68 1.3.8, punto 4A): icona della ricarica wireless, spenta di serie. Si vede solo se l'auto ha il
+        // caricatore (getWirelessChargingConfig 1, 2 o 3). Sulla SWI69 non c'è la chiusura della tendina del clima della SWI68.
+        if (com.mg4.launcher.svc.WirelessCharge.present()) {
+            col.addView(label(c, L.s(R.string.set_phone_card)), top(30));
+            LinearLayout sc = card(c);
+            sc.addView(row(c, L.s(R.string.set_wireless_icon), L.s(R.string.set_wireless_icon_sub),
+                    toggle(c, prefs.wirelessIcon(), on -> {
+                        prefs.setWirelessIcon(on);
+                        Diag.put("ricarica.wireless", "icona " + (on ? "accesa" : "spenta") + " dalle impostazioni");
+                        com.mg4.launcher.svc.WirelessCharge.refreshUi();
+                    }), true));
+            col.addView(sc, topFull(14));
+        }
+
         // 1.3.0 (punto 6, issue #37): voci del gruppo Guida della barra in basso, con interruttore e ordine. Il pulsante del
         // riscaldamento della batteria (1.2.0, punto 8) è una di queste voci (stessa impostazione di prima).
         col.addView(label(c, L.s(R.string.set_guida_items)), top(30));

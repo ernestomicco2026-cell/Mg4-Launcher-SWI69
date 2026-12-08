@@ -813,6 +813,7 @@ public final class VehicleClient {
         // 0.5.4 (porting della SWI68 1.2.3): scatola nera, solo i cambi di marcia, velocità a 10 km/h, READY, accensione
         int ign = readIgnition();
         SafetyPause.vehicle(s.gear, s.speedKmh, s.ready, ign == Integer.MIN_VALUE ? -1 : ign);
+        if (s.gear >= 0) VehicleEvents.setGear(s.gear);   // 0.6.9: stessa marcia per la rete di sicurezza della retromarcia
     }
 
     /** Nome della marcia del servizio stato auto, per i log. */
