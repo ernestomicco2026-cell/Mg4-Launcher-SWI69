@@ -1,6 +1,6 @@
 {
-  "version": "0.6.9",
-  "apk": "releases/MG4Launcher-SWI69-0.6.9.apk",
-  "size": 1690401,
-  "notes": "Correzioni: CarPlay e Android Auto restano nel riquadro al collegamento, retromarcia sempre con una telecamera, menu rapido della barra che non si richiude per colpa del launcher. Novità: gesti accesi di serie, icona della ricarica wireless (spenta di serie)."
+  "version": "0.7.0",
+  "apk": "releases/MG4Launcher-SWI69-0.7.0.apk",
+  "size": 1723169,
+  "notes": "Correzioni: CarPlay e Android Auto nel riquadro mappe senza fascia vuota né zona nera, retromarcia con la telecamera di riserva dopo 1,5 secondi e ritorno all'app di prima, log più puliti. Novità: icona della ricarica wireless accanto a Bluetooth e Wi-Fi, voce Debug ADB, app CarPlay/Android Auto tra i navigatori."
 }

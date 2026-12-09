@@ -19,12 +19,10 @@ import com.mg4.launcher.MainActivity;
  * Non succede mai: se l'utente ha aperto AA/CarPlay lui (icona nella barra, ingrandisci, ritorno dopo la retromarcia),
  * in retromarcia, in chiamata, o oltre {@link #WINDOW_MS} dal collegamento. Log aa.avvio.
  * <p>
- * 0.6.9 (log della SWI69 4b86b690 con la 0.6.8, 08/12 12:00): CarPlay era già partito nel riquadro (prima immagine alle
- * 12:00:27) PRIMA che questa classe aspettasse il riquadro (12:00:28); l'avviso «partita» era quindi già passato, dopo
- * 6 s scattava il ripiego e il riquadro che funzionava veniva chiuso per riaprire a tutto schermo. Ora: si ricorda
- * l'ultima partenza del riquadro; se la proiezione non è davanti sullo schermo centrale (sta nel riquadro) non si fa
- * niente; se AllGo l'ha portata a tutto schermo, il riquadro vecchio si chiude (il suo contenuto non c'è più) e riparte
- * quando il launcher torna davanti.
+ * 0.6.9 (log della SWI69 4b86b690 con la 0.6.8, 08/12 12:00): CarPlay era già partito nel riquadro PRIMA che questa classe
+ * aspettasse il riquadro; dopo 6 s scattava il ripiego e il riquadro che funzionava veniva chiuso. 0.7.0: si usa la
+ * strada della SWI68 1.3.9 (proiezione già nel riquadro = niente da fare, la home rifà il conto ogni 0,5 s, motivo nel
+ * log); in più, se AllGo l'ha portata a tutto schermo, il riquadro vecchio si chiude e riparte nel riquadro.
  */
 public final class AaConnect {
     static final long WINDOW_MS = 20_000, USER_MS = 8_000, TILE_TIMEOUT_MS = 6_000;
@@ -38,9 +36,19 @@ public final class AaConnect {
     /** Per le prove: chi riporta davanti il launcher e chi riapre la proiezione (null = quelli veri). */
     static volatile Runnable testBringHome;
     static volatile Runnable testOpenFull;
+    /**
+     * 0.7.0 (come SWI68 1.3.9, punto 1.6): la home rifà il conto del riquadro (HomeView.updateAaWindow) e restituisce null se lo vuole,
+     * altrimenti il motivo per cui non lo apre. Nei log dell'08/12 il riquadro a volte non veniva mai creato: la home
+     * aveva fatto il conto una volta sola, prima che il tipo di telefono o il pannello mappe fossero pronti.
+     */
+    public static volatile java.util.concurrent.Callable<String> homeRetry;
+    /** Per le prove: Android Auto / CarPlay già nel riquadro (null = NavWindow.projectionRunning()). */
+    static volatile java.util.function.BooleanSupplier testRunning;
     /** Per le prove: app davanti sullo schermo centrale (null = vera). */
     static volatile java.util.function.Supplier<String> testTop;
-    private static volatile long tileStartedAt;
+    static final long RETRY_MS = 500;
+    private static volatile long tileStartAt;
+    private static volatile String lastBlock;
 
     private AaConnect() {}
 
@@ -105,26 +113,30 @@ public final class AaConnect {
             Diag.put("aa.avvio", type + " al collegamento: tutto schermo (chiamata)");
             return;
         }
-        // 0.6.9: la proiezione è già nel riquadro (partita in questo collegamento) e sullo schermo centrale non c'è: niente da fare
+        // 0.7.0 (SWI68 1.3.9) (punto 1.6): la home può aver già messo la proiezione nel riquadro prima di questo controllo (log
+        // dell'08/12: «partita» prima di «in partenza» e poi, dopo 6 s, riaperta a tutto schermo per sbaglio)
+        // 0.7.0 (SWI69, dalla 0.6.9): se invece AllGo ha portato la proiezione a tutto schermo, il riquadro vecchio è vuoto:
+        // si chiude e riparte quando il launcher torna davanti
         java.util.function.Supplier<String> tt = testTop;
         String top = tt != null ? tt.get() : StartGuard.topPackage(c);
         boolean projFront = AA_PKG.equals(top) || CP_PKG.equals(top);
-        if (tileStartedAt > 0 && tileStartedAt >= connectedAt && !projFront) {
-            Diag.put("aa.avvio", type + " al collegamento: già nel riquadro mappe · davanti " + (top == null ? "sconosciuto" : top)
+        boolean wasRunning = running();
+        if (wasRunning && !projFront) {
+            Diag.put("aa.avvio", type + " al collegamento: nel riquadro mappe · già partita · davanti " + (top == null ? "sconosciuto" : top)
                     + ": niente da fare");
-            handled = false;   // se poi AllGo la porta a tutto schermo, l'evento dopo la rimette nel riquadro
+            handled = false;   // 0.6.9: se poi AllGo la porta a tutto schermo, l'evento dopo la rimette nel riquadro
             return;
         }
-        final boolean releaseOld = projFront && tileStartedAt > 0 && tileStartedAt >= connectedAt;
+        final boolean releaseOld = wasRunning;
         pending = true;
         pendingAt = now;
+        lastBlock = null;
         Diag.put("aa.avvio", type + " al collegamento: nel riquadro mappe · launcher riportato davanti, riquadro in partenza");
         long hold = MenuRapido.holdMs("launcher davanti al collegamento del telefono");   // 0.6.9 (punto 4C)
         H.postDelayed(() -> {
             try {
                 Runnable t = testBringHome;
-                // 0.6.9: AllGo ha portato a tutto schermo la proiezione che era nel riquadro: il riquadro vecchio è vuoto,
-                // si chiude e riparte quando il launcher torna davanti
+                // 0.6.9: AllGo ha portato a tutto schermo la proiezione che era nel riquadro: il riquadro vecchio è vuoto
                 if (releaseOld && t == null) com.mg4.launcher.ui.NavWindow.releaseActive("al collegamento: la proiezione è passata a tutto schermo, riparte nel riquadro");
                 if (t != null) t.run();
                 else c.startActivity(new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
@@ -137,19 +149,65 @@ public final class AaConnect {
         }, hold);
         H.removeCallbacks(TIMEOUT);
         H.postDelayed(TIMEOUT, TILE_TIMEOUT_MS + hold);
+        H.removeCallbacks(RETRY);
+        H.postDelayed(RETRY, RETRY_MS);
     }
+
+    static boolean running() {
+        java.util.function.BooleanSupplier t = testRunning;
+        try {
+            return t != null ? t.getAsBoolean() : com.mg4.launcher.ui.NavWindow.projectionRunning();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /** 0.7.0 (SWI68 1.3.9): finché si aspetta, ogni 0,5 s la home rifà il conto (al massimo 11 volte, poi decide TIMEOUT). */
+    private static final Runnable RETRY = new Runnable() {
+        @Override
+        public void run() {
+            if (!pending) return;
+            if (running()) {
+                tileStarted();
+                return;
+            }
+            java.util.concurrent.Callable<String> r = homeRetry;
+            if (r != null) {
+                try {
+                    String why = r.call();
+                    if (why != null) lastBlock = why;
+                } catch (Throwable e) {
+                    lastBlock = "conto della home non riuscito (" + e.getClass().getSimpleName() + ")";
+                }
+            }
+            if (SystemClock.uptimeMillis() - pendingAt < TILE_TIMEOUT_MS - RETRY_MS) H.postDelayed(this, RETRY_MS);
+        }
+    };
 
     private static final Runnable TIMEOUT = () -> {
         if (!pending) return;
-        fallback("il riquadro non è partito entro " + TILE_TIMEOUT_MS / 1000 + " s");
+        // 0.7.0 (SWI68 1.3.9): partita davvero (anche se il primo fotogramma è arrivato prima dell'attesa): niente tutto schermo
+        if (running()) {
+            tileStarted();
+            return;
+        }
+        if (tileStartAt > 0 && tileStartAt >= pendingAt - 2_000) {
+            pending = false;
+            Diag.put("aa.avvio", (lastType == 1 ? "CarPlay" : "Android Auto") + " al collegamento: il riquadro era partito ed è stato chiuso"
+                    + " dopo (pannello mappe nascosto, retromarcia, ecc.): resta come l'ha lasciato l'utente");
+            return;
+        }
+        String b = lastBlock;
+        fallback("il riquadro non è partito entro " + TILE_TIMEOUT_MS / 1000 + " s" + (b == null ? "" : " (motivo: " + b + ")"));
     };
 
     /** Dal riquadro: la proiezione è partita (primo fotogramma). */
     public static void tileStarted() {
-        tileStartedAt = SystemClock.uptimeMillis();   // 0.6.9: anche quando non si aspetta (partenza prima della richiesta)
+        tileStartAt = SystemClock.uptimeMillis();
         if (!pending) return;
         pending = false;
         H.removeCallbacks(TIMEOUT);
+        H.removeCallbacks(RETRY);
         Diag.put("aa.avvio", (lastType == 1 ? "CarPlay" : "Android Auto") + " al collegamento: nel riquadro mappe · partita dopo "
                 + (SystemClock.uptimeMillis() - pendingAt) + " ms");
     }
@@ -163,6 +221,7 @@ public final class AaConnect {
     private static void fallback(String why) {
         pending = false;
         H.removeCallbacks(TIMEOUT);
+        H.removeCallbacks(RETRY);
         Context c = app;
         String type = lastType == 1 ? "CarPlay" : "Android Auto";
         if (c == null || lastType == 0) {
@@ -205,11 +264,15 @@ public final class AaConnect {
     /** Per le prove. */
     static void resetForTest() {
         lastType = 0;
-        connectedAt = projFrontAt = userOpenAt = pendingAt = tileStartedAt = 0;
-        testTop = null;
+        connectedAt = projFrontAt = userOpenAt = pendingAt = tileStartAt = 0;
         handled = pending = false;
         testBringHome = testOpenFull = null;
+        testRunning = null;
+        testTop = null;
+        homeRetry = null;
+        lastBlock = null;
         H.removeCallbacks(TIMEOUT);
+        H.removeCallbacks(RETRY);
     }
 
     static boolean pendingForTest() {

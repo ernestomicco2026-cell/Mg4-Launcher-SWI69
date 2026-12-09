@@ -430,7 +430,7 @@ public final class Studio {
                 String w = hvacState();
                 sb.append(sb.length() == 0 ? "" : " · ").append(at[k]).append(" ms ").append(w);
                 if (k == at.length - 1) sysuiLine("clima acceso (lettura ogni 2 s: ora entro 2 s) alle " + ms(t) + " · davanti " + fg
-                        + " · dialogo clima: " + sb);
+                        + " · dialogo clima: " + sb + (fg.startsWith("com.mg4.clima") ? " (davanti MG4 Clima: il dialogo di sistema non compare)" : ""));
             }, at[i]);
         }
     }
@@ -705,9 +705,20 @@ public final class Studio {
             hh.postDelayed(() -> {
                 sb.append(sb.length() == 0 ? "" : " · ").append(at[k]).append(" ms ").append(hvacState());
                 if (k == at.length - 1) sysuiLine("comando al volante · funzione " + before + " → " + v + (v == 2 ? " (clima)" : "")
-                        + " alle " + ms(t) + " (lettura ogni 1 s) · davanti " + fg + kind + " · dialogo clima: " + sb);
+                        + " alle " + ms(t) + " (lettura ogni 1 s) · davanti " + fg + kind + " · dialogo clima: " + sb + swcVerdict(v, sb.toString()));
             }, at[i]);
         }
+    }
+
+    /**
+     * 0.7.0: giudizio della serie di letture dopo il comando al volante. Nei log della 0.6.9 la riga «200 ms no · … · 2000 ms
+     * no» con «davanti com.android.systemui» veniva dopo «funzione 2 → 0», cioè alla CHIUSURA del dialogo: lì «no» è
+     * giusto. Il dialogo grande (titolo HvacLargeDialogImplEH32, tipo 2002) è riconosciuto: «grande visibile 1920×720 a y 0».
+     */
+    static String swcVerdict(int v, String readings) {
+        boolean seen = readings.contains("visibile");
+        if (v == 2) return seen ? " → dialogo riconosciuto" : " → dialogo NON visto dopo la funzione clima";
+        return seen ? " → dialogo ancora aperto" : " → dialogo chiuso (atteso: la funzione non è il clima)";
     }
 
     // ---- Controllo funzioni ----------------------------------------------------------------------------------------

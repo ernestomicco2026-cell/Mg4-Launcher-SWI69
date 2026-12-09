@@ -480,6 +480,10 @@ public final class DeepCheck {
         OPTIONAL.put("android.permission.ACCESS_FINE_LOCATION", "la posizione del sole nel tema automatico");
         OPTIONAL.put("com.allgo.app.androidauto.permission.PROJECTION_TILE", "Android Auto nel riquadro con MG4Link");
         OPTIONAL.put("com.drivehub.kamera.permission.PREVIEW_TILE", "la telecamera degli indicatori con l'app 360");
+        // 0.7.0: il launcher se lo concede da solo all'avvio (CarProps); se l'auto lo rifiuta, le letture della batteria
+        // passano comunque dal gestore "bms" (controllo.bms ✓ sulle SWI69 senza questo permesso)
+        OPTIONAL.put("android.car.permission.CAR_ENERGY", "le proprietà di energia del CarService standard");
+        OPTIONAL.put("com.mg4.adb.permission.CONTROLLO", "la voce Debug ADB con MG4 ADB");
     }
 
     /** Per il Controllo funzioni: permessi che servono davvero e mancano (vuoto = nessuno). */

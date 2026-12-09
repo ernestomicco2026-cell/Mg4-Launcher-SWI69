@@ -162,6 +162,9 @@ public final class SelfCheck {
         l.add(new Item("ricaricaWireless", R.string.chk_wireless));
         l.add(new Item("retromarcia", R.string.chk_reverse));
         l.add(new Item("menuRapido", R.string.chk_quick_panel));
+        // 0.7.0 (come SWI68 1.3.9): Debug ADB con MG4 ADB, navigatore scelto (anche app di proiezione)
+        l.add(new Item("debugAdb", R.string.chk_debug_adb));
+        l.add(new Item("navigatoreScelto", R.string.chk_nav_choice));
         return l;
     }
 
@@ -718,6 +721,37 @@ public final class SelfCheck {
             case "retromarcia": {
                 Object[] r = RetroNet.check(c);
                 set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "debugAdb": {
+                Object[] r = AdbClient.check(c);
+                set(it, r[0] == null ? ABSENT : (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "navigatoreScelto": {
+                // 0.7.0 (punto 7): app scelta nel navigatore predefinito, tipo e se va nel riquadro
+                String nav = new com.mg4.launcher.ui.Prefs(c).navApp();
+                if (nav == null || nav.isEmpty()) {
+                    set(it, OK, "navigatore automatico (nessuna app scelta a mano) · ultima scelta: " + Diag.value("navigatore.scelta"), "");
+                    break;
+                }
+                boolean inst;
+                String label = nav;
+                try {
+                    android.content.pm.ApplicationInfo ai = c.getPackageManager().getApplicationInfo(nav, 0);
+                    label = String.valueOf(c.getPackageManager().getApplicationLabel(ai));
+                    inst = true;
+                } catch (Throwable e) {
+                    inst = false;
+                }
+                if (!inst) {
+                    set(it, FAIL, "app scelta " + nav + " non installata", "");
+                    break;
+                }
+                boolean proj = com.mg4.launcher.apps.AppCatalog.isProjection(nav, label);
+                boolean fits = EmbedCheck.resizeable(c, nav);
+                set(it, OK, nav + " · tipo " + (proj ? "proiezione" : "navigatore o altra app") + " · riquadro "
+                        + (fits ? "sì" : "no: si apre a tutto schermo") + " · ultima scelta: " + Diag.value("navigatore.scelta"), "");
                 break;
             }
             case "menuRapido": {

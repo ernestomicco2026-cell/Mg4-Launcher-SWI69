@@ -75,6 +75,9 @@ public final class CarProps {
         // velocità (assistente di guida e pedale solo ad auto ferma): senza permesso non si prova nemmeno a leggerla
         // 1.0.4: luci esterne (fari) per l'auto disegnata e il tema
         ensurePermission("android.car.permission.CAR_EXTERIOR_LIGHTS");
+        // 0.7.0: CAR_ENERGY sulla R45 è "a richiesta" (protectionLevel dangerous nel CarService, come CAR_SPEED): era
+        // dichiarato ma mai concesso, e la diagnostica segnava ✗. Serve alle proprietà di energia/ricarica del CarService.
+        ensurePermission("android.car.permission.CAR_ENERGY");
         if (!ensurePermission(PERM_CAR_SPEED)) {
             denied.add(PERF_VEHICLE_SPEED);
             Diag.put("auto.velocità", "non letta: l'auto non concede il permesso CAR_SPEED (scritto una sola volta)");

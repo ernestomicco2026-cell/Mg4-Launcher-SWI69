@@ -27,7 +27,7 @@ public final class EmbedCheck {
             if (li == null || li.getComponent() == null) return false;
             ActivityInfo a = pm.getActivityInfo(li.getComponent(), 0);
             int resize = ActivityInfo.class.getField("resizeMode").getInt(a);
-            Diag.put("pip.appScelta", pkg + " · resize=" + resize + (resize != 0 ? " · ridimensionabile" : " · non ridimensionabile"));
+            Diag.putSettled("pip.appScelta", pkg + " · resize=" + resize + (resize != 0 ? " · ridimensionabile" : " · non ridimensionabile"));
             return resize != 0;
         } catch (Throwable e) {
             return false;
@@ -37,8 +37,8 @@ public final class EmbedCheck {
     public static void log(Context c) {
         new Thread(() -> {
             PackageManager pm = c.getPackageManager();
-            Diag.put("pip.displaySecondari", pm.hasSystemFeature("android.software.activities_on_secondary_displays") ? "sì" : "no");
-            Diag.put("pip.permessoIncorpora", pm.checkPermission("android.permission.ACTIVITY_EMBEDDING", c.getPackageName())
+            Diag.putSettled("pip.displaySecondari", pm.hasSystemFeature("android.software.activities_on_secondary_displays") ? "sì" : "no");
+            Diag.putSettled("pip.permessoIncorpora", pm.checkPermission("android.permission.ACTIVITY_EMBEDDING", c.getPackageName())
                     == PackageManager.PERMISSION_GRANTED ? "concesso" : "non concesso");
             for (String p : PACKAGES) {
                 StringBuilder sb = new StringBuilder();
@@ -62,7 +62,7 @@ public final class EmbedCheck {
                 } catch (Throwable e) {
                     sb.append(e.getClass().getSimpleName());
                 }
-                Diag.put("pip." + p, sb.length() == 0 ? "nessuna attività esportata" : sb.toString());
+                Diag.putSettled("pip." + p, sb.length() == 0 ? "nessuna attività esportata" : sb.toString());
             }
             // 0.4.6 (punto 1c/9, SWI69): niente navigatore MG di serie; si usa l'app di navigazione scelta, se
             // ridimensionabile. Se nessuna lo è, l'opzione "Navigatore in finestra" non compare.

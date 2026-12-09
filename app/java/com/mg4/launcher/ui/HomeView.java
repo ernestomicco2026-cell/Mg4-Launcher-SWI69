@@ -1121,7 +1121,7 @@ public final class HomeView extends LinearLayout {
     /** Indicatori in alto a destra: visibili solo se c'è qualcosa da mostrare. */
     public void onConn(com.mg4.launcher.svc.ConnClient.State s) {
         lastConn = s;
-        boolean phone = phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN && new Prefs(getContext()).wirelessIcon();
+        boolean phone = phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN;   // 0.7.0 (SWI68 1.3.9): niente interruttore, segue il piatto
         connPhone.setVisibility(phone ? VISIBLE : GONE);
         connBt.setVisibility(s.btOn ? VISIBLE : GONE);
         connBt.setAlpha(s.btConnected ? 1f : 0.4f);
@@ -1144,20 +1144,19 @@ public final class HomeView extends LinearLayout {
         connRow.setVisibility(phone || s.btOn || s.wifiConnected || net ? VISIBLE : GONE);
     }
 
-    /** 0.6.9 (come SWI68 1.3.8, punto 4A): valore della ricarica wireless (dalla proprietà dell'auto, sul thread principale). */
+    /** 0.7.0 (come SWI68 1.3.9, punto 3): valore della ricarica wireless (dalla proprietà dell'auto, sul thread principale). */
     public void onWireless(int v) {
         phoneValue = v;
-        phoneState = com.mg4.launcher.svc.WirelessCharge.state(v);
-        boolean on = new Prefs(getContext()).wirelessIcon();
+        phoneState = com.mg4.launcher.svc.WirelessCharge.shownState(v);   // 0.7.0: mai senza piatto
         connPhone.setImageResource(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING ? R.drawable.ic_phone_warn : R.drawable.ic_phone_charge);
         connPhone.setColorFilter(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING ? t.warm : t.text);
         connPhone.setClickable(phoneState == com.mg4.launcher.svc.WirelessCharge.WARNING);
-        // oggetto estraneo: un messaggio breve una volta per accensione, solo con l'icona accesa
-        if (on && v == 5 && com.mg4.launcher.svc.WirelessCharge.takeFodToast())
+        // oggetto estraneo: un messaggio breve una volta per accensione
+        if (v == 5 && com.mg4.launcher.svc.WirelessCharge.takeFodToast())
             android.widget.Toast.makeText(getContext(), L.s(R.string.wl_fod), android.widget.Toast.LENGTH_LONG).show();
         if (lastConn != null) onConn(lastConn);
         else {
-            connPhone.setVisibility(on && phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN ? VISIBLE : GONE);
+            connPhone.setVisibility(phoneState != com.mg4.launcher.svc.WirelessCharge.HIDDEN ? VISIBLE : GONE);
             connRow.setVisibility(connPhone.getVisibility());
         }
     }
@@ -1235,15 +1234,15 @@ public final class HomeView extends LinearLayout {
         connRow.setGravity(Gravity.CENTER_VERTICAL);
         connRow.setPadding(dp(14), 0, dp(14), 0);
         connRow.setBackground(Ui.round(t.overlay, dp(16)));
-        // 0.6.9 (come SWI68 1.3.8, punto 4A): telefono in ricarica wireless (opzione spenta di serie); con un avviso il tocco dice il motivo
-        connPhone = Ui.icon(c, R.drawable.ic_phone_charge, t.text, 24);
+        // 0.6.9 (come SWI68 1.3.8, punto 4A): telefono in ricarica wireless; con un avviso il tocco dice il motivo
+        connPhone = Ui.icon(c, R.drawable.ic_phone_charge, t.text, 22);   // 0.7.0: stessa misura di Bluetooth
         connPhone.setVisibility(GONE);
         connPhone.setContentDescription(L.s(R.string.wl_icon_desc));
         connPhone.setOnClickListener(v -> {
             String why = wirelessReason(phoneValue);
             if (why != null) android.widget.Toast.makeText(getContext(), why, android.widget.Toast.LENGTH_LONG).show();
         });
-        connRow.addView(connPhone, new LayoutParams(dp(24), dp(24)));
+        connRow.addView(connPhone, new LayoutParams(dp(22), dp(22)));
         connBt = Ui.icon(c, R.drawable.ic_bluetooth, t.text, 22);
         connRow.addView(connBt, Ui.margins(new LayoutParams(dp(22), dp(22)), dp(12), 0, 0, 0));
         connWifi = Ui.icon(c, R.drawable.ic_wifi, t.text, 24);
@@ -2345,7 +2344,7 @@ public final class HomeView extends LinearLayout {
         int type = m.deviceType == MediaClient.DEV_AAUTO ? 0 : m.deviceType == MediaClient.DEV_CARPLAY ? 1 : -1;
         if (!aaSourceLogged && prefs.aaWindow()) {
             aaSourceLogged = true;
-            com.mg4.launcher.svc.Diag.put("aa.finestra", "fonte scelta all'avvio: Launcher (schermo virtuale)");
+            com.mg4.launcher.svc.Diag.putSettled("aa.finestra", "fonte scelta all'avvio: Launcher (schermo virtuale)");
         }
         boolean want = prefs.aaWindow() && type >= 0 && !aaSuspended[type] && SystemClock.uptimeMillis() >= aaRetryAt[type]
                 && mapShown() && !reverse && !call && getWindowVisibility() == VISIBLE;
@@ -3640,10 +3639,36 @@ public final class HomeView extends LinearLayout {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         com.mg4.launcher.svc.Weather.setListener(this::updateWeather);
+        // 0.7.0 (SWI68 1.3.9) (punto 1.6): al collegamento del telefono AaConnect chiede alla home di rifare il conto del riquadro
+        com.mg4.launcher.svc.AaConnect.homeRetry = aaRetry;
+    }
+
+    private final java.util.concurrent.Callable<String> aaRetry = () -> {
+        MediaClient.State m = HomeView.this.media == null ? null : HomeView.this.media.last();
+        updateAaWindow(m);
+        return aaWin != null ? null : aaBlock(m);
+    };
+
+    /** 0.7.0 (SWI68 1.3.9): perché il riquadro di Android Auto / CarPlay non si apre adesso (null = si può aprire). */
+    private String aaBlock(MediaClient.State m) {
+        if (mapFrame == null) return "pannello mappe non ancora creato";
+        if (m == null) return "stato dei media non ancora letto";
+        int type = m.deviceType == MediaClient.DEV_AAUTO ? 0 : m.deviceType == MediaClient.DEV_CARPLAY ? 1 : -1;
+        VehicleClient.State v = lastVehicle;
+        if (!prefs.aaWindow()) return "riquadro mappe del launcher non scelto";
+        if (type < 0) return "telefono non ancora letto dalla home";
+        if (aaSuspended[type]) return "sospeso dopo 3 errori";
+        if (SystemClock.uptimeMillis() < aaRetryAt[type]) return "attesa di 30 s dopo un errore";
+        if (!mapShown()) return "pannello mappe non visibile";
+        if (v != null && v.gear == VehicleClient.GEAR_REVERSE) return "retromarcia";
+        if (inCall()) return "chiamata";
+        if (getWindowVisibility() != VISIBLE) return "home non visibile";
+        return null;
     }
 
     @Override
     protected void onDetachedFromWindow() {
+        if (com.mg4.launcher.svc.AaConnect.homeRetry == aaRetry) com.mg4.launcher.svc.AaConnect.homeRetry = null;
         removeCallbacks(simTick);
         removeCallbacks(progressTick);
         vehicle.clearPowerListener(powerListener);   // 1.0.7: solo se è ancora la nostra (la home nuova ha la sua)

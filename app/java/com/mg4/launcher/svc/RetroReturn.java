@@ -155,6 +155,7 @@ public final class RetroReturn {
 
     /** Broadcast delle telecamere SAIC (com.saicmotor.360camera.show / close). */
     public static synchronized void onCameraBroadcast(Context c, boolean show) {
+        RetroNet.onCameraAnnounced(show);   // 0.7.0 (SWI69): la rete aspetta la retrocamera annunciata dal sistema
         if (show && !inReverse) start(c, "broadcast telecamere aperte");
         else if (!show && inReverse) end(c, "broadcast telecamere chiuse");
     }
@@ -181,6 +182,11 @@ public final class RetroReturn {
         long dur = SystemClock.elapsedRealtime() - startedAt;
         if (saved == null) {
             Diag.put("retro.ritorno", "fine retromarcia (" + why + ") · nessuna app da riaprire");
+            // 0.7.0 (SWI69): la telecamera aperta dalla rete di sicurezza non si chiude da sola a fine R: si torna alla home
+            if (RetroNet.openedByNet()) {
+                final Context app = c.getApplicationContext();
+                h.postDelayed(() -> leftoverCamera(app, 0), CHECK_AFTER_MS);
+            }
             return;
         }
         if (dur > MAX_REVERSE_MS) {
@@ -191,6 +197,48 @@ public final class RetroReturn {
         restorePending = true;
         final Context app = c.getApplicationContext();
         h.postDelayed(() -> check(app, why, dur), CHECK_AFTER_MS);
+    }
+
+    /** 0.7.0 (SWI69): nessuna app da riaprire, ma la telecamera aperta dalla rete è rimasta davanti: si torna alla home. */
+    static synchronized void leftoverCamera(Context c, int round) {
+        if (inReverse) return;
+        String top = top(c);
+        if (top == null || !isCamera(top)) return;
+        if (RetroNet.inReverse()) {
+            if (round == 0) h.postDelayed(() -> leftoverCamera(c, 1), 1500);
+            return;
+        }
+        try {
+            Runnable t = testHome;
+            if (t != null) t.run();
+            else c.startActivity(new android.content.Intent(c, com.mg4.launcher.MainActivity.class).setAction(android.content.Intent.ACTION_MAIN)
+                    .addCategory(android.content.Intent.CATEGORY_HOME).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            Diag.put("retro.ritorno", "fine retromarcia · davanti " + top + " aperta dalla rete di sicurezza, rimasta dopo la R · launcher riportato davanti");
+        } catch (Throwable e) {
+            Diag.put("retro.ritorno", "fine retromarcia · telecamera della rete rimasta davanti · launcher non riportato (" + e.getClass().getSimpleName() + ")");
+        }
+    }
+
+    /** Per le prove: chi riporta davanti il launcher e app davanti (null = veri). */
+    static volatile Runnable testHome;
+    static volatile java.util.function.Supplier<String> testTop;
+
+    private static String top(Context c) {
+        java.util.function.Supplier<String> t = testTop;
+        return t != null ? t.get() : StartGuard.topPackage(c);
+    }
+
+    /** Per le prove. */
+    static synchronized void resetForTest() {
+        current = "";
+        saved = null;
+        startedAt = -1;
+        inReverse = userChoice = restorePending = false;
+        broughtBy = startWhy = "";
+        cameraFront = null;
+        testHome = null;
+        testTop = null;
+        opener = null;
     }
 
     /** Annota chi ha riportato il launcher (o la home MG) in primo piano dopo le telecamere. */
@@ -219,7 +267,17 @@ public final class RetroReturn {
 
     private static synchronized void check(Context c, String why, long dur) {
         if (!restorePending) return;
-        String top = StartGuard.topPackage(c);
+        String top = top(c);
+        // 0.7.0 (SWI69, log 4b86b690 08/12 16:46:19): la telecamera davanti l'ha aperta la rete di sicurezza e non si è
+        // chiusa da sola a fine R. Non è una scelta dell'utente: si riporta l'app memorizzata (CarPlay).
+        if (top != null && isCamera(top) && RetroNet.openedByNet() && !userChoice) {
+            if (RetroNet.inReverse()) {   // marcia letta ogni 1 s: ancora in R, si riprova una volta
+                h.postDelayed(() -> check(c, why, dur), 1500);
+                return;
+            }
+            restoreNow(c, "fine retromarcia (" + (dur / 1000) + " s) · davanti " + top + " aperta dalla rete di sicurezza, rimasta dopo la R");
+            return;
+        }
         if (top != null && !top.equals(c.getPackageName()) && !BootWatcher.MG_HOME.equals(top)) {
             restorePending = false;
             Diag.put("retro.ritorno", "fine retromarcia (" + (dur / 1000) + " s) · app memorizzata " + saved + " · davanti "
