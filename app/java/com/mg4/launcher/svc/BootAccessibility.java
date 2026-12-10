@@ -199,7 +199,8 @@ public final class BootAccessibility extends AccessibilityService {
         VehicleEvents.start();   // 0.6.9 (come SWI68 1.3.8): marcia e ricarica wireless anche con il launcher in secondo piano
         Studio.start(this);   // 0.6.8 (come SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
         RetroNet.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 6): rete di sicurezza della retromarcia
-        WirelessCharge.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 4A): icona della ricarica wireless (spenta di serie)
+        Front.start();   // 0.7.1 (come SWI68 1.4.0, punto 1): regola «mai sopra una telecamera» (uscita dalla R anche in secondo piano)
+        WirelessCharge.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 4A): icona della ricarica wireless
         MenuRapido.start(this);   // 0.6.9 (punto 4C): il pannello rapido della SystemUI non si richiude per colpa nostra
         Diag.put("avvio.accessibilita", "attivo");
         HomeMode.checkExpiry(this);

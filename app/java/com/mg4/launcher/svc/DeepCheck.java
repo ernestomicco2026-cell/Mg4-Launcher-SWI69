@@ -484,6 +484,13 @@ public final class DeepCheck {
         // passano comunque dal gestore "bms" (controllo.bms ✓ sulle SWI69 senza questo permesso)
         OPTIONAL.put("android.car.permission.CAR_ENERGY", "le proprietà di energia del CarService standard");
         OPTIONAL.put("com.mg4.adb.permission.CONTROLLO", "la voce Debug ADB con MG4 ADB");
+        // 0.7.1 (come SWI68 1.4.0, punto 6, SWI68 9223f417): unico permesso mancante su un'auto dove tutti gli altri di firma ci sono:
+        // su quel firmware è riservato alle app di sistema (privileged), che il launcher installato come aggiornamento
+        // normale non è. Senza: per disinstallare un'app Android mostra la sua finestra di conferma (AppUninstall e
+        // SelfUninstall lo gestiscono già). Non è un errore del launcher; cosa fare è scritto nella riga.
+        OPTIONAL.put("android.permission.DELETE_PACKAGES", "disinstallare le app senza la conferma di Android: su questo firmware è riservato"
+                + " alle app di sistema. Senza, la disinstallazione chiede conferma (funziona lo stesso). Niente da fare;"
+                + " se lo si vuole, serve il launcher installato come app di sistema");
     }
 
     /** Per il Controllo funzioni: permessi che servono davvero e mancano (vuoto = nessuno). */

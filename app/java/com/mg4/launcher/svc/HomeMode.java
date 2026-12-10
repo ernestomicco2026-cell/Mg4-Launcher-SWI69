@@ -120,6 +120,8 @@ public final class HomeMode {
     }
 
     private static void openMg(Context c) {
+        // 0.7.1 (punto 1): mai una home sopra la telecamera
+        if (!Front.canTakeFront(c, "home MG (interruttore/officina)", true, () -> openMg(c))) return;
         HomeLock.release(c, "home MG aperta");
         try {
             c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(HomeDefault.MG)
@@ -138,6 +140,9 @@ public final class HomeMode {
             new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> openOurs(c), hold);
             return;
         }
+        // 0.7.1 (punto 1): ultimo cancello, valido per tutti quelli che passano da qui (avvio, tasto Home,
+        // home predefinita, fine officina). Chi chiama ha già il suo nuovo tentativo: qui solo il blocco.
+        if (!Front.canTakeFront(c, "launcher davanti (HomeMode.openOurs)", false)) return;
         RetroReturn.noteBroughtBy("avvio/sostituzione home (HomeMode.openOurs)");
         try {
             c.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(HomeDefault.ours(c))

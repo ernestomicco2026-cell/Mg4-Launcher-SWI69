@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-0.7.0.apk"><img alt="Scarica / Download 0.7.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.7.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-0.7.1.apk"><img alt="Scarica / Download 0.7.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.7.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -299,7 +299,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI69-0.7.0.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI69-0.7.1.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -316,7 +316,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.7.0.apk
+   adb install -r -f MG4Launcher-SWI69-0.7.1.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -398,6 +398,23 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.7.1
+Sicurezza
+- Il launcher non si mette più sopra la telecamera della retromarcia, neanche all'accensione con la R già inserita. Non viene davanti e non apre nessuna app mentre la leva è in R, nei 3 s dopo, quando il sistema ha annunciato la retrocamera (EVS a volte ci mette quasi 5 s) o con una telecamera davanti (MG4 Vista, telecamera originale, app 360 di altri). Solo i comandi toccati dall'utente funzionano fuori dalla R. Un solo elenco delle telecamere per tutto il launcher
+- Rete di sicurezza: se la telecamera originale aperta resta sotto il launcher, il launcher si toglie da davanti e la riapre (al massimo 3 volte). Con un'app 360 installata aspetta 1,5 s in più, così non si aprono due telecamere una sopra l'altra
+- Nuovo controllo «Telecamera mai coperta dal launcher» nella diagnostica
+
+Novità
+- Riquadro mappe: CarPlay e Android Auto lo riempiono senza bande (modo «Riempi», di serie; si taglia a destra, la colonna di sinistra resta intera). In Media e navigazione → «Adattamento nel riquadro» si può scegliere anche «Intera» (si vede tutto, con bande) o «Allarga». Regolazioni da remoto con releases/riquadro.json
+- Il profilo all'accensione (o del telefono) si applica anche in marcia, per le voci che l'app originale permette in marcia. Le altre (Custom, ACC/TJA) partono da sole alla prima sosta in P. Piccolo avviso in alto
+- Home: «Temperatura delle gomme» sotto la pressione, nuova voce spenta di serie
+
+Correzioni
+- CarPlay: la barra del brano non torna più a zero (Spotify)
+- Menu SAIC a sinistra rimasto aperto con la tendina: si chiude con il comando del sistema
+- Diagnostica: aggiornamento letto all'ultimo tentativo riuscito, dock nascosto anche con il valore di un'altra app, ritorni nella home senza contare la ripresa all'accensione (che non cambia più la stazione se la radio è già in onda), DELETE_PACKAGES facoltativo con la spiegazione, app rapide non apribili segnalate nelle impostazioni
+- Riavvii: una sola riga per il motivo dell'avvio e il riassunto dei programmi chiusi negli ultimi 10 minuti
 
 #### 0.7.0
 Correzioni
@@ -1113,7 +1130,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI69-0.7.0.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI69-0.7.1.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -1129,7 +1146,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.7.0.apk
+   adb install -r -f MG4Launcher-SWI69-0.7.1.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1207,6 +1224,23 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.7.1
+Safety
+- The launcher no longer covers the reversing camera, not even at start-up with R already engaged. It does not come to the front or open any app while the lever is in R, in the 3 s after, when the system has announced the reversing camera (EVS sometimes takes almost 5 s) or with a camera in front (MG4 Vista, original camera, other 360 apps). Only commands tapped by the user work outside R. One single camera list for the whole launcher
+- Safety net: if the original camera it opened stays under the launcher, the launcher steps back and reopens it (at most 3 times). With a 360 app installed it waits 1.5 s more, so two cameras never open on top of each other
+- New check «Camera never covered by the launcher» in the diagnostics
+
+New
+- Map panel: CarPlay and Android Auto fill it with no bands («Fill» mode, default; the cut is on the right, the left column stays whole). In Media and navigation → «Fit in the panel» you can also choose «Whole» (everything visible, with bands) or «Stretch». Remote tuning with releases/riquadro.json
+- The start-up (or phone) profile is applied while driving too, for the settings the original app allows while driving. The others (Custom, ACC/TJA) are applied by themselves at the first stop in P. Small notice at the top
+- Home: «Tyre temperature» below the pressure, new option, off by default
+
+Fixes
+- CarPlay: the track bar no longer jumps back to zero (Spotify)
+- SAIC menu on the left staying open with the pull-down: closed with the system command
+- Diagnostics: update read at the last successful try, dock hidden also with another app's value, home returns without counting the start-up resume (which no longer changes the station if the radio is already playing), DELETE_PACKAGES optional with an explanation, quick apps that cannot be opened flagged in the settings
+- Reboots: one line for the boot reason and a summary of the programs closed in the last 10 minutes
 
 #### 0.7.0
 Fixes

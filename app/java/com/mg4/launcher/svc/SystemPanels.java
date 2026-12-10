@@ -164,6 +164,10 @@ public final class SystemPanels {
                     : "circa " + (r[1] - r[0] + SAMPLE_MS) + " ms") + " (comparso dopo " + r[0] + " ms)");
         }
         lastOpenOk = false;   // è comparso qualcosa: il controllo lo segnala anche se poi è sparito
+        // 1.4.0 (punto 7, issue #57): riga dedicata al menu SAIC a sinistra (il dock)
+        for (String k : seen.keySet()) if (k.startsWith("NavigationBar"))
+            Diag.put("tendina.menuSaic", "comparso all'apertura della tendina" + (still.contains(k) ? " (ancora visibile)" : " (sparito da solo)")
+                    + (act != null ? " → " + act : ""));
         lastOpen = "comparsi all'apertura: " + android.text.TextUtils.join(", ", parts);
         Diag.put("tendina.sistema", "apertura: comparso " + android.text.TextUtils.join(", ", parts)
                 + (act != null ? " → " + act : ""));
@@ -178,6 +182,22 @@ public final class SystemPanels {
                 return;
             }
             String act = fix(s, left);
+            // 0.7.1 (punto 7): sulla SWI69 (famiglia B, R45) il menu SAIC a sinistra si chiude solo con
+            // com.system.menu.visibility = 3, lo stesso comando già usato per il pannello rapido. Una volta sola.
+            boolean menu = false, qsDone = false;
+            for (String k : left) {
+                if (k.startsWith("NavigationBar")) menu = true;
+                if (k.toLowerCase(Locale.ROOT).contains("qspanel")) qsDone = true;
+            }
+            if (menu) {
+                String r = qsDone ? "visibility=3 già inviato" : (closeQs(s) ? "visibility=3 inviato" : "visibility=3 non riuscito");
+                Diag.put("tendina.menuSaic", "rimasto dopo la chiusura → " + r + " · " + act);
+                MAIN.postDelayed(() -> {
+                    boolean still = false;
+                    for (String k : visible(s)) if (k.startsWith("NavigationBar") && !beforeOpen.contains(k)) still = true;
+                    Diag.put("tendina.menuSaic", "dopo visibility=3: " + (still ? "ancora visibile" : "chiuso"));
+                }, CHECK_MS);
+            }
             MAIN.postDelayed(() -> {
                 List<String> still = added(visible(s), beforeOpen);
                 Diag.put("tendina.sistema", "chiusura: rimasti " + list(left) + " → " + act + " · dopo 300 ms: "

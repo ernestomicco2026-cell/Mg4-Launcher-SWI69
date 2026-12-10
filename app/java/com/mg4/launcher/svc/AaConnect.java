@@ -113,6 +113,13 @@ public final class AaConnect {
             Diag.put("aa.avvio", type + " al collegamento: tutto schermo (chiamata)");
             return;
         }
+        // 0.7.1 (come SWI68 1.4.0, punto 1): mai sopra una telecamera (anche nei 3 s dopo la R)
+        String camNo = Front.blockReason(c, false);
+        if (camNo != null) {
+            Diag.put("aa.avvio", type + " al collegamento: tutto schermo, launcher non riportato davanti (" + camNo + ")");
+            Diag.put("front.bloccato", "AA/CarPlay al collegamento · fermato: " + camNo);
+            return;
+        }
         // 0.7.0 (SWI68 1.3.9) (punto 1.6): la home può aver già messo la proiezione nel riquadro prima di questo controllo (log
         // dell'08/12: «partita» prima di «in partenza» e poi, dopo 6 s, riaperta a tutto schermo per sbaglio)
         // 0.7.0 (SWI69, dalla 0.6.9): se invece AllGo ha portato la proiezione a tutto schermo, il riquadro vecchio è vuoto:
@@ -135,6 +142,12 @@ public final class AaConnect {
         long hold = MenuRapido.holdMs("launcher davanti al collegamento del telefono");   // 0.6.9 (punto 4C)
         H.postDelayed(() -> {
             try {
+                // 0.7.1 (punto 1): si ricontrolla al momento di farlo (la R può essere arrivata intanto)
+                if (!Front.canTakeFront(c, "AA/CarPlay al collegamento (launcher davanti)", false)) {
+                    pending = false;
+                    Diag.put("aa.avvio", type + " al collegamento: launcher non riportato davanti (telecamera/R): resta a tutto schermo");
+                    return;
+                }
                 Runnable t = testBringHome;
                 // 0.6.9: AllGo ha portato a tutto schermo la proiezione che era nel riquadro: il riquadro vecchio è vuoto
                 if (releaseOld && t == null) com.mg4.launcher.ui.NavWindow.releaseActive("al collegamento: la proiezione è passata a tutto schermo, riparte nel riquadro");
@@ -230,6 +243,10 @@ public final class AaConnect {
         }
         if (SafetyPause.reverse() || inCall(c)) {
             Diag.put("aa.avvio", type + " al collegamento: " + why + " · retromarcia o chiamata: non si riapre adesso");
+            return;
+        }
+        if (!Front.canTakeFront(c, "AA/CarPlay a tutto schermo dopo il riquadro non partito", false)) {
+            Diag.put("aa.avvio", type + " al collegamento: " + why + " · telecamera: non si riapre adesso");
             return;
         }
         Diag.put("aa.avvio", type + " al collegamento: " + why + " · riaperta a tutto schermo come prima");

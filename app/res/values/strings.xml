@@ -972,4 +972,23 @@
     <string name="news_v070_4" formatted="false">New «ADB debugging» item in Settings → System (with the MG4 ADB app). Reverse: backup camera after 1.5 seconds and, at the end, the previous app comes back (e.g. CarPlay)</string>
     <string name="chk_debug_adb" formatted="false">ADB debugging (MG4 ADB)</string>
     <string name="chk_nav_choice" formatted="false">Chosen navigator</string>
+    <string name="chk_reverse_start" formatted="false">Camera never covered by the launcher</string>
+    <string name="set_fit" formatted="false">Fit in the panel</string>
+    <string name="set_fit_sub" formatted="false">How CarPlay and Android Auto sit in the map panel</string>
+    <string name="fit_fill" formatted="false">Fill</string>
+    <string name="fit_whole" formatted="false">Whole</string>
+    <string name="fit_stretch" formatted="false">Stretch</string>
+    <string name="prf_auto_applied">Profile %d applied</string>
+    <string name="prf_auto_rest">Profile %d: the rest at the first stop</string>
+    <string name="prf_rest_manual" formatted="false">Applied; the rest at the first stop in P</string>
+    <string name="set_tyre_temp" formatted="false">Tyre temperature</string>
+    <string name="set_tyre_temp_sub" formatted="false">Below the pressure, on the home screen</string>
+    <string name="quick_not_openable" formatted="false">cannot be opened</string>
+    <string name="quick_broken_title">“%s” does not open</string>
+    <string name="quick_broken_sub" formatted="false">The app is installed but has no screen to open: remove it from the quick apps</string>
+    <string name="quick_remove" formatted="false">Remove</string>
+    <string name="news_v071_1" formatted="false">Safety: the launcher no longer covers the reversing camera, not even at start-up</string>
+    <string name="news_v071_2" formatted="false">CarPlay and Android Auto fill the map panel. In Media and navigation you can choose Fill, Whole or Stretch</string>
+    <string name="news_v071_3" formatted="false">The start-up profile is applied while driving too; settings that need the car stopped are applied at the first stop in P</string>
+    <string name="news_v071_4" formatted="false">Tyre temperature on the home screen: new option, off by default. The CarPlay track bar no longer jumps back to zero</string>
 </resources>

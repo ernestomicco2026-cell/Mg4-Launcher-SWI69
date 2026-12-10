@@ -130,7 +130,8 @@ public final class StoreSetup {
                         int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
                         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                             Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                            if (byUser && confirm != null) {
+                            if (byUser && confirm != null
+                                    && Front.canTakeFront(app, "conferma installazione dallo Store", true)) {   // 0.7.1
                                 app.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                                 return;   // l'esito arriva dopo la conferma
                             }

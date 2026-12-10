@@ -9,6 +9,9 @@ import android.os.SystemClock;
 import com.mg4.launcher.ui.Cam360;
 
 /**
+ * 0.7.1 (come SWI68 1.4.0, punto 1): elenco unico Cameras, regola Front «mai sopra una telecamera», correzione se il
+ * launcher resta sopra la telecamera (3 tentativi a 1 s).
+ * <p>
  * 0.6.9 (come SWI68 1.3.8, punto 6): rete di sicurezza della retromarcia. Regola di sempre: in retromarcia una telecamera deve SEMPRE
  * comparire. Se 1,5 s (0.7.0, decisione di Ernesto; 0.6.9: 3 s) dopo l'inserimento della R davanti non c'è nessuna app delle telecamere (originale, MG4 Vista,
  * com.drivehub.kamera, com.mg4mod.view360, retrocamera originale), il launcher apre direttamente la schermata della
@@ -72,12 +75,34 @@ public final class RetroNet {
         return t != null ? t.get() : StartGuard.topPackage(c);
     }
 
-    /** App delle telecamere: originale e retrocamere di sistema, MG4 Vista, le app 360 note e quella scelta. */
+    /** App delle telecamere: 0.7.1 (come SWI68 1.4.0, punto 1a) elenco unico {@link Cameras}. */
     static boolean isCamera(Context c, String pkg) {
-        if (pkg == null) return false;
-        if (OrigCamera.isAnyCamera(c, pkg) || BottomSwipe.isKnown360(pkg) || Cam360.ORIG_PKG.equals(pkg)) return true;
-        for (String o : OrigCamera.ORIGINALS) if (o.equals(pkg)) return true;
-        return false;
+        return Cameras.isCamera(c, pkg);
+    }
+
+    /** 0.7.1 (punto 1c): tentativi di correzione dopo l'apertura dell'originale, a 1 s di distanza. */
+    static final int FIX_TRIES = 3;
+    static final long FIX_MS = 1000;
+    /** Per le prove: launcher tolto da davanti (finto). */
+    static volatile java.util.function.BooleanSupplier testMoveBack;
+    /**
+     * 0.7.1 (come SWI68 1.4.0): con un'app 360 sostitutiva installata (sulla SWI69 MG4 Vista in modalità retrocamera) si
+     * aspetta ancora 1,5 s prima di aprire l'originale, per non avere due telecamere una sopra l'altra.
+     */
+    static final long EXTRA_MS = 1500;
+    private static volatile boolean extended;
+    /** Per le prove: app 360 sostitutiva installata (null = si legge davvero). */
+    static volatile java.util.function.Supplier<String> testSubstitute;
+
+    /** Prima app 360 sostitutiva installata (MG4 Vista, app di altri), o null. */
+    static String substitute(Context c) {
+        java.util.function.Supplier<String> t = testSubstitute;
+        if (t != null) return t.get();
+        try {
+            for (String[] k : Cam360.KNOWN) if (Cam360.installed(c, k[0])) return k[0];
+        } catch (Throwable ignored) {
+        }
+        return null;
     }
 
     /** Attività principale della prima telecamera originale installata (SWI69), null se nessuna. */
@@ -100,6 +125,15 @@ public final class RetroNet {
         if (show) announcedAt = SystemClock.uptimeMillis();
     }
 
+    /** 0.7.1: tempo massimo in cui un annuncio senza chiusura blocca il launcher (se il «nascondi» non arriva mai). */
+    static final long ANNOUNCE_HOLD_MS = 8000;
+
+    /** 0.7.1: retrocamera annunciata dal sistema e non ancora chiusa (al massimo da 8 s, oppure finché dura la R). */
+    static boolean cameraAnnouncedNow() {
+        if (!announced || announcedAt < 0) return false;
+        return reversing || SystemClock.uptimeMillis() - announcedAt < ANNOUNCE_HOLD_MS;
+    }
+
     /** La retrocamera del sistema è stata annunciata per questa retromarcia (anche poco prima che la marcia si legga). */
     static boolean announcedForThisReverse() {
         return announced && announcedAt >= 0 && announcedAt >= reverseAt - ANNOUNCE_BEFORE_MS;
@@ -116,12 +150,14 @@ public final class RetroNet {
     }
 
     static void gear(int g) {
+        Front.noteGear(g);   // 0.7.1: la regola «mai sopra una telecamera» conosce l'uscita dalla R
         Context c = app;
         Handler hh = h;
         if (c == null || hh == null) return;
         if (g == REVERSE && !reversing) {
             reversing = true;
             opened = false;
+            extended = false;
             responder = "";
             waitedMs = 0;
             netOpenedAt = -1;
@@ -138,7 +174,13 @@ public final class RetroNet {
     /** Dal servizio di accessibilità: app davanti cambiata (chi risponde alla R). */
     public static void onForeground(String pkg) {
         Context c = app;
-        if (c == null || !reversing || pkg == null || !responder.isEmpty()) return;
+        if (c == null || !reversing || pkg == null) return;
+        if (!responder.isEmpty()) {
+            // 0.7.1 (punto 1): il launcher è venuto davanti sopra la telecamera durante la R (da qualunque parte arrivi):
+            // si registra per controllo.retroAvvio e si rimette davanti la telecamera
+            if (pkg.equals(c.getPackageName())) overCamera(c, responder);
+            return;
+        }
         if (isCamera(c, pkg)) {
             responder = pkg;
             long ms = SystemClock.uptimeMillis() - reverseAt;
@@ -170,6 +212,15 @@ public final class RetroNet {
             if (hh != null) hh.postDelayed(CHECK_REF[0], Math.min(POLL_MS, ANNOUNCED_MAX_MS - ms));
             return;
         }
+        // 0.7.1 (punto 1c): MG4 Vista o un'altra app 360 installata: ancora 1,5 s prima dell'originale (in tutto 3 s)
+        if (!extended && waitedMs == 0 && substitute(c) != null) {
+            extended = true;
+            Handler hh = h;
+            if (hh != null) {
+                hh.postDelayed(CHECK_REF[0], EXTRA_MS);
+                return;
+            }
+        }
         Intent orig = originalIntent(c);
         if (orig == null) {
             lastResult = "✗ nessuna app ha risposto alla R e la telecamera originale non c'è";
@@ -197,23 +248,104 @@ public final class RetroNet {
         }
         final boolean sent = ok;
         final String why = "dopo " + ms + " ms in R nessuna telecamera davanti (davanti " + top + ")"
-                + (waitedMs > 0 ? " · retrocamera del sistema annunciata ma non arrivata entro " + ANNOUNCED_MAX_MS + " ms" : "");
+                + (waitedMs > 0 ? " · retrocamera del sistema annunciata ma non arrivata entro " + ANNOUNCED_MAX_MS + " ms" : "")
+                + (extended ? " · atteso anche l'app 360 installata" : "");
         if (!sent) {
             lastResult = "✗ nessuna app ha risposto alla R; apertura dell'originale non riuscita (" + err + ")";
             Diag.put("retro.reteSicurezza", why + " · apertura di " + origName + " non riuscita (" + err + ") · " + receivers(c));
             return;
         }
         Handler hh = h;
-        if (hh != null) hh.postDelayed(() -> {
-            String now = top(c);
-            boolean seen = isCamera(c, now);
-            long at = SystemClock.uptimeMillis() - reverseAt;
-            lastResult = "✗ nessuna app ha risposto alla R da sola: aperta la telecamera originale dalla rete di sicurezza"
-                    + (seen ? "" : " (non ancora davanti)");
-            Diag.put("retro.reteSicurezza", why + " · aperta la telecamera originale (" + origName + ") · davanti dopo "
-                    + at + " ms: " + (seen ? "sì (" + now + ")" : "NO (" + now + ")") + " · " + receivers(c));
-        }, AFTER_MS);
+        if (hh != null) hh.postDelayed(() -> afterOpen(c, why, i, origName, 0), AFTER_MS);
     };
+
+    /**
+     * 0.7.1 (come SWI68 1.4.0, punto 1c): dopo l'apertura dell'originale. Se la telecamera NON è davanti e davanti c'è il
+     * launcher (09/12, auto di Ernesto: il controllo dell'avvio l'aveva messo sopra), il launcher si toglie da davanti e la
+     * telecamera si riapre; al massimo 3 tentativi a 1 s, poi solo log. Se davanti c'è un'altra app (sulla SWI69 EVS può
+     * metterci 2,3-4,8 s anche quando la apre la rete) non si tocca niente: mai due telecamere una sopra l'altra.
+     */
+    static void afterOpen(Context c, String why, Intent cam, String origName, int tries) {
+        String now = top(c);
+        boolean seen = isCamera(c, now);
+        long at = SystemClock.uptimeMillis() - reverseAt;
+        if (seen || !reversing || tries >= FIX_TRIES || !c.getPackageName().equals(now)) {
+            lastResult = "✗ nessuna app ha risposto alla R da sola: aperta la telecamera originale dalla rete di sicurezza"
+                    + (seen ? (tries > 0 ? " (rimessa davanti al tentativo " + tries + ")" : "") : " (non ancora davanti)");
+            Diag.put("retro.reteSicurezza", why + " · aperta la telecamera originale (" + origName + ") · davanti dopo "
+                    + at + " ms: " + (seen ? "sì (" + now + ")" : "NO (" + now + ")")
+                    + (tries > 0 ? " · tentativi di correzione " + tries + (seen ? "" : !reversing ? " (R finita)" : tries >= FIX_TRIES
+                    ? " (finiti: solo log)" : " (davanti un'altra app: non si tocca)") : "")
+                    + " · " + receivers(c));
+            return;
+        }
+        int n = tries + 1;
+        boolean back = moveBack();
+        boolean ok = startCam(c, cam);
+        Diag.put("retro.reteSicurezza", "tentativo " + n + " di " + FIX_TRIES + " dopo " + at + " ms: davanti il launcher sopra la telecamera · launcher "
+                + (back ? "tolto da davanti" : "non tolto (Android non l'ha permesso)") + " · telecamera originale " + (ok ? "riaperta" : "NON riaperta"));
+        Handler hh = h;
+        if (hh != null) hh.postDelayed(() -> afterOpen(c, why, cam, origName, n), FIX_MS);
+    }
+
+    private static boolean moveBack() {
+        java.util.function.BooleanSupplier tb = testMoveBack;
+        try {
+            return tb != null ? tb.getAsBoolean() : com.mg4.launcher.MainActivity.moveBackIfFront();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static boolean startCam(Context c, Intent i) {
+        try {
+            java.util.function.Predicate<Intent> ts = testStart;
+            if (ts != null) return ts.test(i);
+            c.startActivity(i);
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private static volatile long overAt;
+
+    /** 0.7.1: launcher sopra la telecamera in R → registra e rimette davanti la telecamera (3 tentativi a 1 s). */
+    static void overCamera(Context c, String cam) {
+        Front.noteOverCamera(c, cam);
+        Handler hh = h;
+        long now = SystemClock.uptimeMillis();
+        if (hh == null || (overAt > 0 && now - overAt < FIX_TRIES * FIX_MS + 500)) return;   // una correzione alla volta
+        overAt = now;
+        Intent i = null;
+        try {
+            i = c.getPackageManager().getLaunchIntentForPackage(cam);
+        } catch (Throwable ignored) {
+        }
+        if (i == null) i = originalIntent(c);
+        if (i == null) {
+            Diag.put("retro.reteSicurezza", "launcher venuto davanti sopra " + cam + " in R · nessuna telecamera da riaprire: solo log");
+            return;
+        }
+        final Intent camI = new Intent(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        hh.postDelayed(() -> fixOver(c, cam, camI, 0), 300);
+    }
+
+    static void fixOver(Context c, String cam, Intent i, int tries) {
+        String now = top(c);
+        long at = SystemClock.uptimeMillis() - reverseAt;
+        if (isCamera(c, now) || !reversing || tries >= FIX_TRIES || !c.getPackageName().equals(now)) {
+            Diag.put("retro.reteSicurezza", "launcher venuto davanti sopra " + cam + " in R · dopo " + tries + " tentativi davanti: "
+                    + (now == null ? "nessuna app" : now) + (isCamera(c, now) ? " ✓" : !reversing ? " (R finita)" : " ✗ (solo log)"));
+            return;
+        }
+        boolean back = moveBack();
+        boolean ok = startCam(c, i);
+        Diag.put("retro.reteSicurezza", "launcher sopra " + cam + " in R (dopo " + at + " ms) · tentativo " + (tries + 1) + " di " + FIX_TRIES
+                + " · launcher " + (back ? "tolto da davanti" : "non tolto") + " · telecamera " + (ok ? "rimessa davanti" : "NON riaperta"));
+        Handler hh = h;
+        if (hh != null) hh.postDelayed(() -> fixOver(c, cam, i, tries + 1), FIX_MS);
+    }
 
     static {
         CHECK_REF[0] = CHECK;
@@ -247,7 +379,10 @@ public final class RetroNet {
     static synchronized void resetForTest(Context c, Handler hh) {
         app = c;
         h = hh;
-        reversing = opened = announced = false;
+        reversing = opened = announced = extended = false;
+        overAt = 0;
+        testSubstitute = null;
+        testMoveBack = null;
         announcedAt = netOpenedAt = -1;
         waitedMs = 0;
         responder = lastResponderLogged = lastResult = "";

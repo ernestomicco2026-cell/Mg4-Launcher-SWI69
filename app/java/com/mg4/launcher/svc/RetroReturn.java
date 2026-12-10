@@ -51,6 +51,7 @@ public final class RetroReturn {
 
     public static boolean isCamera(String pkg) {
         if (pkg == null || pkg.startsWith("com.mg4.")) return false;   // MG4 360 aperta apposta non è la retromarcia
+        if (Cameras.isKnown(pkg)) return true;   // 0.7.1 (come SWI68 1.4.0): elenco unico (EVS, app 360 di altri)
         String p = pkg.toLowerCase(java.util.Locale.ROOT);
         return p.equals("com.saicmotor.evs") || p.contains("aroundview") || p.contains(".avm") || p.contains("rvc") || p.contains("camera");
     }
@@ -208,6 +209,8 @@ public final class RetroReturn {
             if (round == 0) h.postDelayed(() -> leftoverCamera(c, 1), 1500);
             return;
         }
+        // 0.7.1: mai in R né nei 3 s dopo (la telecamera davanti è la nostra, quella sì si può coprire)
+        if (!Front.canTakeFront(c, "home dopo la retromarcia (telecamera della rete rimasta)", true, () -> leftoverCamera(c, 2))) return;
         try {
             Runnable t = testHome;
             if (t != null) t.run();
@@ -275,7 +278,7 @@ public final class RetroReturn {
                 h.postDelayed(() -> check(c, why, dur), 1500);
                 return;
             }
-            restoreNow(c, "fine retromarcia (" + (dur / 1000) + " s) · davanti " + top + " aperta dalla rete di sicurezza, rimasta dopo la R");
+            restoreNow(c, "fine retromarcia (" + (dur / 1000) + " s) · davanti " + top + " aperta dalla rete di sicurezza, rimasta dopo la R", true);
             return;
         }
         if (top != null && !top.equals(c.getPackageName()) && !BootWatcher.MG_HOME.equals(top)) {
@@ -288,6 +291,14 @@ public final class RetroReturn {
     }
 
     private static boolean restoreNow(Context c, String context) {
+        return restoreNow(c, context, false);
+    }
+
+    /**
+     * @param overNetCamera true se davanti c'è la telecamera aperta dalla rete di sicurezza e rimasta dopo la R: in quel
+     *                      caso la regola Front controlla solo la R e i 3 s dopo (la telecamera da coprire è la nostra)
+     */
+    private static boolean restoreNow(Context c, String context, boolean overNetCamera) {
         restorePending = false;
         String app = saved;
         saved = null;
@@ -300,6 +311,19 @@ public final class RetroReturn {
         else if (o != null && !o.available(app)) reason = isProjection(app) ? "telefono/box non più collegato" : "app non più disponibile";
         if (reason != null) {
             Diag.put("retro.ritorno", context + " · app memorizzata " + app + " · NON riaperta: " + reason);
+            return false;
+        }
+        // 0.7.1 (come SWI68 1.4.0, punto 1): mai in R, nei 3 s dopo, né sopra una telecamera non nostra; si riprova UNA
+        // volta quando la regola è libera
+        final String app0 = app;
+        if (!Front.canTakeFront(c, "ritorno dopo la retromarcia (" + app + ")", overNetCamera, () -> {
+            synchronized (RetroReturn.class) {
+                if (saved != null || inReverse || userChoice) return;
+                saved = app0;
+                restoreNow(c, context + " · ripreso a regola libera", overNetCamera);
+            }
+        })) {
+            Diag.put("retro.ritorno", context + " · app memorizzata " + app + " · rimandato: regola «mai sopra una telecamera»");
             return false;
         }
         // 0.4.4: si riporta davanti la finestra già aperta (stesso stato, nessun riavvio, nessuna richiesta di permessi).

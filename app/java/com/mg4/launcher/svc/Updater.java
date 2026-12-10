@@ -325,6 +325,10 @@ public final class Updater {
         }
         Release r = new Release();
         r.tag = o.optString("version", "");
+        if (OWN_REPO.equals(repo)) {   // 0.7.1 (punto 6): ultimo controllo riuscito, per controllo.aggiornamento
+            lastOkAt = System.currentTimeMillis();
+            lastOkVersion = r.tag;
+        }
         r.name = "MG4 Launcher " + r.tag;
         r.notes = o.optString("notes", "");
         String apk = o.optString("apk", "");
@@ -500,7 +504,18 @@ public final class Updater {
             if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 // senza il permesso di sistema Android chiede conferma: si mostra la schermata standard
                 Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
-                if (confirm != null) ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                // 0.7.1 (come SWI68 1.4.0, punto 1): la conferma arriva da sola: mai sopra una telecamera, si riprova una volta dopo
+                if (confirm != null) {
+                    Intent ci = confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    Runnable show = () -> {
+                        try {
+                            ctx.startActivity(ci);
+                        } catch (Throwable e) {
+                            Diag.error("aggiornamento.conferma", e.getClass().getSimpleName());
+                        }
+                    };
+                    if (Front.canTakeFront(ctx, "conferma dell'aggiornamento", false, show)) show.run();
+                }
                 status(L.s(R.string.upd_confirm), null, true);
                 return;
             }
@@ -623,6 +638,8 @@ public final class Updater {
                 return;
             }
             String ver = o.optString("version", ""), min = o.optString("minima", ""), apk = o.optString("apk", "");
+            lastOkAt = System.currentTimeMillis();   // 0.7.1 (come SWI68 1.4.0, punto 6): per controllo.aggiornamento
+            lastOkVersion = ver;
             long size = o.optLong("size", 0);
             String cur = currentVersion();
             boolean newer = compare(ver, cur) > 0 && !apk.isEmpty();
@@ -750,6 +767,8 @@ public final class Updater {
         try {
             org.json.JSONObject o = new org.json.JSONObject(fetch(RAW + "releases/avvisi.json"));
             JSONArray a = o.optJSONArray("avvisi");
+            lastNoticesOkAt = System.currentTimeMillis();   // 0.7.1 (punto 6)
+            lastNoticesN = a == null ? 0 : a.length();
             for (int i = 0; a != null && i < a.length(); i++) {
                 JSONObject n = a.optJSONObject(i);
                 if (n == null || n.optString("id", "").isEmpty()) continue;
@@ -770,8 +789,19 @@ public final class Updater {
             noticeIds = "file assente o non leggibile (" + e.getClass().getSimpleName() + ")";
         }
         Diag.put("avvisi.stato", "letti " + noticeIds + " · " + noticeShown);
+        // 0.7.1 (come SWI68 1.4.0, punto 2c): regolazioni del riquadro mappe (pochi byte, stessa regola di latest.json)
+        try {
+            TileConfig.store(ctx, fetch(RAW + "releases/riquadro.json"));
+        } catch (Exception e) {
+            Diag.put("riquadro.json", "non letto (" + e.getClass().getSimpleName() + "): restano i valori salvati o quelli di serie");
+        }
         if (!out.isEmpty()) main.post(() -> cb.onNotices(out));
     }
+
+    /** 0.7.1 (come SWI68 1.4.0, punto 6): esito dell'ULTIMO controllo da remoto riuscito (ora, versione / numero di avvisi). */
+    public static volatile long lastOkAt, lastNoticesOkAt;
+    public static volatile String lastOkVersion = "";
+    public static volatile int lastNoticesN;
 
     /** 0.4.4: GET di un file piccolo di testo del proprio repository (animazioni.json). */
     public static String getText(String url) throws IOException {

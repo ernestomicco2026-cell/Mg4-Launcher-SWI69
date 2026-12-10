@@ -73,8 +73,8 @@ public final class EdgeGestures {
         Context c = svc.getApplicationContext();
         if (pkg == null || pkg.isEmpty()) return "app sconosciuta";
         if ("com.android.systemui".equals(pkg)) return "pannelli di sistema";
-        if (RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))
-                || OrigCamera.isAnyCamera(c, pkg) || BottomSwipe.isKnown360(pkg)) return "telecamera/360";   // 0.6.9: anche MG4 Vista
+        if (Cameras.isCamera(c, pkg) || RetroReturn.isCamera(pkg) || Cam360.ORIG_PKG.equals(pkg) || pkg.equals(Cam360.mg4Package(c))
+                || OrigCamera.isAnyCamera(c, pkg) || BottomSwipe.isKnown360(pkg)) return "telecamera/360";   // 0.6.9: anche MG4 Vista; 0.7.1: elenco unico Cameras
         String cam = new Prefs(c).cam360();
         if (cam.startsWith(Prefs.CAM_APP) && pkg.equals(cam.substring(Prefs.CAM_APP.length()))) return "telecamera/360";
         VehicleClient v = SelfCheck.vehicle();

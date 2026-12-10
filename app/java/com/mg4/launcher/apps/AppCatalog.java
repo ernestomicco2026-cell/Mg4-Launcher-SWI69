@@ -395,6 +395,7 @@ public final class AppCatalog {
     }
 
     public boolean launch(App a) {
+        if (!com.mg4.launcher.svc.Front.canTakeFront(ctx, "app aperta dall'utente (" + a.packageName + ")", true)) return false;   // 1.4.0
         try {
             com.mg4.launcher.ui.NavWindow.releaseIfPkg(a.packageName, "app aperta a tutto schermo dall'utente");
             ctx.startActivity(a.intent());
@@ -471,6 +472,7 @@ public final class AppCatalog {
         try {
             Intent i = resolveLaunch(pkg, cls);
             if (i == null) return false;
+            if (!com.mg4.launcher.svc.Front.canTakeFront(ctx, "app aperta dall'utente (" + pkg + ")", true)) return false;   // 0.7.1
             com.mg4.launcher.ui.NavWindow.releaseIfPkg(pkg, "app aperta a tutto schermo dall'utente");
             ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             return true;

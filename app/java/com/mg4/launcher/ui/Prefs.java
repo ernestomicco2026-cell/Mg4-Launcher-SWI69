@@ -196,6 +196,16 @@ public final class Prefs {
         sp.edit().putBoolean("showTpms", b).apply();
     }
 
+    /** 1.4.0 (punto 4): temperatura delle gomme sotto la pressione nella home. SPENTA di serie, anche per chi aggiorna
+     * (chiave nuova). Non riguarda la figura dell'auto, che ha il suo interruttore. */
+    public boolean tyreTemp() {
+        return sp.getBoolean("temperaturaGommeHome", false);
+    }
+
+    public void setTyreTemp(boolean b) {
+        sp.edit().putBoolean("temperaturaGommeHome", b).apply();
+    }
+
     /** Popup discreto quando su GitHub c'è una versione nuova. */
     public boolean updatePopup() {
         return sp.getBoolean("updatePopup", true);
@@ -556,6 +566,15 @@ public final class Prefs {
 
     public void setProjBarCrop(boolean b) {
         sp.edit().putBoolean("riquadroSenzaBarra", b).apply();
+    }
+
+    /** 0.7.1 (come SWI68 1.4.0, punto 2b): «Adattamento nel riquadro» scelto a mano (TileFit.FILL/WHOLE/STRETCH), -1 = mai scelto. */
+    public int fitMode() {
+        return sp.getInt("riquadroAdatta", -1);
+    }
+
+    public void setFitMode(int m) {
+        sp.edit().putInt("riquadroAdatta", m).apply();
     }
 
     /** 0.6.4 (SWI68 1.3.4) (issue #57): «Nascondi sempre il dock di sistema», spenta di serie (vedi DockHide). */

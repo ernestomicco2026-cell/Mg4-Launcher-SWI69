@@ -165,6 +165,7 @@ public final class SelfCheck {
         // 0.7.0 (come SWI68 1.3.9): Debug ADB con MG4 ADB, navigatore scelto (anche app di proiezione)
         l.add(new Item("debugAdb", R.string.chk_debug_adb));
         l.add(new Item("navigatoreScelto", R.string.chk_nav_choice));
+        l.add(new Item("retroAvvio", R.string.chk_reverse_start));   // 0.7.1 (come SWI68 1.4.0, punto 1e)
         return l;
     }
 
@@ -410,7 +411,9 @@ public final class SelfCheck {
                     sb.append(i == 0 ? "" : ", ").append(qa.get(i)).append(open ? "" : inst ? " (non apribile)" : " (non più installata)");
                 }
                 // 1.3.0: un'app scelta e poi disinstallata non è un guasto del launcher; ✗ solo se un'app installata non si apre
-                if (broken > 0) set(it, FAIL, "numero " + n + " · apribili " + ok + " · " + sb, ok + "/" + n);
+                // 1.4.0 (punto 6): un'app installata che non si apre (es. app.mg4dash) non è un errore del launcher: «—»; nelle
+                // impostazioni compare come «non apribile» con la proposta di toglierla
+                if (broken > 0) set(it, ABSENT, "numero " + n + " · apribili " + ok + " · " + broken + " non apribili (da togliere nelle impostazioni) · " + sb, ok + "/" + n);
                 else if (ok == 0) set(it, ABSENT, "le app rapide scelte non sono più installate · " + sb, "");
                 else set(it, OK, "numero " + n + " · apribili " + ok + (gone > 0 ? " · " + gone + " non più installate" : "") + " · " + sb, ok + "/" + n);
                 break;
@@ -592,7 +595,8 @@ public final class SelfCheck {
                 } catch (Throwable e) {
                     now = "?";
                 }
-                boolean good = on ? DockHide.VALUE.equals(now) : !DockHide.applied(c) && !DockHide.VALUE.equals(now);
+                // 1.4.0 (punto 6): vale anche un valore composto di un'altra app che nasconde il dock su tutte le app
+                boolean good = on ? DockHide.hidesNav(now) : !DockHide.applied(c) && !DockHide.VALUE.equals(now);
                 set(it, good ? OK : FAIL, DockHide.checkText(c), "");
                 break;
             }
@@ -720,6 +724,12 @@ public final class SelfCheck {
             }
             case "retromarcia": {
                 Object[] r = RetroNet.check(c);
+                set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "retroAvvio": {
+                // 0.7.1 (come SWI68 1.4.0, punto 1e): ✓ se nell'ultima settimana il launcher non è mai venuto davanti sopra una telecamera
+                Object[] r = Front.checkOverCamera(c);
                 set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
                 break;
             }
@@ -911,11 +921,21 @@ public final class SelfCheck {
                 String[] r = remote();
                 // 1.3.0: senza internet non è un guasto del launcher → "—"; ✗ solo con internet e file non letto
                 boolean net = online(c);
+                // 1.4.0 (punto 6, SWI133 c7983a3c): vale l'esito dell'ULTIMO tentativo. Se la prova di adesso non riesce ma
+                // il controllo da remoto è riuscito nell'ultima ora (all'avvio la rete spesso non è ancora pronta), ✓
+                long hour = 3600_000L, nowMs = System.currentTimeMillis();
+                java.text.SimpleDateFormat hm = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
                 if ("aggiornamento".equals(it.key)) {
                     if (r[0] != null) set(it, OK, "latest.json letto: versione " + r[0], r[0]);
+                    else if (Updater.lastOkAt > 0 && nowMs - Updater.lastOkAt < hour)
+                        set(it, OK, "latest.json letto alle " + hm.format(new java.util.Date(Updater.lastOkAt)) + " (ultimo tentativo riuscito): versione "
+                                + Updater.lastOkVersion + " · la prova di adesso non è riuscita", Updater.lastOkVersion);
                     else set(it, net ? FAIL : ABSENT, net ? "latest.json non letto con internet presente" : "senza internet: latest.json non letto", "");
                 } else {
                     if (r[1] != null) set(it, OK, "avvisi.json letto: " + r[1] + " avvisi", r[1]);
+                    else if (Updater.lastNoticesOkAt > 0 && nowMs - Updater.lastNoticesOkAt < hour)
+                        set(it, OK, "avvisi.json letto alle " + hm.format(new java.util.Date(Updater.lastNoticesOkAt)) + " (ultimo tentativo riuscito): "
+                                + Updater.lastNoticesN + " avvisi · la prova di adesso non è riuscita", String.valueOf(Updater.lastNoticesN));
                     else set(it, net ? FAIL : ABSENT, net ? "avvisi.json non letto con internet presente" : "senza internet: avvisi.json non letto", "");
                 }
                 break;

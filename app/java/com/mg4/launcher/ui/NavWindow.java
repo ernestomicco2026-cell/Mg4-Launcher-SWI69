@@ -10,6 +10,7 @@ import android.os.Debug;
 import android.os.SystemClock;
 import android.view.MotionEvent;
 import android.view.Surface;
+import com.mg4.launcher.svc.TileConfig;
 import android.view.TextureView;
 import android.widget.FrameLayout;
 
@@ -133,7 +134,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         this.projection = projection;
         tv = new TextureView(c);
         tv.setSurfaceTextureListener(this);
-        // 1.3.4 (issue #59): la misura della TextureView la decide fitContent() per le app e, dalla 0.7.0 (SWI68 1.3.9), layoutProjection()
+        // 1.3.4 (issue #59): la misura della TextureView la decide fitContent() per le app e, dalla 1.3.9, layoutProjection()
         // per Android Auto / CarPlay (schermo virtuale intero alla stessa scala nei due versi, parte utile in alto a
         // sinistra); lo sfondo del riquadro fa da bande nel colore del tema (non nero pieno)
         addView(tv, new LayoutParams(-1, -1, android.view.Gravity.CENTER));
@@ -152,7 +153,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             fullBtn.setBackground(Ui.round(t.overlay, Ui.dp(c, 14)));
             fullBtn.setContentDescription(com.mg4.launcher.L.s(com.mg4.launcher.R.string.pip_full));
             fullBtn.setOnClickListener(v -> openFullNow("pulsante: a tutto schermo"));
-            // 0.7.0 (SWI68 1.3.9) (punto 1.5): in basso a destra. In alto a destra stava sotto la fila di Bluetooth/Wi-Fi della home, che lo
+            // 1.3.9 (punto 1.5): in basso a destra. In alto a destra stava sotto la fila di Bluetooth/Wi-Fi della home, che lo
             // copriva: con «comanda l'app» il tocco va all'app e il pulsante non si vedeva (SWI68 #59, gundam-70)
             LayoutParams bl = new LayoutParams(Ui.dp(c, 56), Ui.dp(c, 56), android.view.Gravity.BOTTOM | android.view.Gravity.END);
             bl.setMargins(0, 0, Ui.dp(c, 12), Ui.dp(c, 12));
@@ -216,7 +217,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         Object f = forwarder;
         java.lang.reflect.Method m = forwardEvent;
         if (f != null && m != null && vd != null && prefs.pipTouchControl()) {
-            // 0.7.0 (SWI68 1.3.9): un gesto cominciato sulle bande o nella parte tagliata resta tutto fuori dall'app (anche il sollevamento)
+            // 1.3.9: un gesto cominciato sulle bande o nella parte tagliata resta tutto fuori dall'app (anche il sollevamento)
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN) dropGesture = false;
             else if (dropGesture) return true;
             MotionEvent c = MotionEvent.obtain(e);
@@ -226,7 +227,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                 dropGesture = true;
                 return true;   // tocco sulle bande
             }
-            // 1.3.7: schermo virtuale più grande del riquadro (proiezioni): il tocco si porta alla sua scala. 0.7.0 (SWI68 1.3.9): la
+            // 1.3.7: schermo virtuale più grande del riquadro (proiezioni): il tocco si porta alla sua scala. 1.3.9: la
             // TextureView è lo schermo virtuale intero ridotto con la stessa scala nei due versi e spostato (vedi
             // layoutProjection), quindi basta questa scala: stessa trasformazione dell'immagine, al contrario
             if (vdW > 0 && tv.getWidth() > 0 && tv.getHeight() > 0 && (vdW != tv.getWidth() || vdH != tv.getHeight())) {
@@ -234,7 +235,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                 mx.setScale(vdW / (float) tv.getWidth(), vdH / (float) tv.getHeight());
                 c.transform(mx);
             }
-            // 0.7.0 (SWI68 1.3.9): nella parte tagliata (fascia in alto, barra di CarPlay tolta) non si tocca niente
+            // 1.3.9: nella parte tagliata (fascia in alto, barra di CarPlay tolta) non si tocca niente
             if (e.getActionMasked() == MotionEvent.ACTION_DOWN && projection != null && !inShown(c.getX(), c.getY())) {
                 c.recycle();
                 dropGesture = true;
@@ -323,11 +324,18 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             return;
         }
         if (now - startedAt >= KEEP_ALIVE_MS && now - lastKeepAlive >= KEEP_ALIVE_MS && now - lastLauncherTouch >= 20_000
-                && getWindowVisibility() == VISIBLE) keepAlive(now);
+                && shown()) keepAlive(now);
         postDelayed(watch, JUMP_CHECK_MS);
     }
 
     private long lastKeepAlive;
+    /** Per le prove: finestra visibile (Robolectric non la segnala). null = si legge davvero. */
+    static volatile Boolean testShown;
+
+    private boolean shown() {
+        Boolean t = testShown;
+        return t != null ? t : getWindowVisibility() == VISIBLE;
+    }
 
     private static android.app.Activity activityOf(Context c) {
         while (c instanceof android.content.ContextWrapper) {
@@ -353,7 +361,11 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             postDelayed(() -> {
                 try {
                     android.app.Activity a = activityOf(getContext());
-                    if (a != null) {
+                    // 1.4.0 (punto 1): il fuoco torna al launcher SOLO se il launcher è già davanti e la regola lo
+                    // permette: con la telecamera davanti (o in R) un moveTaskToFront la coprirebbe
+                    String top = com.mg4.launcher.svc.StartGuard.topPackage(getContext());
+                    if (a != null && getContext().getPackageName().equals(top)
+                            && com.mg4.launcher.svc.Front.blockReason(getContext(), false) == null) {
                         android.app.ActivityManager am = (android.app.ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE);
                         am.moveTaskToFront(a.getTaskId(), 0);
                     }
@@ -461,7 +473,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
                 : " · data all'app " + r[2] + "×" + r[3] + " densità " + density) + " · scala " + scale + " · bande " + bands;
         lastMeasure = m;
         lastMeasureOk = ok;
-        Diag.putSettled("riquadro.misura", m);   // 0.7.0 (SWI68 1.3.9): solo a misura ferma
+        Diag.putSettled("riquadro.misura", m);   // 1.3.9: solo a misura ferma
     }
 
     private int density = DENSITY;
@@ -476,7 +488,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     protected void onMeasure(int widthSpec, int heightSpec) {
         int fw = MeasureSpec.getSize(widthSpec), fh = MeasureSpec.getSize(heightSpec);
         if (projection != null) {
-            // 0.7.0 (SWI68 1.3.9): proiezioni a ogni misura (anche quando cambia solo la parte utile), log solo a misura finale (onLayout)
+            // 1.3.9: proiezioni a ogni misura (anche quando cambia solo la parte utile), log solo a misura finale (onLayout)
             if (fw > 0 && fh > 0) layoutProjection(fw, fh);
         } else if (fw > 0 && fh > 0 && (fw != fitW || fh != fitH)) {
             fitW = fw;
@@ -520,7 +532,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
             vd.setSurface(surface);
             if (old != null) old.release();
             if (projection != null && firstFrame && useful == null) {
-                // 0.7.0 (SWI68 1.3.9): la parte utile è nello schermo virtuale, che non cambia: con il nuovo formato del riquadro
+                // 1.3.9: la parte utile è nello schermo virtuale, che non cambia: con il nuovo formato del riquadro
                 // l'impaginazione la rifà da sola (layoutProjection); senza misura si rilegge come nella 1.3.8
                 removeCallbacks(measureSurface);
                 postDelayed(measureSurface, SURFACE_CHECK_MS);
@@ -652,24 +664,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         }
     }
 
-    /**
-     * 0.7.0 (SWI68 1.3.9) (punto 1): impaginazione di una proiezione nel riquadro fw×fh. La parte utile [l,t,r,b] dello schermo virtuale
-     * dw×dh si riscala con la stessa scala nei due versi per riempire il riquadro (bande solo a destra o in basso, se
-     * servono) e il suo angolo in alto a sinistra va nell'angolo in alto a sinistra del riquadro. La TextureView è lo
-     * schermo virtuale intero alla stessa scala, spostata in alto e a sinistra: quello che resta fuori (fascia in alto,
-     * barra tolta) lo taglia il riquadro. Restituisce {x, y, larghezza, altezza} della TextureView, {mostrata larghezza,
-     * altezza} e la scala ×1000.
-     */
-    static int[] place(int fw, int fh, int dw, int dh, int l, int t, int r, int b) {
-        if (fw <= 0 || fh <= 0 || dw <= 0 || dh <= 0 || r - l <= 0 || b - t <= 0) return new int[]{0, 0, Math.max(0, fw), Math.max(0, fh), fw, fh, 1000};
-        double s = Math.min(fw / (double) (r - l), fh / (double) (b - t));
-        int tw = (int) Math.round(dw * s), th = (int) Math.round(dh * s);
-        int x = -(int) Math.round(l * s), y = -(int) Math.round(t * s);
-        int sw = Math.min(fw, tw + x), sh = Math.min(fh, th + y);
-        return new int[]{x, y, tw, th, sw, sh, (int) Math.round(s * 1000)};
-    }
-
-    /** 0.7.0 (SWI68 1.3.9): strati SurfaceFlinger dell'app (nome breve, posizione e misura), al massimo 6, per capire il layout. */
+    /** 1.3.9: strati SurfaceFlinger dell'app (nome breve, posizione e misura), al massimo 6, per capire il layout. */
     static String layersOf(String dump, String pkg) {
         StringBuilder sb = new StringBuilder();
         String[] lines = dump.split("\n");
@@ -695,7 +690,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         return sb.toString();
     }
 
-    // ---- 0.7.0 (SWI68 1.3.9) (punto 1): parte utile e barra delle scorciatoie di CarPlay ------------------------------------------
+    // ---- 1.3.9 (punto 1): parte utile e barra delle scorciatoie di CarPlay ------------------------------------------
     /** Massimo margine in alto: 1/3 dell'altezza. Barra a sinistra: al massimo 1/4 della larghezza. */
     static final float MAX_TOP_PART = 1f / 3f, MAX_BAR_PART = 0.25f;
     static final long BAR_CHECK_MS = 1200;
@@ -703,11 +698,27 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     private int[] useful;
     private int barCut;
 
-    /** Parte mostrata nello schermo virtuale [l,t,r,b]: la parte utile senza la barra tolta (tutto, se non misurata). */
+    /**
+     * Parte mostrata nello schermo virtuale [l,t,r,b]: la parte utile (tutto, se non misurata), senza la barra tolta e
+     * senza i margini di riquadro.json (1.4.0).
+     */
     private int[] shownRect() {
         int dw = vdW > 0 ? vdW : scW, dh = vdH > 0 ? vdH : scH;
-        if (useful == null) return new int[]{barCut, 0, dw, dh};
-        return new int[]{useful[0] + barCut, useful[1], useful[2], useful[3]};
+        int[] u = useful == null ? new int[]{0, 0, dw, dh} : useful.clone();
+        u[0] += barCut;
+        TileConfig.Entry e = tileEntry(dw, dh);
+        int[] m = e.margins;
+        if (u[2] - u[0] - m[0] - m[2] >= 100 && u[3] - u[1] - m[1] - m[3] >= 100) {
+            u[0] += m[0];
+            u[1] += m[1];
+            u[2] -= m[2];
+            u[3] -= m[3];
+        }
+        return u;
+    }
+
+    private TileConfig.Entry tileEntry(int dw, int dh) {
+        return TileConfig.entry(getContext(), projection == null ? null : projection.getPackageName(), dw, dh, prefs.fitMode());
     }
 
     /** Punto dello schermo virtuale dentro la parte mostrata (margine di 2 px). */
@@ -717,10 +728,9 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
     }
 
     private int scW, scH;
-    private String lastPlace;
+    private String lastPlace, lastFit;
 
-    /** 0.7.0 (SWI68 1.3.9): misura della TextureView per le proiezioni (da onMeasure: basta cambiare i parametri). */
-    private void layoutProjection(int fw, int fh) {
+    private TileFit.Result fitFor(int fw, int fh) {
         if (scW <= 0) {
             int[] sc = screen();
             scW = sc[0] > 0 ? sc[0] : 1920;
@@ -728,46 +738,86 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         }
         int dw = vdW > 0 ? vdW : scW, dh = vdH > 0 ? vdH : scH;
         int[] u = shownRect();
-        int[] p = place(fw, fh, dw, dh, u[0], u[1], u[2], u[3]);
-        LayoutParams lp = (LayoutParams) tv.getLayoutParams();
-        if (lp.width != p[2] || lp.height != p[3] || lp.leftMargin != p[0] || lp.topMargin != p[1] || lp.gravity != (android.view.Gravity.TOP | android.view.Gravity.LEFT)) {
-            lp.width = p[2];
-            lp.height = p[3];
-            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
-            lp.leftMargin = p[0];
-            lp.topMargin = p[1];
-            lp.rightMargin = lp.bottomMargin = 0;
-        }
+        TileConfig.Entry e = tileEntry(dw, dh);
+        return TileFit.fit(fw, fh, dw, dh, u[0], u[1], u[2], u[3], e.mode, e.anchor);
     }
 
-    /** 0.7.0 (SWI68 1.3.9): misura REALE e finale (dopo l'impaginazione): solo qui si scrive riquadro.misura delle proiezioni. */
+    /** 1.3.9/1.4.0: misura della TextureView per le proiezioni (da onMeasure: basta cambiare i parametri). */
+    private void layoutProjection(int fw, int fh) {
+        TileFit.Result p = fitFor(fw, fh);
+        LayoutParams lp = (LayoutParams) tv.getLayoutParams();
+        if (lp.width != p.tw || lp.height != p.th || lp.leftMargin != p.x || lp.topMargin != p.y || lp.gravity != (android.view.Gravity.TOP | android.view.Gravity.LEFT)) {
+            lp.width = p.tw;
+            lp.height = p.th;
+            lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
+            lp.leftMargin = p.x;
+            lp.topMargin = p.y;
+            lp.rightMargin = lp.bottomMargin = 0;
+        }
+        // 1.4.0: si vede solo la parte utile (anche nelle bande di «Intera» niente fascia nera), angoli arrotondati in «Intera»
+        int[] u = shownRect();
+        final android.graphics.Rect clip = new android.graphics.Rect((int) Math.round(u[0] * p.sx), (int) Math.round(u[1] * p.sy),
+                (int) Math.round(u[2] * p.sx), (int) Math.round(u[3] * p.sy));
+        final float rad = p.mode == TileFit.WHOLE ? Ui.dp(getContext(), 16) : 0;
+        tv.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(android.view.View v, android.graphics.Outline o) {
+                o.setRoundRect(clip, rad);
+            }
+        });
+        tv.setClipToOutline(true);
+    }
+
+    /** 1.3.9: misura REALE e finale (dopo l'impaginazione): solo qui si scrivono riquadro.misura e riquadro.adatta. */
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
         if (projection == null) return;
         int fw = right - left, fh = bottom - top;
-        int[] u = shownRect();
         int dw = vdW > 0 ? vdW : scW, dh = vdH > 0 ? vdH : scH;
-        int[] p = place(fw, fh, dw, dh, u[0], u[1], u[2], u[3]);
+        TileFit.Result p = fitFor(fw, fh);
+        TileConfig.Entry e = tileEntry(dw, dh);
+        int[] u = shownRect();
         // controllo: la TextureView deve stare davvero dove l'impaginazione la vuole
-        boolean where = tv.getLeft() == p[0] && tv.getTop() == p[1] && tv.getWidth() == p[2] && tv.getHeight() == p[3];
-        String bands = (fw - p[4] > 1 ? (fw - p[4]) + " px a destra" : "") + (fh - p[5] > 1 ? (fw - p[4] > 1 ? " e " : "") + (fh - p[5]) + " px in basso" : "");
+        boolean where = tv.getLeft() == p.x && tv.getTop() == p.y && tv.getWidth() == p.tw && tv.getHeight() == p.th;
         String m = "proiezione " + projection.getPackageName() + " (schermo virtuale " + dw + "×" + dh + ") · riquadro " + fw + "×" + fh
-                + " (misura finale) · parte mostrata [" + u[0] + "," + u[1] + "][" + u[2] + "," + u[3] + "]"
-                + (useful == null ? " (non ancora misurata: tutto lo schermo virtuale)" : "")
-                + " · scala " + String.format(java.util.Locale.ROOT, "%.3f", p[6] / 1000.0) + " · immagine " + p[2] + "×" + p[3]
-                + " spostata di " + p[0] + "," + p[1] + " · mostrata " + p[4] + "×" + p[5] + " in alto a sinistra · bande "
-                + (bands.isEmpty() ? "nessuna" : bands) + (where ? "" : " · TextureView NON al suo posto (" + tv.getLeft() + "," + tv.getTop() + " "
-                + tv.getWidth() + "×" + tv.getHeight() + ")");
+                + " (misura finale) · parte utile [" + u[0] + "," + u[1] + "][" + u[2] + "," + u[3] + "]"
+                + (useful == null ? " (non misurata: tutto lo schermo virtuale)" : "")
+                + " · immagine " + p.tw + "×" + p.th + " spostata di " + p.x + "," + p.y + " · " + p.text()
+                + (where ? "" : " · TextureView NON al suo posto (" + tv.getLeft() + "," + tv.getTop() + " " + tv.getWidth() + "×" + tv.getHeight() + ")");
         lastMeasure = m;
-        lastMeasureOk = where;
+        // controllo.riquadroMappe: con «Riempi» niente bande e riquadro pieno; «Intera» niente tagli; «Allarga» né l'uno né l'altro
+        boolean good = p.mode == TileFit.FILL ? p.noBands() : p.mode == TileFit.WHOLE ? p.noCrop() : p.noBands() && p.noCrop();
+        lastMeasureOk = where && good;
+        lastFitText = TileConfig.appKey(projection.getPackageName()) + " · " + p.text() + (good ? "" : " · NON come previsto dal modo");
         if (!m.equals(lastPlace)) {
             lastPlace = m;
             Diag.putSettled("riquadro.misura", m);
         }
+        // 1.4.0 (punto 2d): app · parte utile · riquadro · modo · scala · ritaglio · bande · fonte, solo quando cambia
+        String a = TileConfig.appKey(projection.getPackageName()) + " · parte utile " + (u[2] - u[0]) + "×" + (u[3] - u[1])
+                + " [" + u[0] + "," + u[1] + "][" + u[2] + "," + u[3] + "] · riquadro " + fw + "×" + fh + " · " + p.text()
+                + " · fonte " + e.source + (barCut > 0 ? " · barra di CarPlay tolta " + barCut + " px" : "");
+        if (!a.equals(lastFit)) {
+            lastFit = a;
+            Diag.putSettled("riquadro.adatta", a);
+        }
     }
 
-    /** 0.7.0 (SWI68 1.3.9): Android Auto / CarPlay è nel riquadro con la prima immagine arrivata (per AaConnect). */
+    private static volatile String lastFitText = "";
+
+    /** Ultimo adattamento (per controllo.riquadroMappe). */
+    public static String lastFit() {
+        return lastFitText;
+    }
+
+    /** 1.4.0: modo dell'adattamento cambiato: il riquadro aperto si reimpagina subito. */
+    public static void relayoutActive() {
+        NavWindow n = current == null ? null : current.get();
+        if (n != null && n.projection != null) n.post(n::requestLayout);
+    }
+
+    /** 1.3.9: Android Auto / CarPlay è nel riquadro con la prima immagine arrivata (per AaConnect). */
     public static boolean projectionRunning() {
         NavWindow n = current == null ? null : current.get();
         return n != null && n.projection != null && n.vd != null && n.firstFrame;
@@ -877,7 +927,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         if (vd == null || projection == null || !p.equals(projection.getPackageName())) return;
         String head = "proiezione " + p + " · schermo virtuale " + dw + "×" + dh + " · lettura " + ms + " ms";
         if (err != null || r == null) {
-            // 0.7.0 (SWI68 1.3.9): log di danlotfy (08/12): la prima lettura a volte arriva prima che l'app crei il video; si riprova
+            // 1.3.9: log di danlotfy (08/12): la prima lettura a volte arriva prima che l'app crei il video; si riprova
             // dopo 1,5 s (al massimo 3 letture per collegamento), poi si resta senza correzione
             boolean again = surfaceChecks < 3;
             if (again) {
@@ -895,7 +945,7 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         int l = Math.max(0, full[0]), t = Math.max(0, full[1]), rr = Math.min(dw, full[2]), b = Math.min(dh, full[3]);
         boolean outside = full[0] < -4 || full[1] < -4 || full[2] > dw + 4 || full[3] > dh + 4;
         String ignored = "";
-        // 0.7.0 (SWI68 1.3.9) (punto 1): margine in alto misurato a ogni collegamento (1.3.8, 19 auto: [0,80]–[1920,720] per CarPlay e
+        // 1.3.9 (punto 1): margine in alto misurato a ogni collegamento (1.3.8, 19 auto: [0,80]–[1920,720] per CarPlay e
         // Android Auto). Oltre 1/3 dell'altezza la misura non è credibile: si ignora e resta la fascia (riga nel log)
         if (t > dh * MAX_TOP_PART) {
             ignored = " · margine in alto di " + t + " px oltre 1/3 dell'altezza: ignorato";
@@ -904,23 +954,25 @@ public final class NavWindow extends FrameLayout implements TextureView.SurfaceT
         boolean same = Math.abs(l) <= 4 && Math.abs(t) <= 4 && Math.abs(rr - dw) <= 4 && Math.abs(b - dh) <= 4;
         String rect = "video [" + full[0] + "," + full[1] + "][" + full[2] + "," + full[3] + "] · parte utile [" + l + "," + t + "][" + rr + "," + b + "]";
         // ✓ quando quello che si mostra coincide con il video misurato; ✗ solo se resta una fascia o un taglio
-        lastSurfaceOk = !outside && ignored.isEmpty();
+        // 1.4.0 (punto 2): Android Auto disegna più grande dello schermo virtuale e lo taglia già lui ([0,-140][1920,942]):
+        // la parte utile è l'intersezione, non è un errore. ✗ solo se il margine in alto è stato ignorato
+        lastSurfaceOk = ignored.isEmpty();
         useful = new int[]{l, t, rr, b};
         if (same || rr - l < 100 || b - t < 100) {
             useful = null;
             requestLayout();
             lastSurface = head + " · " + rect + (same ? " · coincide con lo schermo virtuale" : " · troppo piccolo: nessuna correzione")
-                    + (outside ? " · parte del video FUORI dallo schermo virtuale (tagliata dall'app)" : "") + ignored;
+                    + (outside ? " · video più grande dello schermo virtuale (lo taglia l'app): parte utile = intersezione" : "") + ignored;
         } else {
-            // 0.7.0 (SWI68 1.3.9): CarPlay come Android Auto (decisione di Ernesto): la parte utile riempie il riquadro, proporzioni
+            // 1.3.9: CarPlay come Android Auto (decisione di Ernesto): la parte utile riempie il riquadro, proporzioni
             // tenute, bande dove servono; i tocchi seguono la stessa correzione
             requestLayout();
             lastSurface = head + " · " + rect + " · fascia tolta: nel riquadro solo la parte utile (" + (rr - l) + "×" + (b - t) + ")"
-                    + (outside ? " · parte del video FUORI dallo schermo virtuale: tagliata dall'app, non recuperabile" : "") + ignored;
+                    + (outside ? " · video più grande dello schermo virtuale (lo taglia l'app): parte utile = intersezione" : "") + ignored;
         }
         lastPlace = null;   // la riga riquadro.misura si riscrive con la parte utile nuova
         if (!lastLayers.isEmpty()) lastSurface += " · strati: " + lastLayers;
-        // 0.7.0 (SWI68 1.3.9) (punto 1): barra delle scorciatoie (opzione spenta di serie): si misura dopo che la correzione è a posto
+        // 1.3.9 (punto 1): barra delle scorciatoie (opzione spenta di serie): si misura dopo che la correzione è a posto
         removeCallbacks(measureBar);
         if (new Prefs(getContext()).projBarCrop()) postDelayed(measureBar, BAR_CHECK_MS);
         Diag.put("riquadro.superficie", lastSurface);
