@@ -463,7 +463,8 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     private void onSignal(int lever) {
         if (lever == TurnSignal.HAZARD) return;   // quattro frecce: si lascia com'è, non è una svolta
         // 1.4.1 (punto 10a): con la leva in R la telecamera delle frecce non si apre mai
-        if (lever != TurnSignal.OFF && com.mg4.launcher.svc.RetroNet.reverseNow()) {
+        // 0.7.3: regola intera (R, 3 s dopo, telecamera davanti o annunciata dal sistema), non solo la leva
+        if (lever != TurnSignal.OFF && com.mg4.launcher.svc.Front.blockReason(app, false) != null) {
             signal = TurnSignal.OFF;
             return;
         }

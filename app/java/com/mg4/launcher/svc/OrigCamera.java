@@ -213,8 +213,16 @@ public final class OrigCamera {
             return st;
         }
         String sub = substitute(c);
-        if (sub != null) {   // c'è un'app 360 sostitutiva: decide lei, non si tocca niente
+        // 0.7.3 (come SWI68 1.4.2, punto 1b): con «Telecamera» = Originale scelta si riaccende anche con un'app esterna installata
+        boolean origChosen = com.mg4.launcher.ui.Prefs.CAM_ORIGINAL.equals(new com.mg4.launcher.ui.Prefs(c).cam360());
+        if (sub != null && !origChosen) {   // c'è un'app 360 sostitutiva: decide lei, non si tocca niente
             log("telecamera originale " + before + " · non toccata: c'è " + sub, why);
+            return st;
+        }
+        // 0.7.3 (controllo di sicurezza): con un'app esterna installata l'originale si riaccende solo ad auto ferma in P
+        // (all'avvio o a un'app installata in marcia si rimanda: lo rifà il controllo della telecamera alla P dopo)
+        if (sub != null && !CameraGuard.stillParked()) {
+            log("telecamera originale " + before + " · Originale scelta: riaccensione rimandata alla P (auto non ferma in P)", why);
             return st;
         }
         VehicleClient v = SelfCheck.vehicle();
@@ -229,7 +237,7 @@ public final class OrigCamera {
         for (java.util.List<ComponentName> l : st.off.values()) {
             for (ComponentName cn : l) {
                 try {
-                    if (cn.getClassName().isEmpty()) pm.setApplicationEnabledSetting(cn.getPackageName(), PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, 0);
+                    if (cn.getClassName().isEmpty()) pm.setApplicationEnabledSetting(cn.getPackageName(), PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);   // 0.7.3: solo riaccendere, mai chiudere il processo
                     else pm.setComponentEnabledSetting(cn, PackageManager.COMPONENT_ENABLED_STATE_DEFAULT, PackageManager.DONT_KILL_APP);
                 } catch (Throwable t) {
                     if (err == null) err = t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage());

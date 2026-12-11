@@ -167,6 +167,7 @@ public final class SelfCheck {
         l.add(new Item("debugAdb", R.string.chk_debug_adb));
         l.add(new Item("navigatoreScelto", R.string.chk_nav_choice));
         l.add(new Item("retroAvvio", R.string.chk_reverse_start));   // 0.7.1 (come SWI68 1.4.0, punto 1e)
+        l.add(new Item("camSicurezza", R.string.chk_camguard));   // 0.7.3 (come SWI68 1.4.2, punto 1g)
         return l;
     }
 
@@ -744,6 +745,12 @@ public final class SelfCheck {
             }
             case "retromarcia": {
                 Object[] r = RetroNet.check(c);
+                set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
+                break;
+            }
+            case "camSicurezza": {
+                // 1.4.2 (punto 1g): ✓ se la telecamera è pronta o è stata riparata; ✗ se resta un problema
+                Object[] r = CameraGuard.selfCheck(c);
                 set(it, (Boolean) r[0] ? OK : FAIL, (String) r[1], "");
                 break;
             }

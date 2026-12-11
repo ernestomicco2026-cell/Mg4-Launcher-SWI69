@@ -1,7 +1,7 @@
 {
-  "version": "0.7.2",
-  "apk": "releases/MG4Launcher-SWI69-0.7.2.apk",
-  "size": 1788705,
-  "notes": "Sicurezza: in retromarcia la telecamera torna sempre davanti, anche se Android rimette il launcher o un'altra app; aggiornamenti controllati con lo sha256. Novità: CarPlay e Android Auto nel riquadro mappe con la forma giusta (mappa intera in alto, musica sotto), tema delle feste fino al 6 gennaio, clima con lo scorrimento dall'alto al centro. Correzioni: Wi-Fi della tendina, tendina che non scendeva, barra laterale SAIC, tema giorno/notte più rapido, diagnostica.",
-  "sha256": "0921b901f2fef64a1acc8f658f6992dd05b683934c152032b9f2261ca4be8119"
+  "version": "0.7.3",
+  "apk": "releases/MG4Launcher-SWI69-0.7.3.apk",
+  "size": 1837857,
+  "notes": "Sicurezza: in retromarcia la telecamera è gestita solo dall'auto o dall'app esterna scelta; il launcher non apre più telecamere. Telecamera: scelta unica e controllo con riparazione a veicolo fermo (Impostazioni › Auto). Novità: temi stagionali (San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale). Correzioni: CarPlay e Android Auto nel riquadro mappe senza bande vuote; Aspetto e lingua non chiude più il launcher.",
+  "sha256": "043908ceffa23217d9e363cfd40da4407126b909e04d9fc4455183e637d8cedc"
 }

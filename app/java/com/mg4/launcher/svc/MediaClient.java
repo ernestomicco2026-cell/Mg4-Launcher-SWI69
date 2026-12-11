@@ -1687,7 +1687,7 @@ public final class MediaClient {
                 return;
             }
             Diag.put("media.bt.esito", "non partito dopo 3 tentativi" + (sent ? "" : " (sessione non collegata)") + ": apro la pagina Bluetooth dell'app Media");
-            if (!Front.canTakeFront(ctx, "app Media (Bluetooth non partito)", true)) {   // 0.7.1 (punto 1)
+            if (!Front.canTakeFront(ctx, "app Media (Bluetooth non partito)", false)) {   // 0.7.1 (punto 1)
                 poll();
                 return;
             }

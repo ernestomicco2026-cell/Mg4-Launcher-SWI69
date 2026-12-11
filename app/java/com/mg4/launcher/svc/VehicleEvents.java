@@ -82,7 +82,7 @@ public final class VehicleEvents {
         HandlerThread t = new HandlerThread("mg4-auto-avvisi");
         t.start();
         h = new Handler(t.getLooper());
-        h.postDelayed(GEAR_POLL, 6000);
+        h.postDelayed(GEAR_POLL, 1000);   // 0.7.3: prima lettura dopo 1 s (era 6 s): R all'accensione vista prima
         h.postDelayed(WIRELESS_POLL, 20_000);
         h.postDelayed(() -> Diag.put("auto.avvisi", "SWI69: nessun servizio con gli avvisi · " + mode("condizioni") + " · ricarica wireless: "
                 + mode("ricarica") + " · caricatore: " + configText(config)), 25_000);
@@ -120,10 +120,14 @@ public final class VehicleEvents {
 
     /** Anche dal VehicleClient (launcher visibile): stessa marcia, nessun doppio avviso. */
     public static void setGear(int g) {
-        if (g == gear || g < 0) return;
-        gear = g;
-        long at = System.currentTimeMillis();
-        for (Listener l : LISTENERS) l.onGear(g, at);
+        // 0.7.3: controllo e scrittura insieme (la chiamano due thread); gli avvisi in ordine, sotto lo stesso lucchetto
+        // della regola della retromarcia (Front.LOGIC), come Front.reverse()
+        synchronized (Front.LOGIC) {
+            if (g == gear || g < 0) return;
+            gear = g;
+            long at = System.currentTimeMillis();
+            for (Listener l : LISTENERS) l.onGear(g, at);
+        }
     }
 
     static void readConfig() {
