@@ -669,7 +669,7 @@
     <string name="heat_refused" formatted="false">L\'auto non ha accettato il comando: puoi cambiarlo dall\'app originale</string>
     <string name="set_bheat_sub" formatted="false">Come nell\'app originale: se è attivo l\'auto scalda la batteria da sola quando serve. Si cambia anche in marcia; il launcher non lo accende mai da solo.</string>
     <string name="theme_src_sub" formatted="false">Lo decide il sole: di giorno resta chiaro anche con i fari accesi; con il sole basso i fari accesi anticipano la notte; dopo il tramonto è scuro. In galleria diventa scuro solo se il sensore di luce dell\'auto è affidabile.</string>
-    <string name="aa_panel" formatted="false">Android Auto nel riquadro mappe</string>
+    <string name="aa_panel" formatted="false">Android Auto / CarPlay nel riquadro mappe</string>
     <string name="aa_panel_sub" formatted="false">Con il telefono collegato mostra Android Auto (o CarPlay) nel riquadro mappe; un tocco lo apre a tutto schermo. Mai durante una chiamata o in retromarcia.</string>
     <string name="aa_panel_sub_tile" formatted="false">Launcher: Android Auto o CarPlay nel riquadro, dal launcher. MG4Link: la mappa di Android Auto fornita da MG4Link. Un tocco apre a tutto schermo; mai durante una chiamata o in retromarcia.</string>
     <string name="aa_panel_launcher" formatted="false">Dal launcher</string>
@@ -973,11 +973,6 @@
     <string name="chk_debug_adb" formatted="false">Debug ADB (MG4 ADB)</string>
     <string name="chk_nav_choice" formatted="false">Navigatore scelto</string>
     <string name="chk_reverse_start" formatted="false">Telecamera mai coperta dal launcher</string>
-    <string name="set_fit" formatted="false">Adattamento nel riquadro</string>
-    <string name="set_fit_sub" formatted="false">Come stanno CarPlay e Android Auto nel riquadro mappe</string>
-    <string name="fit_fill" formatted="false">Riempi</string>
-    <string name="fit_whole" formatted="false">Intera</string>
-    <string name="fit_stretch" formatted="false">Allarga</string>
     <string name="prf_auto_applied">Profilo %d applicato</string>
     <string name="prf_auto_rest">Profilo %d: il resto alla prima sosta</string>
     <string name="prf_rest_manual" formatted="false">Applicato; il resto alla prima sosta in P</string>
@@ -991,4 +986,26 @@
     <string name="news_v071_2" formatted="false">CarPlay e Android Auto riempiono il riquadro mappe. In Media e navigazione puoi scegliere Riempi, Intera o Allarga</string>
     <string name="news_v071_3" formatted="false">Il profilo all\'accensione si applica anche in marcia; le voci che vanno cambiate da fermi partono alla prima sosta in P</string>
     <string name="news_v071_4" formatted="false">Temperatura delle gomme nella home: nuova voce, spenta di serie. La barra del brano di CarPlay non torna più a zero</string>
+    <string name="proj_connecting" formatted="false">Collegamento…</string>
+    <string name="gest_top_center" formatted="false">Scorrimento dall\'alto al centro</string>
+    <string name="gest_top_center_sub" formatted="false">Il terzo centrale del bordo alto apre la tendina o il clima; ai lati resta la tendina</string>
+    <string name="gest_top_center_panel" formatted="false">Tendina</string>
+    <string name="gest_top_center_clima" formatted="false">Clima</string>
+    <string name="holiday_greeting" formatted="false">Buone feste</string>
+    <string name="set_holiday" formatted="false">Tema delle feste</string>
+    <string name="holiday_auto" formatted="false">Automatico</string>
+    <string name="holiday_on" formatted="false">Acceso</string>
+    <string name="holiday_off" formatted="false">Spento</string>
+    <string name="holiday_from" formatted="false">Si accende dall\'8 dicembre</string>
+    <string name="holiday_until" formatted="false">Acceso fino al 6 gennaio</string>
+    <string name="holiday_clock" formatted="false">In attesa dell\'ora giusta dell\'auto</string>
+    <string name="holiday_snow" formatted="false">Neve che scende</string>
+    <string name="holiday_snow_sub" formatted="false">Si ferma in marcia sopra i 5 km/h, in chiamata e in retromarcia</string>
+    <string name="chk_holiday" formatted="false">Tema delle feste</string>
+    <string name="news_v072_1" formatted="false">CarPlay e Android Auto nel riquadro mappe hanno la forma giusta: mappa intera in alto, sotto la musica con i comandi</string>
+    <string name="news_v072_2" formatted="false">Tema delle feste fino al 6 gennaio (Impostazioni → Aspetto e lingua)</string>
+    <string name="news_v072_3" formatted="false">Scorrendo dall\'alto al centro puoi aprire il clima (Impostazioni → Gesti); la tendina scende più facilmente</string>
+    <string name="news_v072_4" formatted="false">Tema giorno/notte più rapido all\'alba e al tramonto, senza cambi avanti e indietro</string>
+    <string name="news_v072_5" formatted="false">Il riquadro Wi-Fi della tendina non sparisce più; la barra laterale SAIC resta nel launcher originale</string>
+    <string name="news_v072_6" formatted="false">Sicurezza: in retromarcia la telecamera torna sempre davanti, anche se Android rimette il launcher o un\'altra app</string>
 </resources>

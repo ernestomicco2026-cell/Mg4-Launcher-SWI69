@@ -1,6 +1,7 @@
 {
-  "version": "0.7.1",
-  "apk": "releases/MG4Launcher-SWI69-0.7.1.apk",
-  "size": 1751841,
-  "notes": "Sicurezza: il launcher non si mette più sopra la telecamera della retromarcia, neanche all'accensione. Novità: CarPlay e Android Auto riempiono il riquadro mappe (Riempi, Intera o Allarga), profilo all'accensione anche in marcia, temperatura delle gomme nella home (spenta di serie). Correzioni: barra del brano di CarPlay, controlli della diagnostica, riavvii."
+  "version": "0.7.2",
+  "apk": "releases/MG4Launcher-SWI69-0.7.2.apk",
+  "size": 1788705,
+  "notes": "Sicurezza: in retromarcia la telecamera torna sempre davanti, anche se Android rimette il launcher o un'altra app; aggiornamenti controllati con lo sha256. Novità: CarPlay e Android Auto nel riquadro mappe con la forma giusta (mappa intera in alto, musica sotto), tema delle feste fino al 6 gennaio, clima con lo scorrimento dall'alto al centro. Correzioni: Wi-Fi della tendina, tendina che non scendeva, barra laterale SAIC, tema giorno/notte più rapido, diagnostica.",
+  "sha256": "0921b901f2fef64a1acc8f658f6992dd05b683934c152032b9f2261ca4be8119"
 }
