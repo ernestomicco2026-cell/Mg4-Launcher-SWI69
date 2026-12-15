@@ -232,6 +232,14 @@ public final class OrigCamera {
                     + (cams == null ? "configurazione delle telecamere non ancora letta" : "auto senza telecamere"), why);
             return st;
         }
+        // 1.4.3 (punto 2c): niente battaglia. Se un'app 360 la rispegne dopo una nostra riaccensione non si riaccende più,
+        // finché l'utente non cambia la scelta «Telecamera» o l'app non viene tolta (lo decide CameraGuard)
+        com.mg4.launcher.ui.Prefs pr = new com.mg4.launcher.ui.Prefs(c);
+        String blocked = pr.camBlockedBy();
+        if (!blocked.isEmpty() && com.mg4.launcher.ui.Cam360.installed(c, blocked)) {
+            log("telecamera originale " + st.text() + " · rispenta da " + blocked + ": non la riaccendo", why);
+            return st;
+        }
         PackageManager pm = c.getPackageManager();
         String err = null;
         for (java.util.List<ComponentName> l : st.off.values()) {
@@ -245,6 +253,8 @@ public final class OrigCamera {
             }
         }
         State after = read(c);
+        // 1.4.3 (punto 2c): riaccesa da noi con un'app 360 installata: se la si ritrova spenta, è la battaglia
+        if (err == null && after.active() && sub != null) CameraGuard.markRelit(c);
         if (err == null && after.active()) log("telecamera originale " + before + " · riattivata dal launcher", why);
         else log("telecamera originale " + before + " · non riattivabile: " + (err != null ? err : "ancora " + after.text()), why);
         return after;
@@ -358,6 +368,9 @@ public final class OrigCamera {
         if (VehicleClient.gear() != VehicleClient.GEAR_REVERSE) return;   // R già tolta
         String front = RetroReturn.front();
         if (isAnyCamera(c, front)) return;   // contano anche MG4 360, le sostitutive e l'app scelta nel tasto 360
+        // 0.7.4 (porting SWI68 1.4.3, punto 3b): la telecamera c'è già stata in questa R (anche come finestra sopra le
+        // altre) o il sistema ha annunciato «telecamere aperte» (finestra di sistema): non è «nessuna telecamera»
+        if (RetroNet.cameraSeenInReverse() || RetroNet.cameraAnnouncedNow()) return;
         State st = ensure(c, "retromarcia senza telecamera", false);   // solo controllo: in R la telecamera la apre il sistema
         String sub = substitute(c);
         Diag.put("retro.nessunaTelecamera", "marcia R da " + (SystemClock.elapsedRealtime() - at) / 1000 + " s · davanti "

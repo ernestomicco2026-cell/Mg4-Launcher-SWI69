@@ -345,6 +345,422 @@ public class RetroLogicCheck {
             L.gear(RetroLogic.REVERSE, 300);
             check("SWI69: P → 0 → R: la R parte", L.reverse() && L.reverses == 1, "");
         }
+
+        // ---- 1.4.3 (punto 2a): telecamera come finestra sopra le altre (MG4 Camera Mod, MG4 Vista) ----
+        {
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(LAUNCHER, false, true, false, 1100);
+            L.cameraWindow("com.mg4mod.view360", 2500);
+            check("1.4.3: finestra di Camera Mod in R: ha risposto", "com.mg4mod.view360".equals(L.responder) && L.responderMs == 1500
+                    && L.seenInReverse.contains("com.mg4mod.view360"), L.responder + " " + L.responderMs);
+            L.cameraWindow(VISTA, 2600);
+            check("1.4.3: la seconda finestra non cambia chi ha risposto", "com.mg4mod.view360".equals(L.responder) && L.seenInReverse.size() == 2, "");
+        }
+        {
+            RetroLogic L = new RetroLogic();
+            L.cameraWindow(VISTA, 500);   // fuori dalla R: non conta
+            check("1.4.3: finestra fuori dalla R: non conta", L.seenInReverse.isEmpty() && L.responder.isEmpty(), "");
+        }
+        // ---- 1.4.3 (punto 3): falsi «launcher sopra la telecamera» quando l'auto la chiude ----
+        {   // R → telecamera → chiusa → launcher davanti con la marcia ancora R per 900 ms: niente conteggio, niente «tolto»
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 9000);       // l'auto chiude la telecamera, torna il launcher
+            boolean back = L.launcherResumedInReverse(9000);
+            L.gear(4, 9900);                                  // la marcia vera arriva 900 ms dopo
+            check("1.4.3: telecamera appena chiusa: launcher non tolto e non contato", !back && L.overTimes == 0 && L.overMaxMs == 0,
+                    "back " + back + " volte " + L.overTimes + " max " + L.overMaxMs);
+        }
+        {   // con l'avviso «telecamere chiuse» (dove c'è): stessa cosa
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.cameraWindow(ORIG, 2000);   // 0.7.4: «chiuse» vale solo se in questa R una telecamera c'è stata
+            L.camerasClosed(8000);
+            boolean back = L.launcherResumedInReverse(8500);
+            check("1.4.3: dopo l'avviso «telecamere chiuse»: non tolto", !back && L.overTimes == 0, "");
+        }
+        {   // oltre i 2 s la tolleranza finisce: in R il launcher si toglie
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 5000);
+            boolean early = L.launcherResumedInReverse(6999);
+            boolean late = L.launcherResumedInReverse(7000);
+            check("1.4.3: bordo 2 s: 1999 ms tollerato, 2000 ms tolto", !early && late, early + " / " + late);
+        }
+        {   // launcher davanti in R senza che una telecamera si sia chiusa (all'accensione): tolto e contato
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            boolean back = L.launcherResumedInReverse(1200);
+            check("1.4.3: launcher in R senza telecamera chiusa: tolto", back && L.overTimes == 1, "");
+        }
+        {   // telecamera ancora davanti (lo stack dice telecamera): tolto
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            boolean back = L.launcherResumedInReverse(1600);
+            check("1.4.3: telecamera ancora aperta: tolto", back, "");
+        }
+        {   // una R nuova azzera la tolleranza di quella prima
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 3000);
+            L.gear(4, 3100);
+            L.gear(RetroLogic.REVERSE, 3500);
+            boolean back = L.launcherResumedInReverse(3600);
+            check("1.4.3: R nuova: la chiusura della R prima non vale", back, "");
+        }
+        {   // ricontrollo dopo la tolleranza: ancora R e launcher davanti → si toglie
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 5000);
+            boolean first = L.launcherResumedInReverse(5100);
+            check("1.4.3: dopo la tolleranza, ancora in R: va tolto", !first && L.launcherResumedInReverse(7100), "");
+        }
+        // ---- 1.4.3: casi aggiunti (finestra della telecamera, tolleranza dei 2 s) ----
+        final String MOD = "com.mg4mod.view360";
+        {   // finestra dopo che una telecamera ha già risposto come app davanti: chi ha risposto non cambia
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1400);
+            L.cameraWindow(MOD, 3000);
+            check("1.4.3: finestra dopo la risposta dell'originale: responder resta l'originale", ORIG.equals(L.responder) && L.responderMs == 400
+                    && L.seenInReverse.contains(MOD) && L.seenInReverse.size() == 2, L.responder + " " + L.responderMs);
+        }
+        {   // finestra prima, app davanti dopo: vale la finestra
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.cameraWindow(MOD, 3000);
+            L.top(ORIG, true, false, false, 3500);
+            check("1.4.3: finestra prima dell'app davanti: responder la finestra (2000 ms)", MOD.equals(L.responder) && L.responderMs == 2000
+                    && L.seenInReverse.contains(ORIG), L.responder + " " + L.responderMs);
+        }
+        {   // finestra dopo la fine della R, o con pacchetto vuoto/null: ignorata
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.cameraWindow(null, 1500);
+            L.cameraWindow("", 1600);
+            boolean emptyIgnored = L.seenInReverse.isEmpty() && L.responder.isEmpty();
+            L.gear(4, 2000);
+            L.cameraWindow(MOD, 2500);
+            check("1.4.3: finestra null/vuota in R e finestra dopo la R: ignorate", emptyIgnored && L.seenInReverse.isEmpty()
+                    && L.responder.isEmpty(), "");
+        }
+        {   // la finestra non tocca la regola «mai sopra una telecamera» fuori dalla R né l'ultima app davanti
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(LAUNCHER, false, true, false, 1100);
+            L.cameraWindow(MOD, 2000);
+            check("1.4.3: la finestra non cambia l'ultima app davanti", LAUNCHER.equals(L.lastTop) && !L.lastTopCamera, L.lastTop);
+        }
+        {   // avviso «telecamere chiuse» fuori dalla R: non vale per la R dopo
+            RetroLogic L = new RetroLogic();
+            L.camerasClosed(900);
+            L.gear(RetroLogic.REVERSE, 1000);
+            check("1.4.3: avviso «telecamere chiuse» fuori dalla R: nessuna tolleranza", L.launcherResumedInReverse(1100)
+                    && !L.cameraJustClosed(1100), "");
+        }
+        {   // bordo dei 2 s dall'avviso: 1999 ms tollerato, 2000 ms tolto
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.cameraWindow(ORIG, 2000);   // 0.7.4: telecamera vista in questa R
+            L.camerasClosed(8000);
+            check("1.4.3: bordo 2 s dall'avviso: 9999 tollerato, 10000 tolto", !L.launcherResumedInReverse(9999)
+                    && L.launcherResumedInReverse(10000), "");
+        }
+        {   // avviso e sparizione della telecamera: vale il più recente
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.camerasClosed(5000);
+            L.top(LAUNCHER, false, true, false, 6500);
+            check("1.4.3: avviso a 5000 e sparizione a 6500: la tolleranza vale da 6500", !L.launcherResumedInReverse(8499)
+                    && L.launcherResumedInReverse(8500), "");
+        }
+        {   // telecamera che ricompare dentro la tolleranza: niente tolleranza finché è davanti, poi riparte dalla nuova chiusura
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 5000);
+            L.top(ORIG, true, false, false, 5500);
+            boolean whileCam = L.cameraJustClosed(5600);
+            boolean backWhileCam = L.launcherResumedInReverse(5600);
+            L.launcherHidden(5700);
+            L.top(LAUNCHER, false, true, false, 6000);
+            boolean early = L.launcherResumedInReverse(7999), late = L.launcherResumedInReverse(8000);
+            check("1.4.3: telecamera ricomparsa nella tolleranza: tolto mentre c'è, nuova tolleranza da 6000", !whileCam && backWhileCam
+                    && !early && late, whileCam + " " + backWhileCam + " " + early + " " + late);
+        }
+        {   // launcher davanti 1 ms prima e 1 ms dopo i 2 s dalla chiusura (evento top): conteggio solo dopo
+            RetroLogic A = new RetroLogic();
+            A.gear(RetroLogic.REVERSE, 1000);
+            A.top(ORIG, true, false, false, 1500);
+            A.top(MAPS, false, false, false, 5000);          // la telecamera sparisce (davanti un'altra app)
+            A.top(LAUNCHER, false, true, false, 6999);       // 1999 ms dopo: tollerato
+            RetroLogic B = new RetroLogic();
+            B.gear(RetroLogic.REVERSE, 1000);
+            B.top(ORIG, true, false, false, 1500);
+            B.top(MAPS, false, false, false, 5000);
+            B.top(LAUNCHER, false, true, false, 7001);       // 2001 ms dopo: è un errore, si conta
+            check("1.4.3: launcher davanti a 1999 ms non contato, a 2001 ms contato", A.overTimes == 0 && B.overTimes == 1,
+                    A.overTimes + " / " + B.overTimes);
+        }
+        {   // marcia non valida durante la tolleranza: non cambia niente (R resta, tolleranza resta e scade uguale)
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 5000);
+            boolean e1 = L.gear(-1, 5300), e2 = L.gear(0, 5400), e3 = L.gear(Integer.MIN_VALUE, 5500);
+            check("1.4.3: -1/0/non letta nella tolleranza: R e tolleranza restano", !e1 && !e2 && !e3 && L.reverse()
+                    && !L.launcherResumedInReverse(6000) && L.launcherResumedInReverse(7000) && L.overTimes == 1, "volte " + L.overTimes);
+        }
+        {   // marcia vera nella tolleranza: R finita, niente conteggi, 3 s di blocco dalla marcia
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 5000);
+            boolean back = L.launcherResumedInReverse(5000);
+            boolean ended = L.gear(4, 5600);
+            check("1.4.3: marcia vera nella tolleranza: nessun conteggio, blocco 3 s dalla marcia", !back && ended && L.overTimes == 0
+                    && !L.cameraJustClosed(5700) && L.blockReason(8599, false, MAPS, false, true) != null
+                    && L.blockReason(8600, false, MAPS, false, true) == null, "volte " + L.overTimes);
+        }
+        {   // altro evento del launcher dopo la tolleranza (ancora in R): da lì si conta
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 5000);
+            int during = L.overTimes;
+            L.top(LAUNCHER, false, true, false, 7500);
+            L.gear(4, 8000);
+            check("1.4.3: evento del launcher dopo la tolleranza: contato da 7500 (500 ms)", during == 0 && L.overTimes == 1
+                    && L.overMaxMs == 500, during + " " + L.overTimes + " " + L.overMaxMs);
+        }
+        {   // telecamera chiusa fuori dalla R: nessuna tolleranza, e reset la azzera
+            RetroLogic L = new RetroLogic();
+            L.top(ORIG, true, false, false, 500);
+            L.top(LAUNCHER, false, true, false, 900);
+            L.gear(RetroLogic.REVERSE, 1000);
+            boolean back = L.launcherResumedInReverse(1100);
+            L.top(ORIG, true, false, false, 1500);
+            L.top(LAUNCHER, false, true, false, 2000);
+            L.reset();
+            check("1.4.3: chiusura fuori dalla R: nessuna tolleranza; reset azzera", back && L.cameraGoneAt == -1 && L.closedNoticeAt == -1, "");
+        }
+        // ---- revisione 1.4.3 ----
+        {   // onResume del launcher PRIMA dell'evento dell'accessibilità: la telecamera non è più nella pila → tolleranza
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            boolean back = L.launcherResumedInReverse(9000, false);
+            L.top(LAUNCHER, false, true, false, 9050);
+            L.gear(4, 9900);
+            check("revisione: onResume prima di top(), telecamera chiusa: non tolto, non contato", !back && L.overTimes == 0, "back " + back + " volte " + L.overTimes);
+        }
+        {   // onResume prima di top(), ma la telecamera è ancora nella pila: il launcher le è passato sopra → tolto
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            check("revisione: telecamera ancora nella pila: tolto", L.launcherResumedInReverse(1600, true) && L.overTimes == 1, "");
+        }
+        {   // lettura delle finestre finita dopo la fine della stessa R: vale
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            int gen = L.reverses;
+            L.gear(4, 5500);
+            L.cameraWindow("com.mg4mod.view360", 5600, gen, true);
+            check("revisione: finestra letta a R appena finita, stessa R: vale", L.seenInReverse.contains("com.mg4mod.view360"), "");
+        }
+        {   // ...ma non se intanto è cominciata un'altra R
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            int gen = L.reverses;
+            L.gear(4, 3000);
+            L.gear(RetroLogic.REVERSE, 3500);
+            L.cameraWindow("com.mg4mod.view360", 3600, gen, true);
+            check("revisione: finestra di una R vecchia: non vale", L.seenInReverse.isEmpty(), "");
+        }
+        // ---- 0.7.4 (SWI69): avviso «telecamere chiuse» con la telecamera ancora segnata davanti ----
+        {   // l'auto manda «chiuse» prima che l'accessibilità veda il launcher: la pila può ancora dire «c'è»
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.camerasClosed(6000);
+            boolean back = L.launcherResumedInReverse(6090, true);
+            L.gear(4, 6900);
+            check("0.7.4 SWI69: avviso «chiuse» con telecamera ancora nella pila: non tolto, non contato", !back && L.overTimes == 0,
+                    "back " + back + " volte " + L.overTimes);
+        }
+        {   // dopo l'avviso «chiuse» la telecamera ricompare (R lunga, riaperta dal tasto): di nuovo niente tolleranza
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.top(ORIG, true, false, false, 1500);
+            L.camerasClosed(6000);
+            L.top(ORIG, true, false, false, 6500);
+            check("0.7.4 SWI69: telecamera riaperta dopo «chiuse»: il launcher sopra va tolto", L.launcherResumedInReverse(6600, true), "");
+        }
+        {   // «chiuse» fuori dalla R non cambia l'ultima app vista
+            RetroLogic L = new RetroLogic();
+            L.top(ORIG, true, false, false, 500);
+            L.camerasClosed(600);
+            check("0.7.4 SWI69: «chiuse» fuori dalla R: niente", L.lastTopCamera, "");
+        }
+        // ---- 0.7.4 (SWI69, revisione avversaria) ----
+        {   // A2: «chiuse» dell'originale mentre davanti c'è MG4 Vista (ancora nella pila): il launcher sopra va tolto
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.cameraWindow("com.saicmotor.evs", 300);
+            L.top(VISTA, true, false, false, 500);
+            L.camerasClosed(800);
+            check("0.7.4: «chiuse» con un'app 360 davanti: nessuna tolleranza", L.launcherResumedInReverse(1000, true), "");
+        }
+        {   // A3: «chiuse» e subito «aperte» (telecamera di sistema riaperta): nessuna tolleranza
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top("com.saicmotor.evs", true, false, false, 500);
+            L.camerasClosed(4000);
+            L.cameraOpenedNotice("com.saicmotor.evs", 4001);
+            check("0.7.4: «chiuse» poi «aperte»: niente tolleranza", !L.cameraJustClosed(4500), "");
+        }
+        {   // A4: «chiuse» senza nessuna telecamera vista in questa R: niente tolleranza
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.camerasClosed(100);
+            check("0.7.4: «chiuse» senza telecamera vista: il launcher va tolto", L.launcherResumedInReverse(200, true), "");
+        }
+        {   // A5: «chiuse» e telecamera ricomparsa nello stesso millisecondo: niente tolleranza
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top("com.saicmotor.evs", true, false, false, 500);
+            L.camerasClosed(3000);
+            L.top("com.saicmotor.evs", true, false, false, 3000);
+            check("0.7.4: «chiuse» e ricomparsa nello stesso ms: niente tolleranza", !L.cameraJustClosed(3100), "");
+        }
+        {   // caso buono resta: originale davanti, «chiuse», launcher con la pila in ritardo → tollerato
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.cameraOpenedNotice("com.saicmotor.evs", 300);
+            L.top("com.saicmotor.evs", true, false, false, 2500);
+            L.camerasClosed(6000);
+            check("0.7.4: originale davanti e «chiuse»: tollerato", !L.launcherResumedInReverse(6090, true), "");
+        }
+        // ---- 0.7.4 (prove dell'ingegnere delle prove): casi mancanti di cameraOpenedNotice / camerasClosed / cameraTopAt ----
+        final String EVS = "com.saicmotor.evs", AVM = "com.saicmotor.avm";
+        {   // «aperte» fuori dalla R: non conta (niente telecamere viste, niente risposta, cameraTopAt invariato)
+            RetroLogic L = new RetroLogic();
+            L.cameraOpenedNotice(EVS, 100);
+            check("0.7.4 QA: «aperte» fuori dalla R: ignorato", L.seenInReverse.isEmpty() && L.responder.isEmpty() && L.cameraTopAt == -1,
+                    "seen " + L.seenInReverse + " top " + L.cameraTopAt);
+        }
+        {   // «aperte» in R: risponde la telecamera di sistema, con il tempo dalla R, e segna la comparsa
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.cameraOpenedNotice(EVS, 1700);
+            check("0.7.4 QA: «aperte» in R: responder, 700 ms, vista e cameraTopAt", EVS.equals(L.responder) && L.responderMs == 700
+                    && L.seenInReverse.contains(EVS) && L.cameraTopAt == 1700, L.responder + " " + L.responderMs + " " + L.cameraTopAt);
+        }
+        {   // «aperte» e «chiuse» nello stesso millisecondo: «chiuse» non è DOPO la comparsa → nessuna tolleranza
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.cameraOpenedNotice(EVS, 3000);
+            L.camerasClosed(3000);
+            check("0.7.4 QA: «aperte» e «chiuse» nello stesso ms: niente tolleranza", !L.cameraJustClosed(3100)
+                    && L.launcherResumedInReverse(3100, true), "");
+        }
+        {   // «chiuse» 1 ms dopo l'ultima comparsa: vale (bordo stretto)
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top(EVS, true, false, false, 3000);
+            L.camerasClosed(3001);
+            check("0.7.4 QA: «chiuse» 1 ms dopo la comparsa: tollerato", L.cameraJustClosed(3100) && !L.launcherResumedInReverse(3100, true), "");
+        }
+        {   // tutte e tre le telecamere di sistema danno la tolleranza con la telecamera ancora segnata davanti
+            boolean all = true;
+            for (String sys : new String[]{EVS, AVM, ORIG}) {
+                RetroLogic L = new RetroLogic();
+                L.gear(RetroLogic.REVERSE, 0);
+                L.top(sys, true, false, false, 500);
+                L.camerasClosed(4000);
+                all &= L.cameraJustClosed(4100);
+            }
+            check("0.7.4 QA: evs, avm e aroundview davanti + «chiuse»: tollerato", all, "");
+        }
+        {   // telecamere esterne o nomi simili davanti + «chiuse»: l'avviso non le riguarda → nessuna tolleranza
+            boolean none = true;
+            for (String ext : new String[]{MOD, "com.saicmotor.evs.extra", "com.drivehub.kamera"}) {
+                RetroLogic L = new RetroLogic();
+                L.gear(RetroLogic.REVERSE, 0);
+                L.cameraOpenedNotice(EVS, 200);
+                L.top(ext, true, false, false, 500);
+                L.camerasClosed(4000);
+                none &= !L.cameraJustClosed(4100) && L.launcherResumedInReverse(4100, true);
+            }
+            check("0.7.4 QA: app esterne (anche nome simile a evs) davanti + «chiuse»: niente tolleranza", none, "");
+        }
+        {   // cameraTopAt all'inizio della R: telecamera già davanti → vale l'istante della R; «chiuse» nello stesso ms non vale
+            RetroLogic L = new RetroLogic();
+            L.top(EVS, true, false, false, 500);
+            L.gear(RetroLogic.REVERSE, 1000);
+            boolean topAtR = L.cameraTopAt == 1000;
+            L.camerasClosed(1000);
+            check("0.7.4 QA: telecamera già davanti alla R: cameraTopAt = R, «chiuse» nello stesso ms non vale", topAtR && !L.cameraJustClosed(1100),
+                    "cameraTopAt " + L.cameraTopAt);
+        }
+        {   // cameraTopAt all'inizio della R: telecamera già davanti, «chiuse» 1 ms dopo la R → vale
+            RetroLogic L = new RetroLogic();
+            L.top(EVS, true, false, false, 500);
+            L.gear(RetroLogic.REVERSE, 1000);
+            L.camerasClosed(1001);
+            check("0.7.4 QA: telecamera già davanti alla R, «chiuse» 1 ms dopo: tollerato", L.cameraJustClosed(1100), "");
+        }
+        {   // cameraTopAt all'inizio della R: una telecamera vista PRIMA della R ma non più davanti non conta (-1)
+            RetroLogic L = new RetroLogic();
+            L.top(EVS, true, false, false, 100);
+            L.top(MAPS, false, false, false, 200);
+            L.gear(RetroLogic.REVERSE, 1000);
+            check("0.7.4 QA: telecamera chiusa prima della R: cameraTopAt -1, nessuna telecamera vista", L.cameraTopAt == -1
+                    && L.seenInReverse.isEmpty(), "cameraTopAt " + L.cameraTopAt);
+        }
+        {   // «chiuse», «aperte», «chiuse» di nuovo: la tolleranza riparte dalla seconda «chiuse» (2 s pieni)
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top(EVS, true, false, false, 500);
+            L.camerasClosed(4000);
+            L.cameraOpenedNotice(EVS, 4001);
+            boolean off = !L.cameraJustClosed(4500);
+            L.camerasClosed(5000);
+            check("0.7.4 QA: chiuse/aperte/chiuse: tolleranza dalla seconda (6999 sì, 7000 no)", off && L.cameraJustClosed(6999)
+                    && !L.cameraJustClosed(7000), "");
+        }
+        {   // reset azzera anche cameraTopAt
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.cameraOpenedNotice(EVS, 300);
+            L.reset();
+            check("0.7.4 QA: reset azzera cameraTopAt", L.cameraTopAt == -1 && L.closedNoticeAt == -1, "cameraTopAt " + L.cameraTopAt);
+        }
+        {   // «aperte» non cambia l'ultima app davanti (non è un evento di finestra davanti)
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top(LAUNCHER, false, true, false, 100);
+            L.cameraOpenedNotice(EVS, 300);
+            check("0.7.4 QA: «aperte» non cambia lastTop", LAUNCHER.equals(L.lastTop) && !L.lastTopCamera, L.lastTop);
+        }
+        {   // «chiuse» arrivata PRIMA di ogni telecamera della R, poi compare una finestra telecamera:
+            // la regola dice «chiuse» solo se strettamente DOPO l'ultima comparsa; cameraWindow non aggiorna cameraTopAt e
+            // seenInReverse si guarda solo quando si chiede, così la «chiuse» vecchia diventa valida a posteriori
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.camerasClosed(1500);
+            L.cameraWindow(MOD, 2000);
+            check("QA: «chiuse» prima della finestra telecamera: nessuna tolleranza dopo", !L.cameraJustClosed(2100)
+                    && L.launcherResumedInReverse(2100, true), "cameraJustClosed(2100)=" + L.cameraJustClosed(2100) + " (cameraTopAt "
+                    + L.cameraTopAt + ", closedNoticeAt " + L.closedNoticeAt + ")");
+        }
         System.out.println(fails == 0 ? "TUTTE OK" : fails + " PROVE NON RIUSCITE");
         System.exit(fails == 0 ? 0 : 1);
     }

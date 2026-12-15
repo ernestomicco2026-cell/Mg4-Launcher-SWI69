@@ -18,10 +18,16 @@ package com.mg4.launcher.svc;
  * è durata la R. Tutti i tempi sono in millisecondi dello stesso orologio (uptime), passati da chi chiama.
  */
 public final class RetroLogic {
-    /** Valori del servizio condizioni SWI68: 1 P, 2 R, 3 N, 4 D. */
+    /** Marce valide (> 0): SWI69 servizio stato auto 1 P, 2 R, 3 N, 4..11 D (SWI68: 1 P, 2 R, 3 N, 4 D). */
     public static final int PARK = 1, REVERSE = 2;
     /** c) blocco dopo la R; tasto 360: attesa massima della telecamera. */
     public static final long AFTER_R_MS = 3000, USER360_WAIT_MS = 5000;
+    /** 1.4.3 (punto 3): dopo la chiusura della telecamera il launcher davanti non è un errore per 2 s (marcia in ritardo). */
+    public static final long CLOSED_GRACE_MS = 2000;
+    /** 1.4.3 (punto 3): quando la telecamera è sparita da davanti / avviso «telecamere chiuse» (-1 = no, in questa R). */
+    long cameraGoneAt = -1, closedNoticeAt = -1;
+    /** 0.7.4 (SWI69): quando una telecamera è comparsa davanti l'ultima volta (-1 = mai in questa R). */
+    long cameraTopAt = -1;
 
     // --- stato della retromarcia in corso (o dell'ultima) ---
     boolean reverse;
@@ -62,6 +68,8 @@ public final class RetroLogic {
             responder = "";
             responderMs = -1;
             seenInReverse.clear();
+            cameraGoneAt = closedNoticeAt = -1;
+            cameraTopAt = lastTopCamera ? now : -1;   // 0.7.4 (SWI69)
             reverses++;
             // la telecamera che era già davanti all'inserimento della R ha risposto subito
             if (lastTopCamera && !lastTop.isEmpty()) {
@@ -89,6 +97,11 @@ public final class RetroLogic {
      */
     public void top(String pkg, boolean camera, boolean ours, boolean system, long now) {
         if (pkg == null || system) return;
+        if (lastTopCamera && !camera && reverse) cameraGoneAt = now;   // 1.4.3 (punto 3): la telecamera è sparita
+        if (camera) {
+            cameraGoneAt = -1;
+            cameraTopAt = now;
+        }
         lastTop = pkg;
         lastTopCamera = camera;
         if (camera) {
@@ -110,8 +123,89 @@ public final class RetroLogic {
             user360 = "";
             user360Shown = false;
         }
-        if (ours && reverse) startOver(now);
+        if (ours && reverse && !cameraJustClosed(now)) startOver(now);   // 1.4.3 (punto 3): non dopo una chiusura dell'auto
         else endOver(now);
+    }
+
+    /**
+     * 1.4.3 (punto 2a): una telecamera comparsa come FINESTRA sopra le altre (MG4 Camera Mod, MG4 Vista), vista nelle
+     * finestre di sistema e non come app davanti. Conta solo in R.
+     */
+    public void cameraWindow(String pkg, long now) {
+        cameraWindow(pkg, now, reverses, false);
+    }
+
+    /**
+     * 1.4.3 (revisione): lettura delle finestre della R numero gen (reverses all'inizio della lettura). Vale anche se nel
+     * frattempo la R è finita (la lettura può durare fino a 1,5 s), purché non ne sia cominciata un'altra.
+     */
+    public void cameraWindow(String pkg, long now, int gen, boolean afterEnd) {
+        if (pkg == null || pkg.isEmpty() || gen != reverses || reverses == 0) return;
+        if (!reverse && !afterEnd) return;
+        seenInReverse.add(pkg);
+        if (reverse) cameraTopAt = Math.max(cameraTopAt, now);   // 0.7.4 (prove): una «chiuse» di prima non vale più
+        if (responder.isEmpty()) {
+            responder = pkg;
+            responderMs = now - reverseAt;
+        }
+    }
+
+    /** 1.4.3 (punto 3): avviso dell'auto «telecamere chiuse» (dove esiste: SWI69, SWI132). */
+    /** 0.7.4 (SWI69): telecamere di sistema, le sole che l'avviso «telecamere aperte/chiuse» dell'auto riguarda. */
+    public static final java.util.Set<String> SYSTEM_CAMERAS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "com.saicmotor.evs", "com.saicmotor.avm", "com.saicmotor.hmi.aroundview"));
+
+    /** 0.7.4 (SWI69): avviso dell'auto «telecamere aperte» (in R ha risposto la telecamera di sistema pkg). */
+    public void cameraOpenedNotice(String pkg, long now) {
+        cameraWindow(pkg, now);
+        if (reverse) cameraTopAt = now;   // una «chiuse» di prima non vale più
+    }
+
+    /** 0.7.4: in questa R è comparsa una telecamera di sistema (la sola che l'avviso «chiuse» riguarda). */
+    boolean systemCameraSeen() {
+        for (String p : seenInReverse) if (SYSTEM_CAMERAS.contains(p)) return true;
+        return false;
+    }
+
+    public void camerasClosed(long now) {
+        if (reverse) closedNoticeAt = now;
+    }
+
+    /** 1.4.3 (punto 3): la telecamera si è appena chiusa (meno di 2 s fa) in questa R. */
+    public boolean cameraJustClosed(long now) {
+        // 0.7.4 (SWI69, revisione): l'avviso «chiuse» vale solo se arriva DOPO l'ultima comparsa di una telecamera (anche
+        // nello stesso ms no) e se in questa R una telecamera c'è stata davvero (niente «chiuse» rimasto da una R prima)
+        long closed = closedNoticeAt > cameraTopAt && systemCameraSeen() ? closedNoticeAt : -1;
+        long at = Math.max(cameraGoneAt, closed);
+        // con la telecamera ancora segnata davanti, l'avviso dell'auto chiude solo la telecamera di SISTEMA: un'app 360
+        // esterna ancora davanti (MG4 Vista) non è chiusa da quell'avviso, e il launcher sopra va tolto
+        boolean topOk = !lastTopCamera || closed >= 0 && SYSTEM_CAMERAS.contains(lastTop);
+        return reverse && at >= 0 && now - at < CLOSED_GRACE_MS && topOk;
+    }
+
+    /**
+     * 1.4.3 (punto 3): il launcher è comparso davanti con la leva in R. Restituisce true se va tolto subito da davanti
+     * (e si conta); false se l'auto ha appena chiuso la telecamera (meno di 2 s): la marcia letta è solo in ritardo, non
+     * si conta e non si toglie (chi chiama ricontrolla dopo la tolleranza).
+     */
+    public boolean launcherResumedInReverse(long now) {
+        return launcherResumedInReverse(now, true);
+    }
+
+    /**
+     * 1.4.3 (revisione): come sopra, con cameraInStack = c'è ancora un'attività telecamera nella pila delle app (letta
+     * adesso; nel dubbio true). onResume del launcher arriva di solito PRIMA dell'evento dell'accessibilità: se l'ultima
+     * app vista era una telecamera ma la sua attività non è più nella pila, l'ha chiusa l'auto (tolleranza). Se c'è
+     * ancora, il launcher le è passato sopra: va tolto.
+     */
+    public boolean launcherResumedInReverse(long now, boolean cameraInStack) {
+        if (reverse && lastTopCamera && !cameraInStack) {
+            cameraGoneAt = now;
+            lastTopCamera = false;
+        }
+        if (cameraJustClosed(now)) return false;
+        startOver(now);
+        return true;
     }
 
     /** Tasto 360: l'utente ha aperto una telecamera. */
@@ -187,6 +281,7 @@ public final class RetroLogic {
         responderMs = user360At = -1;
         user360Shown = lastTopCamera = false;
         seenInReverse.clear();
+        cameraGoneAt = closedNoticeAt = cameraTopAt = -1;
         reverses = overTimes = 0;
         overMaxMs = 0;
         overSince = -1;

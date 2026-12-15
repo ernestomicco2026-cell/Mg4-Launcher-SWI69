@@ -105,6 +105,9 @@
         android:directBootAware="true"
         android:defaultToDeviceProtectedStorage="true">
 
+        <!-- 0.7.4: versione chiara dell'icona (tema chiaro), per Store e launcher -->
+        <meta-data android:name="mg4.icona_giorno" android:resource="@drawable/ic_launcher_giorno" />
+
         <!-- libreria del CarService (presente sull'auto; facoltativa altrove) -->
         <uses-library android:name="android.car" android:required="false" />
 

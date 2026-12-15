@@ -54,9 +54,34 @@ public final class CameraGuard {
         app = c.getApplicationContext();
         h = hh;
         LOGIC.newBoot();
+        migrate143(app);
         // i crash di prima di questo avvio non contano
         crashSeenAt = System.currentTimeMillis();
         hh.postDelayed(() -> check("accensione"), BOOT_DELAY_MS);
+    }
+
+    /**
+     * 1.4.3 (punto 2d): chi ha «Originale» scelta dal controllo per il difetto della 1.4.2 (app 360 che risponde come
+     * finestra o un'altra app 360 che risponde) torna ad Automatica, una volta, con una riga di log e nessun avviso. Una
+     * scelta fatta a mano non si tocca.
+     */
+    static void migrate143(Context c) {
+        try {
+            Prefs p = new Prefs(c);
+            if (p.camMigrated143()) return;
+            p.setCamMigrated143();
+            if (Prefs.CAM_ORIGINAL.equals(p.cam360()) && p.camGuardChosenAt() > 0) {
+                p.setCam360("");
+                p.setCamGuardChosenAt(0);
+                p.setCamBattle(false, "");
+                try {
+                    Cam360.resolve(c, p);   // riga barra.tasto360 con la scelta nuova
+                } catch (Throwable ignored) {
+                }
+                Diag.put("retro.sicurezza", "aggiornamento 0.7.4: la scelta «Originale» fatta dal controllo della 0.7.3 torna Automatica");
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Da Front.noteGear: la leva è appena passata in P. Il controllo parte dopo 2 s, se l'auto è ancora ferma in P. */
@@ -69,17 +94,38 @@ public final class CameraGuard {
 
     private static final Runnable PARK_CHECK = () -> check("P");
 
-    /** Da Front.noteGear: fine di una R (durata e telecamere viste prese sotto lo stesso lucchetto della fine). */
-    static void reverseEnded(long dur, java.util.Set<String> seen) {
+    /**
+     * Da RetroNet.reverseEnded (dopo le letture delle finestre in corso): fine della R numero gen, con durata, telecamere
+     * viste e chi ha risposto presi sotto lo stesso lucchetto della fine (0.7.3).
+     */
+    static void reverseEnded(long dur, java.util.Set<String> seen, String responder, int gen) {
         Handler hh = h;
         if (hh == null) return;
-        hh.post(() -> countReverse(dur, seen));   // 0.7.3: fuori dal lucchetto della marcia (preferenze e PackageManager)
+        hh.post(() -> countReverse(dur, seen, responder, gen));   // 0.7.3: fuori dal lucchetto della marcia
     }
 
-    private static void countReverse(long dur, java.util.Set<String> seen) {
+    private static void countReverse(long dur, java.util.Set<String> seen, String responder, int gen) {
         Context c = app;
         if (c == null) return;
         String expected = expectedExternal(c);
+        // 0.7.4 (porting SWI68 1.4.3): telecamere viste prese alla fine della R (0.7.3) più quelle trovate dopo dalle
+        // letture delle finestre ancora in corso, ma solo se nel frattempo non è cominciata un'altra R
+        synchronized (Front.LOGIC) {
+            if (Front.LOGIC.reverses == gen && !Front.LOGIC.reverse()) {
+                seen = new java.util.HashSet<>(seen);
+                seen.addAll(Front.LOGIC.seenInReverse);
+                if (responder == null || responder.isEmpty()) responder = Front.LOGIC.responder;
+            }
+        }
+        // 0.7.4 (revisione): ogni telecamera di sistema (evs, avm, aroundview) è «l'originale»
+        if (responder != null && RetroLogic.SYSTEM_CAMERAS.contains(responder)) responder = ORIG;
+        // 1.4.3 (punto 2b): in Automatica deve rispondere chi ha risposto all'ultima R
+        if (responder != null && !responder.isEmpty()) {
+            try {
+                new Prefs(c).setCamLastResponder(responder);
+            } catch (Throwable ignored) {
+            }
+        }
         int before, after;
         synchronized (LOGIC) {
             before = LOGIC.misses();
@@ -87,7 +133,7 @@ public final class CameraGuard {
             after = LOGIC.misses();
         }
         if (after > before)
-            put("app esterna " + expected + " non comparsa in R (" + dur + " ms) · R di fila senza risposta: " + after + "/" + CameraGuardLogic.MISSES_TO_SWITCH);
+            put("nessuna telecamera comparsa in R (" + dur + " ms; attesa " + expected + ") · R di fila senza risposta: " + after + "/" + CameraGuardLogic.MISSES_TO_SWITCH);
     }
 
     /**
@@ -96,14 +142,37 @@ public final class CameraGuard {
      * «Nascosto» valgono solo per il tasto 360: per la R si comportano come Automatica.
      */
     public static String expectedExternal(Context c) {
-        String v = new Prefs(c).cam360();
-        if (Prefs.CAM_ORIGINAL.equals(v)) return "";
+        return expected(c)[0];
+    }
+
+    /** 1.4.3 (punto 2b): {app esterna che deve rispondere ("" = l'originale), perché}. */
+    static String[] expected(Context c) {
+        Prefs p = new Prefs(c);
+        String v = p.cam360();
+        if (Prefs.CAM_ORIGINAL.equals(v)) return new String[]{"", "scelta Originale"};
         if (v.startsWith(Prefs.CAM_APP)) {
             String pkg = v.substring(Prefs.CAM_APP.length());
-            for (String[] k : Cam360.KNOWN) if (k[0].equals(pkg) && Cam360.installed(c, pkg)) return pkg;
+            for (String[] k : Cam360.KNOWN) if (k[0].equals(pkg) && Cam360.installed(c, pkg)) return new String[]{pkg, "scelta a mano"};
         }
-        String auto = Cam360.autoPackage(c);
-        return auto == null ? "" : auto;
+        java.util.List<String[]> inst = Cam360.knownInstalled(c);
+        String[] pk = new String[inst.size()];
+        for (int i = 0; i < pk.length; i++) pk[i] = inst.get(i)[0];
+        boolean off;
+        try {
+            off = !OrigCamera.read(c).active();
+        } catch (Throwable e) {
+            off = false;
+        }
+        String[] r = CameraGuardLogic.chooseAuto(p.camLastResponder(), off, pk, ORIG);
+        return new String[]{r[0], "Automatica: " + r[1]};
+    }
+
+    /** 1.4.3 (punto 2c): app 360 esterna installata che può spegnere l'originale (Camera Mod per prima), "" = nessuna. */
+    static String offender(Context c, String blocked) {
+        if (blocked != null && !blocked.isEmpty() && Cam360.installed(c, blocked)) return blocked;   // il blocco resta su chi c'è
+        if (Cam360.installed(c, CameraGuardLogic.MOD_PKG)) return CameraGuardLogic.MOD_PKG;
+        for (String[] k : Cam360.KNOWN) if (Cam360.installed(c, k[0])) return k[0];
+        return "";
     }
 
     /** Auto ferma in P adesso? {in P, ferma}. */
@@ -160,7 +229,9 @@ public final class CameraGuard {
         }
         Prefs p = new Prefs(c);
         boolean repairOn = p.camGuard();
-        String expected = expectedExternal(c);
+        String[] exp = expected(c);
+        String expected = exp[0];
+        String offender = offender(c, p.camBlockedBy());
         OrigCamera.State st = OrigCamera.read(c);
         boolean extInstalled = expected.isEmpty() || Cam360.installed(c, expected);
         boolean extEnabled = expected.isEmpty() || enabled(c, expected);
@@ -174,9 +245,12 @@ public final class CameraGuard {
         boolean crash = newCrash();   // dopo il controllo: un crash visto non si perde se il controllo si interrompe
         CameraGuardLogic.Plan plan;
         synchronized (LOGIC) {
-            plan = LOGIC.atRest(repairOn, expected, extInstalled, extEnabled, st.installed, st.active(), alive, crash);
+            LOGIC.loadBattle(p.camRelit(), p.camBlockedBy());
+            plan = LOGIC.atRest(repairOn, expected, extInstalled, extEnabled, st.installed, st.active(), alive, crash, offender);
+            p.setCamBattle(LOGIC.relitByUs(), LOGIC.blockedBy());
         }
         StringBuilder sb = new StringBuilder("controllo (" + why + ") · deve rispondere " + (expected.isEmpty() ? "l'originale" : expected)
+                + " (" + exp[1] + ")"
                 + " · originale " + st.text() + (st.active() ? " · servizio " + (alive ? "vivo" : "FERMO") : "") + (crash ? " · crash dell'originale" : ""));
         if (plan.any() && (!stillParked() || cameraInFront(c))) {   // 0.7.3: ultimo controllo prima di toccare qualcosa
             put(sb.append(" · riparazione rimandata: ").append(stillParked() ? "telecamera davanti" : "auto non più ferma in P").toString());
@@ -215,7 +289,18 @@ public final class CameraGuard {
             p.addCamRepair(CameraGuardLogic.R_RESTART, "");
             sb.append(" · servizio avviato: ").append(r);
         }
-        if (!plan.any() && plan.problem != CameraGuardLogic.P_NONE)
+        if (plan.silentBlocked) {
+            // 1.4.3 (revisione): l'app esterna non risponde e l'originale è spenta da un'app 360: niente da passare
+            sb.append(" · ").append(expected).append(" non ha risposto per 2 R ma l'originale è spenta da ").append(plan.offender)
+                    .append(": nessuna telecamera da usare, resta la scelta di prima");
+            if (!silentNoticed) {
+                silentNoticed = true;
+                blockedNotice(c, plan.offender);
+            }
+        } else if (plan.problem == CameraGuardLogic.P_ORIG_OFF_BY_APP) {
+            sb.append(" · rispenta da ").append(plan.offender).append(": non la riaccendo");
+            if (plan.blockedNow) blockedNotice(c, plan.offender);
+        } else if (!plan.any() && plan.problem != CameraGuardLogic.P_NONE)
             sb.append(repairOn ? " · già riparato in questa accensione: solo log" : " · riparazione spenta: solo log");
         p.setCamGuardState(plan.problem, plan.any() && ok);   // riparato solo se la riparazione è riuscita davvero
         put(sb.toString());
@@ -268,6 +353,21 @@ public final class CameraGuard {
         } catch (Throwable e) {
             return;
         }
+        show(c, txt);
+    }
+
+    /** 1.4.3 (punto 2c): avviso una volta: «<app> spegne la telecamera originale. Per usarla disattiva o disinstalla <app>.» */
+    static void blockedNotice(Context c, String pkg) {
+        String txt;
+        try {
+            txt = String.format(L.s(R.string.camguard_blocked), Cam360.nameOf(pkg));
+        } catch (Throwable e) {
+            return;
+        }
+        show(c, txt);
+    }
+
+    static void show(Context c, String txt) {
         java.util.function.Consumer<String> t = testNotice;
         if (t != null) {
             t.accept(txt);
@@ -282,6 +382,31 @@ public final class CameraGuard {
             } catch (Throwable ignored) {
             }
         });
+    }
+
+    /** Avviso «app esterna muta + originale bloccata» già dato in questo avvio. */
+    private static volatile boolean silentNoticed;
+
+    /** 1.4.3: l'utente ha cambiato la scelta «Telecamera» → la battaglia ricomincia da capo (si riprova). */
+    public static void userChoiceChanged(Context c) {
+        try {
+            synchronized (LOGIC) {   // stesso blocco del controllo: una scelta dell'utente non viene sovrascritta
+                new Prefs(c).setCamBattle(false, "");
+                LOGIC.userChoiceChanged();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 1.4.3 (revisione): OrigCamera ha riacceso davvero l'originale con un'app 360 installata. */
+    static void markRelit(Context c) {
+        try {
+            synchronized (LOGIC) {
+                new Prefs(c).setCamBattle(true, "");
+                LOGIC.markRelit(true);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void put(String s) {
@@ -306,6 +431,7 @@ public final class CameraGuard {
         app = c;
         h = hh;
         LOGIC.reset();
+        silentNoticed = false;
         crashSeenAt = 0;
         lastLog = "";
         testCar = null;

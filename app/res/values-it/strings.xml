@@ -1067,4 +1067,13 @@
     <string name="news_v073_3" formatted="false">CarPlay e Android Auto: riquadro mappe senza bande vuote.</string>
     <string name="news_v073_4" formatted="false">Temi stagionali: San Valentino, Carnevale, Pasqua, Halloween, Capodanno, festa nazionale.</string>
     <string name="news_v073_5" formatted="false">Correzioni: stabilità delle impostazioni e affidabilità migliorate.</string>
+    <string name="camguard_p8">originale spenta da %s</string>
+    <string name="camguard_blocked">%1$s spegne la telecamera originale. Per usare l\'originale disattiva o disinstalla %1$s.</string>
+    <string name="acc_reverse" formatted="false">ACC/TJA: non si cambia in retromarcia.</string>
+    <string name="news_v074_1" formatted="false">Android Auto e CarPlay: con il telefono collegato il riquadro di destra mostra la musica.</string>
+    <string name="news_v074_2" formatted="false">Assistenza alla guida: ACC e TJA selezionabili anche in marcia.</string>
+    <string name="news_v074_3" formatted="false">Musica: avanzamento del brano corretto con Android Auto.</string>
+    <string name="news_v074_4" formatted="false">Telecamera: migliore convivenza con le app 360 installate.</string>
+    <string name="news_v074_5" formatted="false">Tema giorno/notte: cambio più rapido e più affidabile in galleria.</string>
+    <string name="news_v074_6" formatted="false">Correzioni: stabilità migliorata.</string>
 </resources>

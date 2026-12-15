@@ -63,6 +63,8 @@ public final class Front {
         boolean was, now, ended, parked = false;
         long dur = -1;
         java.util.Set<String> seen = null;
+        String responder = "";
+        int gen = 0;
         synchronized (LOGIC) {
             if (RetroLogic.validGear(gear)) {   // 0.7.3: sotto il lucchetto (tre thread)
                 parked = gear == RetroLogic.PARK && lastValidGear != RetroLogic.PARK;
@@ -71,13 +73,17 @@ public final class Front {
             was = LOGIC.reverse();
             ended = LOGIC.gear(gear, uptime());
             now = LOGIC.reverse();
+            // 0.7.4 (revisione, SWI69): la marcia si legge ogni 1 s, l'avviso «aperte» può arrivare prima della R letta
+            if (!was && now && RetroNet.announcedOpen()) LOGIC.cameraOpenedNotice(com.mg4.launcher.ui.Cam360.ORIG_PKG, uptime());
             if (ended) {   // 0.7.3: dati della R presi qui, prima che una R nuova li azzeri
                 dur = LOGIC.lastReverseMs();
                 seen = new java.util.HashSet<>(LOGIC.seenInReverse);
+                responder = LOGIC.responder;
+                gen = LOGIC.reverses;
             }
         }
         if (was != now) RetroNet.gearChanged(now);
-        if (ended) CameraGuard.reverseEnded(dur, seen);
+        if (ended) RetroNet.reverseEnded(dur, seen, responder, gen);   // 0.7.4: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (parked) CameraGuard.parked("P");
     }
