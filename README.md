@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-0.7.4.apk"><img alt="Scarica / Download 0.7.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.7.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-0.7.5.apk"><img alt="Scarica / Download 0.7.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-0.7.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -39,6 +39,9 @@
 ---
 
 ## Schermate / Screenshots
+
+<p align="center"><img src="screenshots/MG4Launcher-SWI69-0.7.5-cerchi.png" alt="Auto della home rifatta dal modello 3D con i quattro cerchi: 16 nero, Aero 17, Luxury 18, XPower 18 (notte e giorno, simulazione) · Home screen car redrawn from the 3D model with the four wheel designs: black 16, Aero 17, Luxury 18, XPower 18 (night and day, mock-up)" width="100%"></p>
+<p align="center"><sub><b>Auto della home</b> (0.7.5): rifatta dal modello 3D con i quattro cerchi, ognuno con la sua animazione di ricarica · <i><b>Home screen car</b> (0.7.5): redrawn from the 3D model with all four wheel designs, each with its own charging animation</i></sub></p>
 
 <p align="center"><img src="screenshots/MG4Launcher-SWI69-0.7.4-telefono.png" alt="Home con il telefono collegato: Android Auto di notte e CarPlay di giorno, musica nel riquadro di destra (simulazione) · Home with the phone connected: Android Auto at night and CarPlay by day, music in the right panel (mock-up)" width="100%"></p>
 <p align="center"><sub><b>Android Auto e CarPlay</b> (0.7.4): con il telefono collegato il riquadro di destra mostra la musica; il tutto schermo si apre dall'icona nella barra o dalla scheda in alto · <i><b>Android Auto and CarPlay</b> (0.7.4): with the phone connected the right panel shows the music; full screen opens from the icon in the bar or the tab at the top</i></sub></p>
@@ -320,7 +323,7 @@ Ci sono due modi per installarlo: da chiavetta USB, se riesci ad aprire un file 
 
 Serve poter aprire un file manager sull'infotainment.
 
-1. Copia `MG4Launcher-SWI69-0.7.4.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Launcher-SWI69-0.7.5.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -337,7 +340,7 @@ Il firmware MG può bloccare l'installazione normale delle app: l'opzione `-f` l
 
 1. Installa:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.7.4.apk
+   adb install -r -f MG4Launcher-SWI69-0.7.5.apk
    ```
 2. Rendilo la home predefinita:
    ```bash
@@ -419,6 +422,22 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Versioni
+
+#### 0.7.5
+Novità
+- Auto della home rifatta dal modello 3D, con i quattro cerchi (16" nero, Aero 17", Luxury 18", XPower 18") già nell'immagine. Il cerchio scelto cambia subito l'immagine e viene comunicato alle altre app MG4
+- Animazione di ricarica per ogni cerchio: si scarica il pacchetto del colore e del cerchio scelti (in Wi-Fi da solo, con i dati dell'auto dopo una conferma). Finché non c'è, si usa quello con il cerchio Aero 17" se è già presente
+- Android Auto nel riquadro mappe tramite MG4 Link: con MG4 Link installata e un telefono Android Auto collegato la mappa compare nel riquadro. Voce in Impostazioni › Media e navigazione, accesa di serie. Con CarPlay, senza MG4 Link o se MG4 Link non risponde, il riquadro mostra la musica
+- Nuova sezione Suoni: click dei comandi e suono di blocco e sblocco, entrambi spenti di serie. Il blocco delle porte viene solo letto; la voce «Blocco e sblocco» compare solo se l'auto ne comunica lo stato. Nessun suono in chiamata, il blocco e lo sblocco suonano solo ad auto ferma (contributo di lukeet332, PR #73: grazie!)
+- Gesti più fluidi: le pagine e la tendina dall'alto seguono il dito (contributo di lukeet332, PR #72: grazie!)
+- MG4 Store dentro il launcher sempre aggiornato all'ultima versione disponibile
+
+Correzioni
+- Profili di guida: un profilo automatico (accensione o telefono) non cambia ACC e TJA in marcia; il cambio arriva alla prima sosta in P, se il profilo è ancora quello attivo. Dai profili scelti a mano e dal pulsante del gruppo Guida resta immediato, mai in retromarcia
+- Tasto 360: apre solo la telecamera scelta in Impostazioni › Auto › Telecamera. Se l'app scelta non si apre compare un avviso, senza aprire la telecamera originale al suo posto
+- Retromarcia: i codici di marcia fuori da P, R, N e D non vengono più presi per una marcia; una retromarcia inserita subito dopo un'altra viene gestita come nuova; la telecamera chiusa dall'auto dopo la retromarcia non viene più contata alla retromarcia successiva; ricontrollo più affidabile quando l'auto chiude e riapre la telecamera
+- Sicurezza della telecamera: la riparazione «una volta per accensione» segue la vera accensione dell'auto e non si ripete se il launcher si riavvia
+- Stabilità: ricostruzione della home più sicura con la telecamera delle frecce attiva
 
 #### 0.7.4
 Novità
@@ -1203,7 +1222,7 @@ There are two ways to install it: from a USB stick, if you can open a file manag
 
 You need to be able to open a file manager on the infotainment.
 
-1. Copy `MG4Launcher-SWI69-0.7.4.apk` to a USB stick formatted as **FAT32** or **exFAT**.
+1. Copy `MG4Launcher-SWI69-0.7.5.apk` to a USB stick formatted as **FAT32** or **exFAT**.
 2. Plug it into the car, open the file manager and tap the APK.
 3. If Android says it cannot install apps from this source: tap **Settings**, enable
    **Allow from this source** for the file manager and go back.
@@ -1219,7 +1238,7 @@ The MG firmware may block normal app installs; the `-f` option allows it.
 
 1. Install it:
    ```bash
-   adb install -r -f MG4Launcher-SWI69-0.7.4.apk
+   adb install -r -f MG4Launcher-SWI69-0.7.5.apk
    ```
 2. Make it the default home:
    ```bash
@@ -1297,6 +1316,22 @@ Even just **€2** is a great help to keep developing and testing new versions i
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
 ### Changelog
+
+#### 0.7.5
+New
+- Home screen car redrawn from the 3D model, with the four wheel designs (black 16", Aero 17", Luxury 18", XPower 18") built into the image. The chosen wheel changes the image at once and is shared with the other MG4 apps
+- Charging animation for each wheel design: the package for the chosen colour and wheel is downloaded (automatically on Wi-Fi, after confirmation on the car's mobile data). Until it is available, the Aero 17" package is used if already present
+- Android Auto in the map panel via MG4 Link: with MG4 Link installed and an Android Auto phone connected the map appears in the panel. Option in Settings › Media and navigation, on by default. With CarPlay, without MG4 Link or if MG4 Link does not respond, the panel shows the music
+- New Sounds section: control clicks and lock/unlock sound, both off by default. The door lock is only read; the «Lock and unlock» option appears only if the car reports its state. No sounds during calls, lock and unlock play only with the car stationary (contribution by lukeet332, PR #73: thank you!)
+- Smoother gestures: pages and the top panel follow your finger (contribution by lukeet332, PR #72: thank you!)
+- MG4 Store built into the launcher always at the latest available version
+
+Fixes
+- Driving profiles: an automatic profile (ignition or phone) does not change ACC and TJA while driving; the change is applied at the first stop in P, if that profile is still active. From manually selected profiles and the Drive group button it stays immediate, never in reverse
+- 360 button: opens only the camera chosen in Settings › Car › Camera. If the chosen app does not open a notice appears, without opening the original camera instead
+- Reverse: gear codes other than P, R, N and D are no longer taken as a gear; a reverse engaged right after another is handled as a new one; a camera closed by the car after reversing is no longer counted for the next reverse; more reliable re-check when the car closes and reopens the camera
+- Camera safety: the "once per ignition" repair follows the car's real ignition and is not repeated if the launcher restarts
+- Stability: safer home screen rebuild with the indicator camera active
 
 #### 0.7.4
 New

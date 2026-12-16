@@ -68,8 +68,9 @@ public final class SettingsView extends FrameLayout {
     // Media e navigazione, Gesti, Aspetto e lingua, Sistema. Le chiavi delle preferenze non cambiano: cambia solo dove
     // stanno a schermo. In Sistema due sottomenu: "Altre opzioni di avvio ›" e "Prove e diagnostica ›".
     // 1.2.0 (punto 10): 9 sezioni, "Guida" subito dopo "Auto".
+    // 1.4.4: 10 sezioni, "Suoni" tra "Aspetto e lingua" e "Sistema".
     public static final int SEC_CAR = 0, SEC_DRIVE = 1, SEC_HOME = 2, SEC_BAR = 3, SEC_CHARGE = 4, SEC_MEDIA = 5, SEC_GESTURES = 6,
-            SEC_LOOK = 7, SEC_SYSTEM = 8;
+            SEC_LOOK = 7, SEC_SOUNDS = 8, SEC_SYSTEM = 9;
     /**
      * Sottomenu di Sistema (0 = nessuno). SUB_DIAG = "Diagnostica servizi auto", dentro Prove e diagnostica.
      * 1.2.0: SUB_PROFILE = un profilo di guida aperto, dentro Guida.
@@ -83,11 +84,11 @@ public final class SettingsView extends FrameLayout {
         section = s;
     }
     private static final int[] SEC_ICON = {R.drawable.ic_car, R.drawable.ic_steering, R.drawable.ic_home, R.drawable.ic_buttons, R.drawable.ic_bolt,
-            R.drawable.ic_music, R.drawable.ic_gesture, R.drawable.ic_palette, R.drawable.ic_gear};
+            R.drawable.ic_music, R.drawable.ic_gesture, R.drawable.ic_palette, R.drawable.ic_volume, R.drawable.ic_gear};
     private static final int[] SEC_NAME = {R.string.sec_car2, R.string.sec_drive, R.string.sec_home, R.string.sec_bar2, R.string.sec_charge,
-            R.string.sec_media, R.string.sec_gestures, R.string.sec_look2, R.string.sec_system};
+            R.string.sec_media, R.string.sec_gestures, R.string.sec_look2, R.string.sec_sounds, R.string.sec_system};
     private static final int[] SEC_SUB = {R.string.sec_car_sub3, R.string.sec_drive_sub, R.string.sec_home_sub2, R.string.sec_bar_sub3, R.string.sec_charge_sub,
-            R.string.sec_media_sub, R.string.sec_gestures_sub, R.string.sec_look_sub2, R.string.sec_system_sub2};
+            R.string.sec_media_sub, R.string.sec_gestures_sub, R.string.sec_look_sub2, R.string.sec_sounds_sub, R.string.sec_system_sub2};
     /** Spazio in alto a sinistra per la spia luci del sistema (come nella home). */
     private final int SYSTEM_LIGHT_INSET;   // SWI69: misura della spia di sistema (CarFeatures.systemLightInset)
     private static final long QUIET_CHECK_MS = 30 * 60_000L;
@@ -436,6 +437,7 @@ public final class SettingsView extends FrameLayout {
             case SEC_MEDIA: buildMedia(c, col); break;
             case SEC_GESTURES: buildGestures(c, col); break;
             case SEC_LOOK: buildLook(c, col); break;
+            case SEC_SOUNDS: buildSounds(c, col); break;
             default:
                 if (sub == SUB_LAUNCH_MORE) buildLaunchMore(c, col);
                 else if (sub == SUB_TESTS) buildTests(c, col);
@@ -455,7 +457,7 @@ public final class SettingsView extends FrameLayout {
                 prefs.setCarColorIndex(idx);
                 com.mg4.launcher.svc.CarColorShare.publish(c, Prefs.CAR_COLORS[idx]);   // 1.0.8: per le altre app MG4
                 // 1.0.4: col nuovo colore si scarica il suo pacchetto e si cancella il vecchio
-                if (prefs.chargeAnim()) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[idx], true);
+                if (prefs.chargeAnim()) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[idx], CarView.WHEEL_KEYS[prefs.wheelIndex()], true);
                 host.settingsChanged(false);
                 reshow();
             }), Ui.margins(Ui.lp(tp(72), tp(72)), 0, 0, dp(16), 0));
@@ -470,6 +472,9 @@ public final class SettingsView extends FrameLayout {
             final int idx = i;
             wr.addView(wheelThumb(c, i, i == wsel, v -> {
                 prefs.setWheelIndex(idx);
+                com.mg4.launcher.svc.CarColorShare.publishWheel(c, CarView.WHEEL_KEYS[idx]);   // 1.4.4: per le altre app MG4
+                // 1.4.4 (punto 8B): animazione di ricarica del nuovo cerchio
+                if (prefs.chargeAnim()) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], CarView.WHEEL_KEYS[idx], true);
                 host.settingsChanged(false);
                 reshow();
             }), Ui.margins(Ui.lp(tp(92), tp(92)), 0, 0, dp(18), 0));
@@ -1874,7 +1879,7 @@ public final class SettingsView extends FrameLayout {
         animCard.addView(row(c, L.s(R.string.set_charge_anim), L.s(R.string.set_charge_anim_sub),
                 toggle(c, prefs.chargeAnim(), on -> {
                     prefs.setChargeAnim(on);
-                    if (on) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], true);
+                    if (on) com.mg4.launcher.svc.ChargePack.ensure(c, Prefs.CAR_COLORS[prefs.carColorIndex()], CarView.WHEEL_KEYS[prefs.wheelIndex()], true);
                     host.settingsChanged(false);
                 }), true));
         col.addView(animCard, topFull(14));
@@ -1938,6 +1943,7 @@ public final class SettingsView extends FrameLayout {
 
     /** 0.4.8 (dalla SWI68 1.0.8, punto 4): Media e navigazione - sorgenti, navigatore predefinito, loghi radio, CarPlay/AA con dongle. */
     private void buildMedia(Context c, LinearLayout col) {
+        final boolean mg4Link = !com.mg4.launcher.Features.PROJECTION_TILE && AaTile.available(c);   // 1.4.4 (punto 4)
         // 1.2.3: titolo generale della scheda (prima ripeteva "Navigatore predefinito", che è la prima riga)
         col.addView(label(c, L.s(R.string.set_nav_audio_title)));
         LinearLayout card = card(c);
@@ -2016,11 +2022,19 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_keys_learned), wkTxt, anyKey ? button(c, L.s(R.string.btn_reset_keys), v -> {
             com.mg4.launcher.svc.WheelKeys.reset(getContext());
             reshow();
-        }) : null, !com.mg4.launcher.Features.PROJECTION_TILE));   // 0.7.4: ultima riga se la voce del riquadro è nascosta
+        }) : null, !com.mg4.launcher.Features.PROJECTION_TILE && !mg4Link));   // 0.7.4/0.7.5: ultima riga se la voce del riquadro è nascosta
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
         // 0.7.4 (come SWI68 1.4.3, punto 5): nascosta per ora (Features.PROJECTION_TILE), il codice resta
         if (com.mg4.launcher.Features.PROJECTION_TILE) buildAaPanel(c, card);
+        else if (mg4Link) {
+            // 1.4.4 (punto 4): Android Auto nel riquadro mappe solo tramite MG4 Link (visibile solo se MG4 Link c'è)
+            card.addView(row(c, L.s(R.string.aa_mg4link), L.s(R.string.aa_mg4link_sub), toggle(c, prefs.aaMg4Link(), on -> {
+                prefs.setAaMg4Link(on);
+                com.mg4.launcher.svc.Diag.put("riquadro.aa", "voce «Android Auto nel riquadro mappe (MG4 Link)» " + (on ? "accesa" : "spenta"));
+                host.settingsChanged(true);
+            }), true));
+        }
         col.addView(card, topFull(14));
         logosCards(c, col);
         // CarPlay / Android Auto: riavvio del dongle wireless che non si collega
@@ -2298,6 +2312,74 @@ public final class SettingsView extends FrameLayout {
                     host.settingsChanged(true);
                 }), true));
         col.addView(ac, topFull(14));
+    }
+
+    /** 1.4.4: click dei comandi e jingle di blocco/sblocco, con prova. Preferenze in Prefs. */
+    private void buildSounds(Context c, LinearLayout col) {
+        col.addView(label(c, L.s(R.string.snd_click_label)));
+        String click = prefs.clickStyle();
+        Flow f = new Flow(c);
+        f.addView(choice(c, L.s(R.string.snd_click_off), Prefs.CLICK_OFF.equals(click), v -> {
+            if (Prefs.CLICK_OFF.equals(prefs.clickStyle())) return;
+            prefs.setClickStyle(Prefs.CLICK_OFF);
+            com.mg4.launcher.svc.Diag.put("suoni.click", "click dei comandi spento");
+        }));
+        f.addView(choice(c, L.s(R.string.snd_click_modern), Prefs.CLICK_MODERN.equals(click), v -> {
+            if (Prefs.CLICK_MODERN.equals(prefs.clickStyle())) return;
+            prefs.setClickStyle(Prefs.CLICK_MODERN);
+            com.mg4.launcher.svc.Diag.put("suoni.click", "click dei comandi moderno");
+        }));
+        col.addView(f, topFull(14));
+
+        // SWI69 0.7.5 (punto 7): «Blocco e sblocco» solo se l'auto risponde a 0x11403800 (prova in sola lettura)
+        boolean lockOk = com.mg4.launcher.svc.DoorLock.available();
+        String jingle = lockOk ? prefs.jingleStyle() : Prefs.JINGLE_OFF;
+        if (lockOk) {
+            col.addView(label(c, L.s(R.string.snd_jingle_label)), top(28));
+            f = new Flow(c);
+            String[][] styles = {
+                    {Prefs.JINGLE_OFF, L.s(R.string.snd_jingle_off)},
+                    {Prefs.JINGLE_CHRISTMAS, L.s(R.string.snd_jingle_christmas)},
+                    {Prefs.JINGLE_MODERN, L.s(R.string.snd_jingle_modern)}
+            };
+            for (String[] st : styles) {
+                final String value = st[0];
+                f.addView(choice(c, st[1], value.equals(jingle), v -> {
+                    if (value.equals(prefs.jingleStyle())) return;
+                    prefs.setJingleStyle(value);
+                    com.mg4.launcher.svc.Diag.put("suoni.jingle", "stile " + value);
+                    reshow();   // abilita o spegne i pulsanti di prova
+                }));
+            }
+            col.addView(f, topFull(14));
+
+            LinearLayout note = card(c);
+            TextView nt = Ui.text(c, L.s(R.string.snd_note), 17, t.sub, Ui.REGULAR);
+            nt.setLineSpacing(0, 1.15f);
+            nt.setPadding(dp(26), dp(20), dp(26), dp(20));
+            note.addView(nt);
+            col.addView(note, topFull(14));
+        }
+
+        col.addView(label(c, L.s(R.string.snd_test_label)), top(28));
+        boolean jingleOff = Prefs.JINGLE_OFF.equals(jingle);
+        f = new Flow(c);
+        TextView tc = choice(c, L.s(R.string.snd_test_click), false, v -> SoundFx.previewClick());
+        SoundFx.noClick(tc);
+        f.addView(tc);
+        if (lockOk) {   // SWI69 0.7.5: prove del blocco solo se l'auto risponde
+            TextView tl = choice(c, L.s(R.string.snd_test_lock), false, v -> SoundFx.previewJingle(true));
+            SoundFx.noClick(tl);
+            tl.setEnabled(!jingleOff);
+            tl.setAlpha(jingleOff ? 0.4f : 1f);
+            f.addView(tl);
+            TextView tu = choice(c, L.s(R.string.snd_test_unlock), false, v -> SoundFx.previewJingle(false));
+            SoundFx.noClick(tu);
+            tu.setEnabled(!jingleOff);
+            tu.setAlpha(jingleOff ? 0.4f : 1f);
+            f.addView(tu);
+        }
+        col.addView(f, topFull(14));
     }
 
     private void setLang(String code) {
@@ -2669,7 +2751,7 @@ public final class SettingsView extends FrameLayout {
     /** Log impostazioni.apri: solo quando si apre una sezione o un sottomenu, mai a ogni disegno. */
     private void logOpen(int sec, int which) {
         heatReread = false;
-        String[] secs = {"Auto", "Guida", "Home", "Barra in basso", "Ricarica", "Media e navigazione", "Gesti", "Aspetto e lingua", "Sistema"};
+        String[] secs = {"Auto", "Guida", "Home", "Barra in basso", "Ricarica", "Media e navigazione", "Gesti", "Aspetto e lingua", "Suoni", "Sistema"};
         String[] subs = {"", " › Altre opzioni di avvio", " › Prove e diagnostica", " › Diagnostica servizi auto", " › profilo"};
         com.mg4.launcher.svc.Diag.put("impostazioni.apri", secs[Math.max(0, Math.min(secs.length - 1, sec))]
                 + subs[Math.max(0, Math.min(subs.length - 1, which))]);

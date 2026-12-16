@@ -45,7 +45,18 @@ public final class RetroNet {
 
     /** Da Front.noteGear: la R è appena iniziata (true) o finita (false). */
     static void gearChanged(boolean reverse) {
-        if (!reverse) return;
+        if (!reverse) {
+            // 1.4.4 (dalla SWI132 0.6.4): un ricontrollo rimasto in coda non vale per la R dopo
+            MAIN.post(() -> {
+                MAIN.removeCallbacks(RECHECK);
+                if (recheckQueued) {   // hasCallbacks è solo da Android 10
+                    recheckQueued = false;
+                    Diag.put("retro.ricontrollo", "R finita: ricontrollo in coda annullato (non vale per la R dopo)");
+                }
+            });
+            return;
+        }
+        MAIN.post(() -> recheckRounds = 0);
         shownLogged = false;
         windowsLogged = false;
         // 1.4.3 (punto 2a): MG4 Camera Mod e MG4 Vista mostrano la telecamera come FINESTRA sopra le altre: non risultano
@@ -151,13 +162,13 @@ public final class RetroNet {
      * 1.4.3 (revisione): fine della R. La sicurezza della telecamera conta la R sullo stesso thread delle letture delle
      * finestre, quindi DOPO una lettura in corso (che può vedere la telecamera di quella R anche a R appena finita).
      */
-    static void reverseEnded(long dur, java.util.Set<String> seen, String responder, int gen) {
+    static void reverseEnded(RetroLogic.Ended snap) {
         Handler hh = h;
         if (hh == null) {
-            CameraGuard.reverseEnded(dur, seen, responder, gen);
+            CameraGuard.reverseEnded(snap);
             return;
         }
-        hh.post(() -> CameraGuard.reverseEnded(dur, seen, responder, gen));
+        hh.post(() -> CameraGuard.reverseEnded(snap));
     }
 
     /** 1.4.3 (punto 3b): in R è già comparsa una telecamera (come app davanti o come finestra). */
@@ -172,6 +183,19 @@ public final class RetroNet {
      * davanti; false se l'auto ha appena chiuso la telecamera (la marcia letta è solo in ritardo): in quel caso si
      * ricontrolla dopo 2 s e, se la leva è ancora in R, il launcher si toglie allora.
      */
+    /** 1.4.4 (revisione): MainActivity.onResume con la leva NON in R: pulisce la telecamera chiusa dall'auto. */
+    public static void launcherResumedOutsideReverse() {
+        boolean cleaned;
+        synchronized (Front.LOGIC) {
+            if (Front.LOGIC.reverse() || !Front.LOGIC.lastTopCamera) return;
+        }
+        boolean inStack = cameraInStack();
+        synchronized (Front.LOGIC) {
+            cleaned = Front.LOGIC.launcherResumedOutsideReverse(inStack);
+        }
+        if (cleaned) Diag.put("retro.statoPulito", "launcher davanti dopo la R: telecamera chiusa dall'auto, stato «telecamera davanti» pulito");
+    }
+
     public static boolean shouldLeaveFront() {
         boolean inStack = cameraInStack();
         boolean leave;
@@ -180,18 +204,15 @@ public final class RetroNet {
         }
         if (!leave) {
             // ricontrollo sul thread principale (quello di «mg4-retro» può essere occupato dalle letture delle finestre)
-            recheckLeft = RECHECK_MAX;
             MAIN.removeCallbacks(RECHECK);
+            recheckRounds = 0;
+            recheckQueued = true;
             MAIN.postDelayed(RECHECK, RetroLogic.CLOSED_GRACE_MS);
         }
         return leave;
     }
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** 0.7.4: ricontrolli dopo la tolleranza (ogni 500 ms, al massimo 10). */
-    static final int RECHECK_MAX = 10;
-    static final long RECHECK_STEP_MS = 500;
-    private static int recheckLeft;
     /** Per le prove: telecamera nella pila finta (null = vera). */
     static volatile java.util.function.BooleanSupplier testCameraInStack;
 
@@ -217,20 +238,44 @@ public final class RetroNet {
     }
 
     /** 1.4.3 (punto 3): finita la tolleranza, se la leva è ancora in R e il launcher è davanti, si toglie. */
-    private static final Runnable RECHECK = RetroNet::recheck;
+    /** 1.4.4 (dalla SWI132 0.6.4): giri del ricontrollo in questa R. Solo sul thread principale. */
+    static int recheckRounds;
+    /** Un ricontrollo è in coda (solo sul thread principale). */
+    static boolean recheckQueued;
 
-    private static void recheck() {
+    private static final Runnable RECHECK = new Runnable() {
+        @Override
+        public void run() {
+            recheck(this);
+        }
+    };
+
+    private static void recheck(Runnable self) {
+        recheckQueued = false;
         // solo se il launcher è ancora davanti: altrimenti non c'è niente da togliere né da contare
         if (!Front.reverse() || !com.mg4.launcher.MainActivity.launcherInFront()) return;
         boolean leave;
+        long left;
+        boolean inStack = cameraInStack();
         synchronized (Front.LOGIC) {
-            leave = Front.LOGIC.launcherResumedInReverse(Front.uptime(), cameraInStack());
+            long now = Front.uptime();
+            leave = Front.LOGIC.launcherResumedInReverse(now, inStack);
+            long at = Math.max(Front.LOGIC.cameraGoneAt, Front.LOGIC.closedNoticeAt);
+            left = at < 0 ? 0 : at + RetroLogic.CLOSED_GRACE_MS - now;
         }
-        if (!leave) {
-            // 0.7.4 (revisione): la tolleranza si è spostata (evento arrivato dopo): si riprova finché non scade
-            if (recheckLeft-- > 0) MAIN.postDelayed(RECHECK, RECHECK_STEP_MS);
+        int act = RetroLogic.recheckAction(leave, left, recheckRounds);
+        if (act == RetroLogic.RECHECK_STOP) return;
+        if (act == RetroLogic.RECHECK_AGAIN) {
+            // la tolleranza è ripartita (nuovo «chiuse»): si ricontrolla allo scadere, al massimo 3 volte per R
+            recheckRounds++;
+            Diag.put("retro.ricontrollo", "tolleranza ripartita: nuovo ricontrollo fra " + (left + 50) + " ms (giro " + recheckRounds + "/"
+                    + RetroLogic.RECHECK_MAX + ")");
+            MAIN.removeCallbacks(self);
+            recheckQueued = true;
+            MAIN.postDelayed(self, left + 50);
             return;
         }
+        if (!leave) Diag.put("retro.ricontrollo", "tolleranza ripartita " + RetroLogic.RECHECK_MAX + " volte con la leva in R · tolto da davanti");
         boolean back = com.mg4.launcher.MainActivity.moveBackIfFront();
         Context c = app;
         if (c != null && back) launcherResumedInReverse(c, true, false);
@@ -377,6 +422,8 @@ public final class RetroNet {
         testClock = null;
         testWindows = null;
         testCameraInStack = null;
+        recheckRounds = 0;
+        recheckQueued = false;
         windowsLogged = false;
         synchronized (Front.LOGIC) {
             Front.LOGIC.reset();

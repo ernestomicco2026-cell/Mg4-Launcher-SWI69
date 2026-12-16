@@ -61,29 +61,26 @@ public final class Front {
      */
     public static void noteGear(int gear) {
         boolean was, now, ended, parked = false;
-        long dur = -1;
-        java.util.Set<String> seen = null;
-        String responder = "";
-        int gen = 0;
+        RetroLogic.Ended snap = null;
+        int bad;
         synchronized (LOGIC) {
             if (RetroLogic.validGear(gear)) {   // 0.7.3: sotto il lucchetto (tre thread)
                 parked = gear == RetroLogic.PARK && lastValidGear != RetroLogic.PARK;
                 lastValidGear = gear;
             }
+            int badBefore = LOGIC.lastBadGear;
             was = LOGIC.reverse();
             ended = LOGIC.gear(gear, uptime());
             now = LOGIC.reverse();
             // 0.7.4 (revisione, SWI69): la marcia si legge ogni 1 s, l'avviso «aperte» può arrivare prima della R letta
             if (!was && now && RetroNet.announcedOpen()) LOGIC.cameraOpenedNotice(com.mg4.launcher.ui.Cam360.ORIG_PKG, uptime());
-            if (ended) {   // 0.7.3: dati della R presi qui, prima che una R nuova li azzeri
-                dur = LOGIC.lastReverseMs();
-                seen = new java.util.HashSet<>(LOGIC.seenInReverse);
-                responder = LOGIC.responder;
-                gen = LOGIC.reverses;
-            }
+            if (ended) snap = LOGIC.ended();   // 0.7.3/1.4.4: dati della R presi qui, prima che una R nuova li azzeri
+            bad = LOGIC.lastBadGear != badBefore ? LOGIC.lastBadGear : Integer.MIN_VALUE;
         }
+        if (bad != Integer.MIN_VALUE && bad != 0 && bad != -1)
+            Diag.put("retro.marciaScartata", "codice di marcia " + bad + " fuori da 1–" + RetroLogic.MAX_GEAR + ": non conta né per iniziare né per finire una R");
         if (was != now) RetroNet.gearChanged(now);
-        if (ended) RetroNet.reverseEnded(dur, seen, responder, gen);   // 0.7.4: dopo le letture delle finestre in corso
+        if (ended) RetroNet.reverseEnded(snap);   // 1.4.3: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (parked) CameraGuard.parked("P");
     }
@@ -97,12 +94,13 @@ public final class Front {
         // SWI69: la marcia arriva dal servizio stato auto (0 tra due marce, 1 P, 2 R, 3 N, 4+ D), letta ogni 1 s da
         // VehicleEvents anche in secondo piano; poi l'ultima lettura della home. 0 e negativi = lettura non valida.
         int g = VehicleEvents.gear();
-        // 0.7.3: se il servizio ha già risposto, vale solo lui (anche uno 0 = non valida): la lettura della home non ha data
-        // e può essere vecchia di minuti (con la home in secondo piano non si aggiorna)
-        if (g != Integer.MIN_VALUE) return RetroLogic.validGear(g) ? g : Integer.MIN_VALUE;
+        if (RetroLogic.validGear(g)) return g;   // fuori da 1–MAX_GEAR = lettura non valida
+        // 1.4.4 (dalla SWI133 0.6.2 e SWI132 0.6.3): se il servizio ha già risposto (anche con un codice non valido) vale solo
+        // lui: la lettura della home può essere vecchia (ferma a R mentre la home era dietro) e farebbe ripartire una R
+        if (g != Integer.MIN_VALUE) return Integer.MIN_VALUE;
         try {
             VehicleClient v = SelfCheck.vehicle();
-            if (v != null && RetroLogic.validGear(v.last().gear)) return v.last().gear;
+            if (v != null && RetroLogic.validGear(v.last().gear)) return v.last().gear;   // SWI69: servizio stato auto
         } catch (Throwable ignored) {
         }
         return Integer.MIN_VALUE;

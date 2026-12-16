@@ -615,6 +615,7 @@ public final class VehicleClient {
         Diag.put("ricarica.comandi", "corrente " + cur + " · avvia/ferma " + ctl + " · V2L " + v2x + " · limite V2L " + dl
                 + " · unità " + distUnit);
         Diag.putQuiet("veicolo.correnteA/tensioneV", amps + " / " + volts);
+        if (props != null) DoorLock.vehicle(props, props.ready());   // 0.7.5 (SWI68 1.4.4, PR #73): sola lettura, se la proprietà c'è
     }
 
     // ---- 0.6.5 (issue #10): luci e gomme sulla figura dell'auto ----------------------------------------------------------
@@ -813,6 +814,7 @@ public final class VehicleClient {
         // 0.5.4 (porting della SWI68 1.2.3): scatola nera, solo i cambi di marcia, velocità a 10 km/h, READY, accensione
         int ign = readIgnition();
         SafetyPause.vehicle(s.gear, s.speedKmh, s.ready, ign == Integer.MIN_VALUE ? -1 : ign);
+        CameraGuard.ignition(ign == Integer.MIN_VALUE ? -1 : ign, s.ready);   // 0.7.5 (SWI68 1.4.4): accensioni vere dell'auto
         if (s.gear >= 0) VehicleEvents.setGear(s.gear);   // 0.6.9: stessa marcia per la rete di sicurezza della retromarcia
     }
 
@@ -1242,7 +1244,8 @@ public final class VehicleClient {
         if (g == GEAR_R || Front.reverse()) return "leva in R";
         float v = speedKmh();
         boolean still = !Float.isNaN(v) && v < 3f;   // velocità non letta: non si sa se è ferma (nel dubbio no)
-        if (g <= 0 && !still) return "marcia non leggibile e auto non ferma";
+        // 1.4.4 (dalla SWI133 0.6.3): marcia valida solo 1 P, 2 R, 3 N, 4..MAX_GEAR D (SWI69: 4–11); fuori conta come non leggibile
+        if (!RetroLogic.validGear(g) && !still) return "marcia non leggibile e auto non ferma";
         return null;
     }
 

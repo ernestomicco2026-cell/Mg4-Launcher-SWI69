@@ -211,8 +211,9 @@ public class RetroLogicCheck {
             L.gear(Integer.MIN_VALUE + 1, 400);
             check("letture non valide fuori dalla R: la R non parte", !L.reverse() && L.reverses == 0
                     && L.blockReason(500, false, MAPS, false, false) == null, "");
-            check("validGear: MIN_VALUE/0/negativi no, 1..MAX sì", !RetroLogic.validGear(Integer.MIN_VALUE) && !RetroLogic.validGear(0)
-                    && !RetroLogic.validGear(-1) && RetroLogic.validGear(1) && RetroLogic.validGear(Integer.MAX_VALUE), "");
+            // 1.4.4: la regola è diventata «solo 1–4» (prima ogni valore > 0)
+            check("validGear: MIN_VALUE/0/negativi/oltre 4 no, 1..4 sì", !RetroLogic.validGear(Integer.MIN_VALUE) && !RetroLogic.validGear(0)
+                    && !RetroLogic.validGear(-1) && RetroLogic.validGear(1) && RetroLogic.validGear(4) && !RetroLogic.validGear(Integer.MAX_VALUE), "");
         }
         {   // lettura non valida dopo la fine della R: non sposta i 3 s
             RetroLogic L = new RetroLogic();
@@ -320,14 +321,17 @@ public class RetroLogicCheck {
                     && L.lastReverseMs() == -1 && !L.reverse(), "");
         }
         // ---- 0.7.3 (SWI69): casi aggiunti ----
-        {   // SWI69: 4+ = D: ogni valore da 4 in su chiude la R (non solo 1 P e 3 N)
+        {   // SWI69: D va da 4 a 11: ogni D chiude la R (non solo 1 P e 3 N); 0.7.5 (1.4.4): fuori da 1–11 non è una marcia
             boolean all = true;
-            for (int g : new int[]{4, 5, 7, 11, 100}) {
+            for (int g : new int[]{4, 5, 7, 11}) {
                 RetroLogic L = new RetroLogic();
                 L.gear(RetroLogic.REVERSE, 100);
                 all &= L.gear(g, 600) && !L.reverse() && L.lastReverseMs() == 500;
             }
-            check("SWI69: D (4, 5, 7, 11, 100) chiude la R", all, "");
+            check("SWI69: D (4, 5, 7, 11) chiude la R", all, "");
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 100);
+            check("SWI69 0.7.5: codice 100 (fuori da 1–11) non chiude la R", !L.gear(100, 600) && L.reverse(), "");
         }
         {   // SWI69: R → 0 (tra due marce) → D: la R finisce solo alla D, e i 3 s si contano dalla D
             RetroLogic L = new RetroLogic();
@@ -760,6 +764,85 @@ public class RetroLogicCheck {
             check("QA: «chiuse» prima della finestra telecamera: nessuna tolleranza dopo", !L.cameraJustClosed(2100)
                     && L.launcherResumedInReverse(2100, true), "cameraJustClosed(2100)=" + L.cameraJustClosed(2100) + " (cameraTopAt "
                     + L.cameraTopAt + ", closedNoticeAt " + L.closedNoticeAt + ")");
+        }
+        // ---- 1.4.4 (punto 2): correzioni portate dalle varianti ----
+        {   // SWI133: codici di marcia fuori da 1–MAX_GEAR non sono una marcia (SWI69: D va da 4 a 11, quindi 5..11 valgono)
+            check("1.4.4/0.7.5: marce valide solo 1–" + RetroLogic.MAX_GEAR, RetroLogic.MAX_GEAR == 11 && RetroLogic.validGear(1) && RetroLogic.validGear(2)
+                    && RetroLogic.validGear(3) && RetroLogic.validGear(4) && RetroLogic.validGear(5) && RetroLogic.validGear(11)
+                    && !RetroLogic.validGear(0) && !RetroLogic.validGear(-1) && !RetroLogic.validGear(12) && !RetroLogic.validGear(99)
+                    && !RetroLogic.validGear(Integer.MIN_VALUE), "");
+            RetroLogic L = new RetroLogic();
+            L.gear(17, 100);   // SWI69: 5..11 sono marce D vere, qui un codice fuori da 1–11
+            check("1.4.4: codice 17 non fa iniziare una R", !L.reverse() && L.lastBadGear == 17, "bad " + L.lastBadGear);
+            L.gear(RetroLogic.REVERSE, 200);
+            boolean e1 = L.gear(0, 300), e2 = L.gear(19, 400), e3 = L.gear(-1, 500);
+            check("1.4.4: codici 0, 19, -1 non fanno finire la R", L.reverse() && !e1 && !e2 && !e3, "");
+            check("1.4.4: con un codice valido la R finisce (SWI69: anche D 9)", L.gear(9, 600) && !L.reverse(), "");
+        }
+        {   // SWI133: telecamera chiusa a R finita: lo stato «telecamera davanti» si pulisce (la R dopo non la conta)
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top(ORIG, true, false, false, 100);
+            L.gear(4, 1000);
+            L.launcherResumedInReverse(1500, false);
+            check("1.4.4: telecamera chiusa dopo la R: stato pulito", !L.lastTopCamera && L.cleanedAfterEnd == 1, "");
+            L.gear(RetroLogic.REVERSE, 9000);
+            check("1.4.4: la R dopo non ha una risposta finta", L.responder.isEmpty() && L.seenInReverse.isEmpty(), "responder " + L.responder);
+            check("1.4.4: nessuna tolleranza «chiusa» fuori dalla R", L.cameraGoneAt == -1, "gone " + L.cameraGoneAt);
+        }
+        {   // 1.4.4 (revisione): launcher davanti FUORI dalla R (il caso vero in auto) con la telecamera chiusa dall'auto
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top(ORIG, true, false, false, 100);
+            L.gear(4, 1000);
+            boolean kept = !L.launcherResumedOutsideReverse(true);
+            boolean cleaned = L.launcherResumedOutsideReverse(false);
+            L.gear(RetroLogic.REVERSE, 9000);
+            check("1.4.4: fuori dalla R: telecamera ancora nella pila resta, chiusa si pulisce", kept && cleaned && L.responder.isEmpty()
+                    && L.overTimes == 0, "");
+            RetroLogic M = new RetroLogic();
+            M.gear(RetroLogic.REVERSE, 0);
+            M.top(ORIG, true, false, false, 100);
+            check("1.4.4: in R la pulizia fuori dalla R non fa niente", !M.launcherResumedOutsideReverse(false) && M.lastTopCamera, "");
+        }
+        {   // senza la correzione la telecamera ancora nella pila resta davanti (nessuna pulizia sbagliata)
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top(ORIG, true, false, false, 100);
+            L.gear(4, 1000);
+            L.launcherResumedInReverse(1500, true);
+            check("1.4.4: telecamera ancora nella pila: non si pulisce", L.lastTopCamera && L.cleanedAfterEnd == 0, "");
+        }
+        {   // SWI133/SWI69: R→D→R molto veloce: la prima R si conta con i suoi dati, la seconda è una R nuova
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.top(VISTA, true, false, false, 300);
+            L.gear(4, 1000);
+            RetroLogic.Ended first = L.ended();
+            L.top(MAPS, false, false, false, 1050);
+            L.gear(RetroLogic.REVERSE, 1100);
+            RetroLogic.Ended now = L.endedNow(first);
+            check("1.4.4: R→D→R: dati della prima R conservati", now == first && first.seen.contains(VISTA) && VISTA.equals(first.responder)
+                    && first.durationMs == 1000 && L.newReverseSince(first), "seen " + first.seen + " dur " + first.durationMs);
+            check("1.4.4: R→D→R: la seconda è una R nuova", L.reverse() && L.seenInReverse.isEmpty() && L.responder.isEmpty() && L.reverses == 2, "");
+            L.gear(4, 2000);
+            check("1.4.4: R→D→R: anche la seconda finisce con le stesse regole", !L.reverse() && L.lastReverseMs() == 900, "dur " + L.lastReverseMs());
+        }
+        {   // senza R nuova valgono i dati di adesso (anche le finestre lette dopo la fine)
+            RetroLogic L = new RetroLogic();
+            L.gear(RetroLogic.REVERSE, 0);
+            L.gear(4, 1000);
+            RetroLogic.Ended snap = L.ended();
+            L.cameraWindow("com.mg4mod.view360", 1100, snap.gen, true);
+            RetroLogic.Ended now = L.endedNow(snap);
+            check("1.4.4: senza R nuova: dati di adesso (finestra letta dopo)", now != snap && now.seen.contains("com.mg4mod.view360") && !L.newReverseSince(snap), "");
+        }
+        {   // SWI132: ricontrollo dopo la tolleranza
+            check("1.4.4: ricontrollo: la regola dice di togliersi", RetroLogic.recheckAction(true, 0, 0) == RetroLogic.RECHECK_LEAVE, "");
+            check("1.4.4: ricontrollo: tolleranza ripartita, si riprova", RetroLogic.recheckAction(false, 800, 0) == RetroLogic.RECHECK_AGAIN
+                    && RetroLogic.recheckAction(false, 800, 2) == RetroLogic.RECHECK_AGAIN, "");
+            check("1.4.4: ricontrollo: dopo 3 giri ci si toglie comunque", RetroLogic.recheckAction(false, 800, 3) == RetroLogic.RECHECK_LEAVE, "");
+            check("1.4.4: ricontrollo: tolleranza finita e regola che non toglie: stop", RetroLogic.recheckAction(false, 0, 1) == RetroLogic.RECHECK_STOP, "");
         }
         System.out.println(fails == 0 ? "TUTTE OK" : fails + " PROVE NON RIUSCITE");
         System.exit(fails == 0 ? 0 : 1);

@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 0.7.4: versione CHIARA dell'icona (regola di Ernesto per tutte le app MG4): stesso disegno di ic_launcher.xml,
-     fondo E3E8F0 (iconBg del tema chiaro), simbolo 111318 (testo del tema chiaro), riga colorata uguale. Fatta con
-     lo stesso scambio dei grigi di tools/icone_giorno.py (Store 0.4.5).
-     Origine: 0.6.5: icona sul modello di MG4 Energia (res/drawable/ic_energia.xml, misure nel resoconto Energia 0.2.0):
+<!-- 0.6.5: icona sul modello di MG4 Energia (res/drawable/ic_energia.xml, misure nel resoconto Energia 0.2.0):
      riquadro 96 x 96 che riempie tutto, angoli 20, auto bianca grande al centro, riga 56 x 4 a y 86-90.
      Colori della palette MG4 notte: fondo 15171B, simbolo F2F3F5, riga 34C77B (la stessa riga della vecchia icona). -->
+<!-- 1.4.4: versione chiara, generata da tools/icona_giorno_vettoriale.py (non modificare a mano) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="96dp" android:height="96dp" android:viewportWidth="96" android:viewportHeight="96">
     <path android:fillColor="#FFE3E8F0" android:pathData="M20,0h56a20,20 0 0 1 20,20v56a20,20 0 0 1 -20,20h-56a20,20 0 0 1 -20,-20v-56a20,20 0 0 1 20,-20z" />
