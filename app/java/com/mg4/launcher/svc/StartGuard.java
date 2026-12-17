@@ -70,7 +70,7 @@ public final class StartGuard {
                 && SystemClock.elapsedRealtime() < s.getLong("homeOriginaleFinoA", 0);
     }
 
-    // --- 0.9.6: altre home (un altro launcher, es. MG4Dash) trattate come la home MG all'accensione ---
+    // --- home dell'auto da sostituire all'accensione (1.0.0: un altro launcher installato dall'utente non si sostituisce più) ---
     private static final java.util.Map<String, Boolean> homeCache = new java.util.HashMap<>();
 
     static boolean isHome(Context c, String pkg) {
@@ -80,9 +80,14 @@ public final class StartGuard {
         if (v == null) {
             v = HomeLock.isOtherHome(c, pkg);
             homeCache.put(pkg, v);
-            if (v) Diag.put("avvio.altraHome", pkg + " (trattata come la home MG)");
+            if (v) Diag.put("avvio.altraHome", pkg);
         }
         return v;
+    }
+
+    /** Solo le home dell'auto (MG): quelle installate dall'utente restano dove sono. */
+    private static boolean toReplace(Context c, String pkg) {
+        return isHome(c, pkg) && !HomeRule.thirdParty(pkg, c.getPackageName());
     }
 
     /**
@@ -167,6 +172,12 @@ public final class StartGuard {
             Diag.put("avvio.homeRipresa", "no (" + HomeMode.reason(c) + ")");
             return;
         }
+        if (HomeDefault.leaveAlone(c)) {
+            windowStart = -1;
+            String other = HomeDefault.otherChoice(c);
+            Diag.put("avvio.homeRipresa", "no (" + (other == null ? "Android chiede quale launcher usare" : "home scelta dall'utente: " + other) + ")");
+            return;
+        }
         if (windowOpen()) return;
         windowStart = SystemClock.elapsedRealtime();
         deadline = windowStart + WAIT_MG_MS;
@@ -229,7 +240,7 @@ public final class StartGuard {
             close("no (" + HomeMode.reason(c) + ")");
             return;
         }
-        if (isHome(c, pkg)) {
+        if (toReplace(c, pkg)) {
             oursSince = -1;
             if (!mgInWindow) {
                 mgInWindow = true;
@@ -251,7 +262,7 @@ public final class StartGuard {
                         Front.canTakeFront(app, "avvio (home MG da sostituire)", false, () -> {
                             retryQueued = false;
                             String t = topPackage(app);
-                            if (t != null && isHome(app, t)) onForeground(app, t);
+                            if (t != null && toReplace(app, t)) onForeground(app, t);
                         });
                     }
                     return;
@@ -292,7 +303,7 @@ public final class StartGuard {
         // 0.3.8 / 0.2.5: nel firmware la home MG ha priorità 2 e Android la sceglie sempre, anche se il launcher è
         // impostato come predefinito (succedeva su quasi tutte le auto). Si sostituisce lo stesso, come all'accensione;
         // si lascia stare solo se la home predefinita è un'altra app ancora (un altro launcher scelto dall'utente).
-        if (!ourHomeDefault && !mgHomeDefault) {
+        if (!ourHomeDefault && !mgHomeDefault || HomeDefault.leaveAlone(c)) {
             Diag.putQuiet("home.tasto", "home MG lasciata (home predefinita: altra app)");
             return;
         }

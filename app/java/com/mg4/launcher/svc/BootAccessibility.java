@@ -175,7 +175,7 @@ public final class BootAccessibility extends AccessibilityService {
         BlackBox.start(this);   // 0.5.4 (SWI68 1.2.3): scatola nera, anche prima dello sblocco (memoria device protected)
         StartGuard.markA11y();
         BottomSwipe.start(this);   // 0.5.0 (porting SWI68 1.2.0): la striscia c'è anche prima che si apra il launcher
-        CrashGuard.install(this);
+        Salvavita.avvia(this);
         watchList(this);
         if (!StartGuard.unlocked(this)) {
             Diag.put("avvio.accessibilita", "collegato prima dello sblocco: aspetto lo sblocco");
@@ -237,7 +237,10 @@ public final class BootAccessibility extends AccessibilityService {
         }
         h.postDelayed(expiry, EXPIRY_CHECK_MS);
         // 0.9.6: avvio sicuro riconfermato a ogni accensione; se la home MG non compare, si apre comunque il launcher
-        new Thread(() -> HomeLock.apply(this, "accensione"), "mg4-homelock").start();
+        new Thread(() -> {
+            HomeLock.apply(this, "accensione");
+            HomeLock.verificaAvvio(this, "servizio di accessibilità");   // 1.0.0 (punto 2b)
+        }, "mg4-homelock").start();
         // 0.4.8: telecamera originale controllata all'avvio, e retromarcia senza telecamera nel log
         OrigCamera.ensureAsync(this, "avvio");
         OrigCamera.watchReverse(this);
@@ -340,7 +343,7 @@ public final class BootAccessibility extends AccessibilityService {
     private int overlayEvents;
     private String lastOverlay = "";
 
-    /** true se la classe è un'attività del launcher (MainActivity, BootSplashActivity…), letta dal manifest una volta. */
+    /** true se la classe è un'attività del launcher (MainActivity…), letta dal manifest una volta. */
     static boolean ourActivity(Context c, CharSequence cls) {
         if (cls == null) return false;
         java.util.Set<String> a = activities;
@@ -446,6 +449,11 @@ public final class BootAccessibility extends AccessibilityService {
         long now = SystemClock.uptimeMillis();
         if (now - resolverAt < 5000) return;
         if (!HomeMode.active(this)) return;
+        if (HomeDefault.leaveAlone(this)) {   // 1.0.0: più launcher installati, sceglie l'utente
+            resolverAt = now;
+            Diag.put("home.scelta", "domanda della home lasciata all'utente");
+            return;
+        }
         boolean ours = false;
         android.view.accessibility.AccessibilityNodeInfo root = null;
         try {

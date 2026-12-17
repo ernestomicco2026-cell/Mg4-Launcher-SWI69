@@ -1107,4 +1107,8 @@
     <string name="news_v075_4" formatted="false">Gesti più fluidi: pagine e tendina dall\'alto seguono il dito.</string>
     <string name="news_v075_5" formatted="false">Profili automatici: ACC e TJA si applicano alla prima sosta in P; dai profili scelti a mano subito.</string>
     <string name="news_v075_6" formatted="false">Correzioni: retromarcia, tasto 360 e stabilità della home.</string>
+    <string name="news_v200_1" formatted="false">Corretto un possibile blocco all\'accensione quando è installato anche un altro launcher con una propria schermata di avvio.</string>
+    <string name="news_v200_2" formatted="false">Se scegli un altro launcher come schermata principale, la scelta viene rispettata. Per tornare a MG4 Launcher: Impostazioni › Sistema › Usa come home predefinita.</string>
+    <string name="news_v200_4" formatted="false">Migliorata la protezione in caso di chiusure ripetute del launcher.</string>
+    <string name="news_v200_3" formatted="false">Accensione con la retromarcia inserita: il launcher si toglie da davanti alla telecamera.</string>
 </resources>

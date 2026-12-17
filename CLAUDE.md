@@ -4,6 +4,13 @@
 - Rispondere sempre in italiano, in modo leggibile, con spiegazioni semplici.
 - Se manca qualcosa (un file, un APK da analizzare, uno strumento), fermarsi e chiedere a Ernesto. Non inventare.
 
+## Codice di altri
+- Mai usare, copiare o tradurre codice di MG4Dash (Skittle6938, GPL-3.0), nemmeno per confronto. Dalla 1.0.0 il
+  launcher non contiene più la schermata di avvio (BootSplashActivity) né il salvavita (CrashGuard) che ne derivavano.
+  Crediti e cartella `licenses/` restano.
+- Prove dalla 1.0.0: anche HomeRule e ViteBrevi, e il controllo che nel manifest ci sia una sola home non attiva prima
+  dello sblocco (`tests/test_home.py`).
+
 ## Git e GitHub
 - Niente va su GitHub (codice, APK, README, `releases/latest.json`) senza l'ok esplicito di Ernesto.
   Prima si consegna l'APK da provare, poi, solo dopo l'ok, si fa commit e push.

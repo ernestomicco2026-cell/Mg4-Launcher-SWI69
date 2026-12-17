@@ -63,7 +63,10 @@ public final class Front {
         boolean was, now, ended, parked = false;
         RetroLogic.Ended snap = null;
         int bad;
+        boolean first;
         synchronized (LOGIC) {
+            first = !gearSeen && RetroLogic.validGear(gear);
+            if (first) gearSeen = true;
             if (RetroLogic.validGear(gear)) {   // 0.7.3: sotto il lucchetto (tre thread)
                 parked = gear == RetroLogic.PARK && lastValidGear != RetroLogic.PARK;
                 lastValidGear = gear;
@@ -80,12 +83,15 @@ public final class Front {
         if (bad != Integer.MIN_VALUE && bad != 0 && bad != -1)
             Diag.put("retro.marciaScartata", "codice di marcia " + bad + " fuori da 1–" + RetroLogic.MAX_GEAR + ": non conta né per iniziare né per finire una R");
         if (was != now) RetroNet.gearChanged(now);
+        if (first && now) H.post(RetroNet::firstGearIsReverse);   // 1.0.0: accensione con la R inserita
         if (ended) RetroNet.reverseEnded(snap);   // 1.4.3: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (parked) CameraGuard.parked("P");
     }
 
     private static volatile int lastValidGear = Integer.MIN_VALUE;
+    /** 1.0.0: in questo processo è già stata letta una marcia valida (sotto il lucchetto di LOGIC). */
+    private static boolean gearSeen;
 
     /** Marcia letta adesso (avvisi del servizio, poi l'ultima lettura della home), Integer.MIN_VALUE se non si sa. */
     static int gearNow() {
@@ -284,6 +290,7 @@ public final class Front {
             LOGIC.reset();
         }
         lastValidGear = Integer.MIN_VALUE;
+        gearSeen = false;
         lastBlocked = "";
         testGear = null;
         testTop = null;

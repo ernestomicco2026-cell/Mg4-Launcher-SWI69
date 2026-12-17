@@ -1107,4 +1107,8 @@
     <string name="news_v075_4" formatted="false">Gestos más fluidos: las páginas y el panel superior siguen el dedo.</string>
     <string name="news_v075_5" formatted="false">Perfiles automáticos: ACC y TJA se aplican en la primera parada en P; los perfiles elegidos a mano, al instante.</string>
     <string name="news_v075_6" formatted="false">Correcciones: marcha atrás, botón 360 y estabilidad de la pantalla de inicio.</string>
+    <string name="news_v200_1" formatted="false">Corregido un posible bloqueo al arrancar cuando también está instalado otro launcher con su propia pantalla de inicio.</string>
+    <string name="news_v200_2" formatted="false">Si eliges otro launcher como pantalla principal, se respeta tu elección. Para volver a MG4 Launcher: Ajustes › Sistema › Usar como inicio predeterminado.</string>
+    <string name="news_v200_4" formatted="false">Mejorada la protección en caso de cierres repetidos del launcher.</string>
+    <string name="news_v200_3" formatted="false">Arranque con la marcha atrás puesta: el launcher se aparta de delante de la cámara.</string>
 </resources>
