@@ -1,7 +1,7 @@
 {
-  "version": "0.7.5",
-  "apk": "releases/MG4Launcher-SWI69-0.7.5.apk",
-  "size": 3449995,
-  "notes": "Auto della home rifatta dal modello 3D con i quattro cerchi, ognuno con la sua animazione di ricarica. Android Auto nel riquadro mappe tramite MG4 Link. Nuova sezione Suoni: click dei comandi e suono di blocco e sblocco, spenti di serie. Gesti più fluidi. Profili automatici: ACC e TJA alla prima sosta in P. Correzioni: retromarcia, tasto 360 e stabilità.",
-  "sha256": "55494df5964038c7b51c0bfeaa447879b35dabde798a2beff4a28e8a735fd90c"
+  "version": "0.7.6",
+  "apk": "releases/MG4Launcher-SWI69-0.7.6.apk",
+  "size": 3458187,
+  "notes": "Avvio: corretto un possibile blocco all'accensione quando è installato anche un altro launcher. Se scegli un altro launcher come schermata principale, la scelta viene rispettata. Migliorata la protezione in caso di chiusure ripetute del launcher.",
+  "sha256": "b08cfad3cad4144ac0549ece08aa51725fd41e7fcc7a1cdd2c397495fa7cf323"
 }

@@ -84,9 +84,96 @@ public final class HomeDefault {
             Diag.put("avvio.homePredefinita", "non riconfermata (" + HomeMode.reason(c) + ")");
             return;
         }
+        HomeRule.Action a = rule(c);
+        if (a == HomeRule.Action.LEAVE || a == HomeRule.Action.ASK) {
+            Diag.put("avvio.homePredefinita", a == HomeRule.Action.LEAVE ? "lasciata all'altro launcher scelto dall'utente ("
+                    + otherChoice(c) + ")" : "scelta lasciata all'utente (più launcher installati)");
+            return;
+        }
         String r = set(c, ours(c));
+        if (r.startsWith("ok") || r.startsWith("ripristinata")) sp(c).edit().remove(K_REQUESTED).remove(K_REQUESTED_AT).putBoolean(K_WAS_OURS, true).apply();
         if (why == null) Diag.put("avvio.homePredefinita", r);
         else if (!"ok".equals(r)) Diag.put("avvio.homePredefinita", r + " · motivo: " + why);
+    }
+
+    // --- 0.7.6: un altro launcher scelto dall'utente non si sostituisce più -------------------------------------
+    private static final String K_OTHER = "homeAltroLauncher", K_REQUESTED = "homeRichiesta", K_REQUESTED_AT = "homeRichiestaAlle",
+            K_WAS_OURS = "homeEraNostra";
+    /** 0.7.6 (revisione): la richiesta dell'utente vale 10 minuti (con la home MG accesa set() non riesce e resterebbe per sempre). */
+    static final long REQUEST_MS = 10 * 60_000L;
+
+    private static android.content.SharedPreferences sp(Context c) {
+        return c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
+    }
+
+    /** L'utente ha acceso "usa come home predefinita": la prossima volta la home si prende comunque. */
+    public static void request(Context c) {
+        sp(c).edit().putBoolean(K_REQUESTED, true).putLong(K_REQUESTED_AT, System.currentTimeMillis()).remove(K_OTHER).apply();
+    }
+
+    /** Richiesta dell'utente ancora valida (10 minuti); scaduta si toglie. */
+    private static boolean requested(Context c) {
+        android.content.SharedPreferences s = sp(c);
+        if (!s.getBoolean(K_REQUESTED, false)) return false;
+        long age = System.currentTimeMillis() - s.getLong(K_REQUESTED_AT, 0);
+        if (age >= 0 && age < REQUEST_MS) return true;
+        s.edit().remove(K_REQUESTED).remove(K_REQUESTED_AT).apply();
+        return false;
+    }
+
+    private static Intent homeIntent() {
+        return new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+    }
+
+    static String current(Context c) {
+        ResolveInfo r = c.getPackageManager().resolveActivity(homeIntent(), PackageManager.MATCH_DEFAULT_ONLY);
+        return r == null || r.activityInfo == null ? "" : r.activityInfo.packageName;
+    }
+
+    /** Launcher dell'utente installati e attivi, oltre al nostro. */
+    private static List<String> others(Context c) {
+        List<String> out = new ArrayList<>();
+        for (ResolveInfo r : c.getPackageManager().queryIntentActivities(homeIntent(), PackageManager.MATCH_DEFAULT_ONLY))
+            if (r.activityInfo != null && HomeRule.thirdParty(r.activityInfo.packageName, c.getPackageName())) out.add(r.activityInfo.packageName);
+        return out;
+    }
+
+    /** L'altro launcher che l'utente usa come home, o null. Finché la home MG è accesa vale l'ultimo visto. */
+    public static String otherChoice(Context c) {
+        try {
+            if (requested(c)) return null;
+            String cur = current(c), saved = sp(c).getString(K_OTHER, null);
+            if (HomeRule.thirdParty(cur, c.getPackageName())) {
+                if (!cur.equals(saved)) sp(c).edit().putString(K_OTHER, cur).remove(K_WAS_OURS).apply();
+                return cur;
+            }
+            if (saved == null) return null;
+            // "android" = Android chiede di nuovo: la scelta di prima non vale più
+            if (!c.getPackageName().equals(cur) && !"android".equals(cur) && others(c).contains(saved)) return saved;
+            sp(c).edit().remove(K_OTHER).apply();
+        } catch (Throwable ignored) {
+            // prima dello sblocco le preferenze non si leggono: nessuna scelta nota
+        }
+        return null;
+    }
+
+    static HomeRule.Action rule(Context c) {
+        try {
+            String cur = current(c);
+            if (c.getPackageName().equals(cur) && !sp(c).getBoolean(K_WAS_OURS, false)) sp(c).edit().putBoolean(K_WAS_OURS, true).apply();
+            // 0.7.6 (revisione): se la home era la nostra e Android torna a chiedere (scelta azzerata dall'aggiornamento o
+            // dalla home MG riaccesa e rispenta), l'utente non ha scelto niente: si riprende, non si lascia la domanda
+            boolean ask = !others(c).isEmpty() && !sp(c).getBoolean(K_WAS_OURS, false);
+            return HomeRule.decide(cur, c.getPackageName(), otherChoice(c), ask, requested(c));
+        } catch (Throwable e) {
+            return HomeRule.Action.TAKE;
+        }
+    }
+
+    /** La home è dell'utente (altro launcher scelto, o scelta ancora da fare): il launcher non si mette davanti da solo. */
+    public static boolean leaveAlone(Context c) {
+        HomeRule.Action a = rule(c);
+        return a == HomeRule.Action.LEAVE || a == HomeRule.Action.ASK;
     }
 
     /** Rende predefinita la home MG originale. */
