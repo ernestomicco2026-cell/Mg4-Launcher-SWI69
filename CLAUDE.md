@@ -8,6 +8,7 @@
 - Mai usare, copiare o tradurre codice di MG4Dash (Skittle6938, GPL-3.0), nemmeno per confronto. Dalla 1.0.0 il
   launcher non contiene più la schermata di avvio (BootSplashActivity) né il salvavita (CrashGuard) che ne derivavano.
   Crediti e cartella `licenses/` restano.
+- Licenza del launcher: GNU GPL-3.0 dalla 1.0.0 (file `LICENSE`, paragrafo nel README): non toglierli. Il codice sorgente resta pubblico.
 - Prove dalla 1.0.0: anche HomeRule e ViteBrevi, e il controllo che nel manifest ci sia una sola home non attiva prima
   dello sblocco (`tests/test_home.py`).
 
