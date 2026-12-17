@@ -1107,7 +1107,4 @@
     <string name="news_v075_4" formatted="false">Gestes plus fluides : les pages et le panneau du haut suivent le doigt.</string>
     <string name="news_v075_5" formatted="false">Profils automatiques : ACC et TJA s\'appliquent au premier arrêt en P ; les profils choisis à la main, immédiatement.</string>
     <string name="news_v075_6" formatted="false">Corrections : marche arrière, bouton 360 et stabilité de l\'accueil.</string>
-    <string name="news_v146_1" formatted="false">Correction d\'un possible blocage au démarrage lorsqu\'un autre launcher avec son propre écran de démarrage est aussi installé.</string>
-    <string name="news_v146_2" formatted="false">Si vous choisissez un autre launcher comme écran d\'accueil, votre choix est respecté. Pour revenir à MG4 Launcher : Réglages › Système › Utiliser comme accueil par défaut.</string>
-    <string name="news_v146_3" formatted="false">Protection améliorée en cas de fermetures répétées du launcher.</string>
 </resources>
