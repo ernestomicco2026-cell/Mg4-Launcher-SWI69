@@ -38,6 +38,10 @@
 
 ---
 
+> ⚠️ **IT:** per ora non tenere installati insieme MG4 Launcher e MG4Dash. Su due auto SWI69 R33 con entrambe le app lo schermo è rimasto sul logo MG dopo un'accensione a freddo. La causa probabile è la schermata di avvio presente in tutte e due: la prossima versione di MG4 Launcher la toglie.
+>
+> ⚠️ **EN:** for now, do not keep both MG4 Launcher and MG4Dash installed. On two SWI69 R33 cars with both apps, the screen stayed on the MG logo after a cold start. The likely cause is the start-up screen that both apps have: the next version of MG4 Launcher removes it.
+
 ## Schermate / Screenshots
 
 <p align="center"><img src="screenshots/MG4Launcher-SWI69-0.7.5-cerchi.png" alt="Auto della home rifatta dal modello 3D con i quattro cerchi: 16 nero, Aero 17, Luxury 18, XPower 18 (notte e giorno, simulazione) · Home screen car redrawn from the 3D model with the four wheel designs: black 16, Aero 17, Luxury 18, XPower 18 (night and day, mock-up)" width="100%"></p>
@@ -2011,3 +2015,11 @@ the Map panel shows the phone's directions and opens CarPlay / Android Auto full
 >
 > Hobby project, **not official**: not affiliated with or endorsed by MG Motor or SAIC Motor.
 > The MG / MG4 names only identify the compatible car (SWI69 infotainment). Install and use it at your own risk.
+
+---
+
+## Crediti e licenza / Credits and license
+
+**IT:** le versioni dalla 0.3.9 alla 0.7.5 contengono una schermata di avvio e un salvavita dei crash derivati da [MG4Dash](https://github.com/Skittle6938/MG4Dash) di Skittle6938, pubblicato con licenza GPL-3.0, e modificati. Quelle versioni sono coperte dalla stessa licenza: il testo è in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), i dettagli in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), i sorgenti nella cronologia di questo repository. Dalla prossima versione quel codice non ci sarà più.
+
+**EN:** versions 0.3.9 to 0.7.5 include a start-up screen and a crash safeguard derived from [MG4Dash](https://github.com/Skittle6938/MG4Dash) by Skittle6938, released under the GPL-3.0, with changes. Those versions are covered by the same license: the text is in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), the details in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), the source code in the history of this repository. The next version will no longer include that code.
