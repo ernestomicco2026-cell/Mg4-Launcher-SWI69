@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -21,6 +23,9 @@ import android.provider.Settings;
  * «immersive.navigation» («*» e l'eccezione «-com.saicmotor.launcher») e conserva tutto il resto scritto da altre app
  * (MG4 Control, MG4 Camera Mod…); spegnendo l'opzione toglie solo le parti che aveva aggiunto lui. Dopo ogni scrittura
  * il valore si rilegge e va nel log dock.sistema.
+ * <p>
+ * 1.0.1 (punto 3b, issue MG4-Energy #3): il dock resta in TUTTE le app SAIC originali installate (com.saicmotor…), non
+ * solo nel launcher originale: un'eccezione «-pacchetto» per ognuna. Si nasconde solo nelle app esterne.
  */
 public final class DockHide {
     public static final String KEY = "policy_control";
@@ -33,6 +38,8 @@ public final class DockHide {
     private static final String APPLIED = "applicato", PREV = "prima", PREV_NULL = "prima_assente";
     /** 1.4.1: parti aggiunte dal launcher («*» e l'eccezione); assenti = scritto da una versione vecchia (tutto il valore). */
     private static final String ADDED_STAR = "aggiunto_tutte", ADDED_EXC = "aggiunta_eccezione";
+    /** 1.0.1 (punto 3b): eccezioni aggiunte dal launcher, una per ogni app SAIC originale («-com.saicmotor…»). */
+    private static final String ADDED_EXCS = "aggiunte_eccezioni";
 
     private DockHide() {}
 
@@ -80,6 +87,30 @@ public final class DockHide {
         return n.contains("*") && n.contains(OUR_EXC);
     }
 
+    /** 1.0.1 (punto 3b): parti del launcher con tutte le eccezioni delle app SAIC (excs = «-pacchetto»). */
+    public static boolean ourPartsIn(String v, java.util.Collection<String> excs) {
+        java.util.List<String> n = navItems(v);
+        return n.contains("*") && n.containsAll(excs);
+    }
+
+    /**
+     * 1.0.1 (punto 3b, issue MG4-Energy #3): il dock SAIC resta in tutte le app SAIC originali installate (pacchetti
+     * com.saicmotor…, il launcher originale compreso) e si nasconde solo nelle app esterne. Eccezioni «-pacchetto» in ordine.
+     */
+    static java.util.List<String> saicExceptions(Context c) {
+        java.util.TreeSet<String> pk = new java.util.TreeSet<>();
+        pk.add(BootWatcher.MG_HOME);
+        try {
+            for (android.content.pm.ApplicationInfo ai : c.getPackageManager().getInstalledApplications(0))
+                if (ai.packageName != null && ai.packageName.startsWith("com.saicmotor")) pk.add(ai.packageName);
+        } catch (Throwable ignored) {
+            // elenco non leggibile: resta almeno il launcher originale, come prima
+        }
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String p : pk) out.add("-" + p);
+        return out;
+    }
+
     /** Rifà il valore con la voce immersive.navigation nuova (null = togliere la voce), le altre voci come sono. */
     static String withNav(String v, java.util.List<String> nav) {
         StringBuilder b = new StringBuilder();
@@ -107,6 +138,19 @@ public final class DockHide {
         return new Object[]{withNav(v, n), star, exc};
     }
 
+    /** 1.0.1: come {@link #merge(String)} con tutte le eccezioni: {valore nuovo, «*» aggiunto, eccezioni aggiunte (List)}. */
+    static Object[] merge(String v, java.util.List<String> excs) {
+        java.util.List<String> n = navItems(v);
+        boolean star = !n.contains("*");
+        if (star) n.add(0, "*");
+        java.util.List<String> added = new java.util.ArrayList<>();
+        for (String e : excs) if (!n.contains(e)) {
+            n.add(e);
+            added.add(e);
+        }
+        return new Object[]{withNav(v, n), star, added};
+    }
+
     /** Toglie solo le parti aggiunte dal launcher. */
     static String unmerge(String v, boolean star, boolean exc) {
         java.util.List<String> n = navItems(v);
@@ -115,13 +159,29 @@ public final class DockHide {
         return withNav(v, n);
     }
 
+    /** 1.0.1: toglie «*» (se nostro) e le eccezioni aggiunte dal launcher. */
+    static String unmerge(String v, boolean star, java.util.Collection<String> excs) {
+        java.util.List<String> n = navItems(v);
+        if (star) n.remove("*");
+        n.removeAll(excs);
+        return withNav(v, n);
+    }
+
+    /** Eccezioni aggiunte dal launcher (1.0.1: insieme salvato; versioni vecchie: solo quella del launcher originale). */
+    private static java.util.Set<String> ourExcs(SharedPreferences p) {
+        java.util.Set<String> s = new java.util.TreeSet<>(p.getStringSet(ADDED_EXCS, java.util.Collections.<String>emptySet()));
+        if (p.getBoolean(ADDED_EXC, false)) s.add(OUR_EXC);
+        return s;
+    }
+
     private static void apply(Context c, String why) {
         try {
             SharedPreferences p = sp(c);
             String now = read(c);
-            if (ourPartsIn(now)) {
+            java.util.List<String> excs = saicExceptions(c);
+            if (ourPartsIn(now, excs)) {
                 if (!p.getBoolean(APPLIED, false)) p.edit().putBoolean(APPLIED, true).putBoolean(ADDED_STAR, false).putBoolean(ADDED_EXC, false).commit();
-                Diag.putSettled("dock.sistema", "nascosto tranne il launcher originale (già) · " + why + " · " + show(now));
+                Diag.putSettled("dock.sistema", "nascosto solo nelle app esterne (già) · " + excs.size() + " app SAIC con il dock · " + why + " · " + show(now));
                 return;
             }
             boolean legacy = p.getBoolean(APPLIED, false) && !p.contains(ADDED_STAR);
@@ -129,16 +189,21 @@ public final class DockHide {
                 // valore di prima salvato PRIMA di scrivere (commit: sul disco subito)
                 p.edit().putString(PREV, now).putBoolean(PREV_NULL, now == null).putBoolean(APPLIED, true).commit();
             }
-            Object[] m = merge(now);
-            boolean star = (Boolean) m[1] || legacy && VALUE.equals(now), exc = (Boolean) m[2];
+            Object[] m = merge(now, excs);
+            @SuppressWarnings("unchecked") java.util.List<String> added = (java.util.List<String>) m[2];
+            boolean star = (Boolean) m[1] || legacy && VALUE.equals(now);
             // con un valore della 1.4.0 il «*» era nostro: resta nostro
             boolean ok = write(c, (String) m[0]);
             String back = read(c);
-            ok = ok && ourPartsIn(back);
-            if (ok) p.edit().putBoolean(ADDED_STAR, star || p.getBoolean(ADDED_STAR, false)).putBoolean(ADDED_EXC, exc || p.getBoolean(ADDED_EXC, false)).commit();
-            Diag.put("dock.sistema", (ok ? "nascosto su tutte le app tranne il launcher originale" : "scrittura non riuscita") + " · " + why
-                    + " · riletto: " + show(back) + " · parti nostre: " + (star ? "«*» " : "") + (exc ? "«" + OUR_EXC + "»" : "")
-                    + (star || exc ? "" : "nessuna nuova") + (legacy ? " · aggiornato dal valore della 1.4.0" : ""));
+            ok = ok && ourPartsIn(back, excs);
+            if (ok) {
+                java.util.Set<String> mine = ourExcs(p);
+                mine.addAll(added);
+                p.edit().putBoolean(ADDED_STAR, star || p.getBoolean(ADDED_STAR, false)).putStringSet(ADDED_EXCS, mine).putBoolean(ADDED_EXC, false).commit();
+            }
+            Diag.put("dock.sistema", (ok ? "nascosto solo nelle app esterne · " + excs.size() + " app SAIC con il dock" : "scrittura non riuscita") + " · " + why
+                    + " · riletto: " + show(back) + " · parti nostre nuove: " + (star ? "«*» " : "") + (added.isEmpty() ? "" : added.size() + " eccezioni")
+                    + (star || !added.isEmpty() ? "" : "nessuna") + (legacy ? " · aggiornato dal valore della 1.4.0" : ""));
             if (!ok) restore(c, "scrittura non riuscita");
         } catch (Throwable e) {
             Diag.put("dock.sistema", "errore all'accensione (" + e.getClass().getSimpleName() + "): " + why);
@@ -163,12 +228,12 @@ public final class DockHide {
                 if (VALUE.equals(now)) ok = write(c, prev);
                 note = VALUE.equals(now) ? "valore di prima: " + show(prev) : "cambiato da altri: lasciato";
             } else {
-                String want = unmerge(now, p.getBoolean(ADDED_STAR, false), p.getBoolean(ADDED_EXC, false));
+                String want = unmerge(now, p.getBoolean(ADDED_STAR, false), ourExcs(p));
                 boolean same = want == null ? now == null : want.equals(now);
                 if (!same) ok = write(c, want);
                 note = "tolte solo le parti nostre";
             }
-            if (ok) p.edit().putBoolean(APPLIED, false).remove(PREV).remove(PREV_NULL).remove(ADDED_STAR).remove(ADDED_EXC).commit();
+            if (ok) p.edit().putBoolean(APPLIED, false).remove(PREV).remove(PREV_NULL).remove(ADDED_STAR).remove(ADDED_EXC).remove(ADDED_EXCS).commit();
             Diag.put("dock.sistema", (ok ? "rimesso com'era" : "ripristino non riuscito (si riprova al prossimo avvio)")
                     + " · " + why + " · " + note + " · riletto: " + show(read(c)));
         } catch (Throwable e) {
@@ -190,8 +255,9 @@ public final class DockHide {
             now = "non leggibile";
         }
         // 1.4.1 (punto 4): si guardano solo le parti del launcher
-        return "opzione " + (on ? "accesa" : "spenta") + " · parti nostre (" + NAV + "=*," + OUR_EXC + ") "
-                + (ourPartsIn(now) ? "presenti" : "assenti") + " · " + KEY + " = " + show(now)
+        java.util.List<String> excs = saicExceptions(c);
+        return "opzione " + (on ? "accesa" : "spenta") + " · parti nostre (" + NAV + "=* e " + excs.size() + " app SAIC) "
+                + (ourPartsIn(now, excs) ? "presenti" : "assenti") + " · " + KEY + " = " + show(now)
                 + (applied(c) ? "" : " · nessuna parte scritta dal launcher");
     }
 }

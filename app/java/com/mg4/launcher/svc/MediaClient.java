@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.ComponentName;
@@ -153,6 +155,7 @@ public final class MediaClient {
         public boolean scanning;                              // ricerca stazioni in corso
         /** 0.6.7: ricerche non riuscite da quando il launcher è partito (la home mostra un avviso quando cresce). */
         public int scanFailures;
+        public long radioSid;                                 // 1.0.1 (punto 7b): SId DAB in onda (0 = non noto)
         public int radioKhz;                                  // frequenza FM in onda (per evidenziarla)
         public int deviceType;             // 0 nessuno, 1 CarPlay, 2 Android Auto
         /** 0.4.8: app che suona (sorgente "App in riproduzione"): pacchetto e nome dell'app, vuoti se nessuna. */
@@ -1195,6 +1198,7 @@ public final class MediaClient {
             s.radioUnit = d != null ? d.ensemble : "";
             s.subtitle = !artist.isEmpty() ? artist : nz(dabText);
             s.stationKey = StationLogos.key(BAND_DAB, d != null ? d.sid : 0, 0, name);
+            s.radioSid = d != null ? d.sid : 0;
             if (art != null) logos.put(s.stationKey, name, art);   // 0.6.3: anche in MG4/loghi/_stazioni se il pacchetto non ce l'ha
             s.logo = art != null ? art : logos.get(s.stationKey, name);
         } else {
@@ -2960,9 +2964,27 @@ public final class MediaClient {
     private int homeReturns, homeChanges;
     private String homeChangeLast = "";
 
+    /** 1.0.1 (punto 7b): banda, frequenza, SId e nome; il confronto lo fa StationSame (un nome nuovo non è un cambio). */
     private static String stationId(State st) {
         if (st == null || st.source != SRC_RADIO) return "";
-        return st.radioBand + ":" + (st.stationKey.isEmpty() ? st.radioFreq + " " + st.title : st.stationKey);
+        if (st.radioBand != BAND_DAB && st.radioKhz <= 0 && st.title.isEmpty()) return "";
+        if (st.radioBand == BAND_DAB && st.radioSid == 0 && st.title.isEmpty()) return "";
+        return StationSame.id(st.radioBand, st.radioKhz, st.radioSid, st.title);
+    }
+
+    /** 1.0.1 (punto 7b): chi può aver chiesto un cambio vero di stazione al ritorno nella home. */
+    private String changeAskedBy() {
+        long t = tuneAt;
+        String who = t > 0 && SystemClock.uptimeMillis() - t < 8000 ? "sintonia chiesta dal launcher " + (SystemClock.uptimeMillis() - t) / 1000 + " s prima"
+                : "nessun comando del launcher";
+        String a = lastAsk;
+        String top;
+        try {
+            top = Front.top(ctx);
+        } catch (Throwable e) {
+            top = "";
+        }
+        return who + (a.isEmpty() ? "" : " · ultima richiesta: " + a) + " · app davanti " + (top == null || top.isEmpty() ? "?" : top);
     }
 
     /** Al ritorno nella home: stazione di prima, poi la stessa dopo 3 s (quando il cambio, prima, arrivava a ~1,5 s). */
@@ -2980,9 +3002,12 @@ public final class MediaClient {
             String after = stationId(last);
             if (after.isEmpty() || homeStationBefore.isEmpty()) return;
             homeReturns++;
-            if (!after.equals(homeStationBefore)) {
+            int cmp = StationSame.compare(homeStationBefore, after);
+            if (cmp == 2) {
                 homeChanges++;
-                homeChangeLast = homeStationBefore + " → " + after;
+                homeChangeLast = homeStationBefore + " → " + after + " (" + changeAskedBy() + ")";
+            } else if (cmp == 1) {
+                Diag.put("radio.ritornoHome.aggiornamento", homeStationBefore + " → " + after + ": stessa stazione, nome o identificativo aggiornato");
             }
             Diag.put("radio.ritornoHome", homeReturns + " ritorni con la radio in onda · stazione cambiata " + homeChanges
                     + (homeChanges > 0 ? " (ultima: " + homeChangeLast + ")" : ""));

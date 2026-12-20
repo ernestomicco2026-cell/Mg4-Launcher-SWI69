@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -58,6 +60,7 @@ public final class AaConnect {
         int before = lastType;
         lastType = type;
         if (before != type) Studio.projection(type == 0 ? "telefono scollegato" : (type == 1 ? "CarPlay" : "Android Auto") + " collegato");
+        if (before != type) ProjStudy.phone(app, type);   // 1.0.1 (punto 6): solo studio
         if (type == 0) {
             if (before != 0) {
                 connectedAt = 0;
@@ -75,6 +78,7 @@ public final class AaConnect {
 
     /** Dal servizio di accessibilità: app davanti sullo schermo centrale. */
     public static void onForeground(Context c, String pkg) {
+        ProjStudy.foreground(c, pkg);   // 1.0.1 (punto 6): solo studio, riga solo se c'entra AllGo
         if (!AA_PKG.equals(pkg) && !CP_PKG.equals(pkg)) return;
         if (c != null) app = c.getApplicationContext();
         projFrontAt = SystemClock.uptimeMillis();

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -411,17 +413,7 @@ public final class Prefs {
 
     /** Elenco di id salvato come "a,b,c" (solo id noti, senza doppioni); se manca, i primi defaultN di all. */
     private java.util.List<String> idList(String key, String[] all, int defaultN, int max) {
-        java.util.List<String> out = new java.util.ArrayList<>();
-        String v = sp.getString(key, null);
-        if (v == null) {
-            for (int i = 0; i < Math.min(defaultN, all.length); i++) out.add(all[i]);
-            return out;
-        }
-        for (String p : v.split(",")) {
-            p = p.trim();
-            if (java.util.Arrays.asList(all).contains(p) && !out.contains(p) && out.size() < max) out.add(p);
-        }
-        return out;
+        return GuidaChoice.parse(sp.getString(key, null), all, defaultN, max);   // 1.0.1: regola provabile a parte
     }
 
     /** Pulsante retronebbia nella barra (acceso di default; si spegne se l'auto ha già il tasto fisico). */
@@ -778,6 +770,15 @@ public final class Prefs {
 
     public void setBigBar(boolean b) {
         sp.edit().putBoolean("barraGrande", b).apply();
+    }
+
+    /** 1.0.1 (punto 1d): «Margini ridotti» in Aspetto e lingua, spenta di serie. */
+    public boolean reducedMargins() {
+        return sp.getBoolean("marginiRidotti", false);
+    }
+
+    public void setReducedMargins(boolean b) {
+        sp.edit().putBoolean("marginiRidotti", b).apply();
     }
 
     /** 0.8.2: A/C, AUTO e ricircolo in "Clima", sedili e volante in "Comfort" (un pulsante per gruppo). */

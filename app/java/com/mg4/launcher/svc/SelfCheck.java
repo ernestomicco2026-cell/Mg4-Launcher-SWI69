@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -638,7 +640,7 @@ public final class SelfCheck {
                     now = "?";
                 }
                 // 1.4.1 (punto 4): solo le parti del launcher (prima ✗ con il valore di altre app, SWI133 9c9c392c)
-                boolean good = on ? DockHide.ourPartsIn(now) : !DockHide.applied(c);
+                boolean good = on ? DockHide.ourPartsIn(now, DockHide.saicExceptions(c)) : !DockHide.applied(c);
                 set(it, good ? OK : FAIL, DockHide.checkText(c), "");
                 break;
             }

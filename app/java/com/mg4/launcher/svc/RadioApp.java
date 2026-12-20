@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -83,6 +85,54 @@ public final class RadioApp {
         Diag.put("media.radioApp", "originale (" + why[0] + ")");
         original.run();
         return false;
+    }
+
+    private static volatile String lastTapLine = "";
+
+    /**
+     * 1.0.1 (punto 2a, SWI133 #5): tocco sul riquadro multimediale (fuori dai tasti) con la sorgente Radio attiva: apre
+     * MG4 Radio se è installata, come il tocco sull'auto apre MG4 Energia. Se non è installata, old (comportamento di
+     * prima). Mai cambiare stazione o sorgente. Riga verifica.radioTocco con l'esito.
+     * @return true se è stata aperta MG4 Radio
+     */
+    public static boolean openFromTile(Context ctx, String where, Runnable old) {
+        Context c = ctx.getApplicationContext();
+        Intent i = null;
+        String why;
+        try {
+            ApplicationInfo ai = c.getPackageManager().getApplicationInfo(PKG, 0);
+            if (!ai.enabled) why = "MG4 Radio disabilitata";
+            else {
+                i = c.getPackageManager().getLaunchIntentForPackage(PKG);
+                why = i == null ? "MG4 Radio senza schermata di avvio" : "MG4 Radio installata";
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            why = "MG4 Radio non installata";
+        }
+        String res;
+        boolean opened = false;
+        if (i != null) {
+            if (!Front.canTakeFront(c, "tocco sul riquadro della radio", true)) {
+                res = "non aperta: momento non adatto (retromarcia o telecamera)";
+            } else {
+                try {
+                    ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    res = "aperta MG4 Radio";
+                    opened = true;
+                } catch (Throwable e) {
+                    res = "apertura di MG4 Radio non riuscita (" + e.getClass().getSimpleName() + ")";
+                }
+            }
+        } else {
+            res = "comportamento di prima";
+        }
+        if (!opened && i == null && old != null) old.run();
+        String line = (opened || i == null ? "✓ " : "✗ ") + where + " · " + why + " · " + res + " · stazione e sorgente non toccate";
+        if (!line.equals(lastTapLine)) {
+            lastTapLine = line;
+            Diag.put("verifica.radioTocco", line);
+        }
+        return opened;
     }
 
     /** Testo per il Controllo funzioni; [0] = 1 attiva, 0 originale per scelta, -1 non installata. */

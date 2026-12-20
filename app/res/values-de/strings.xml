@@ -1111,4 +1111,24 @@
     <string name="news_v200_2" formatted="false">Wenn du einen anderen Launcher als Startbildschirm wählst, wird deine Wahl respektiert. Zurück zu MG4 Launcher: Einstellungen › System › Als Standard-Startseite verwenden.</string>
     <string name="news_v200_4" formatted="false">Verbesserter Schutz bei wiederholtem Beenden des Launchers.</string>
     <string name="news_v200_3" formatted="false">Start mit eingelegtem Rückwärtsgang: Der Launcher gibt die Sicht auf die Kamera frei.</string>
+    <string name="set_margins_small" formatted="false">Schmalere Ränder</string>
+    <string name="set_margins_small_sub" formatted="false">Weniger Abstand um die Felder: der Startbildschirm füllt das Display besser aus.</string>
+    <string name="set_license" formatted="false">Lizenz</string>
+    <string name="set_license_sub" formatted="false">GNU GPL-3.0 oder neuer · freie Software</string>
+    <string name="lic_copyright" formatted="false">© 2026 ernestomicco2026-cell und die Autoren der Beiträge</string>
+    <string name="lic_free" formatted="false">MG4 Launcher ist freie Software: Du kannst sie unter den Bedingungen der GNU General Public License, Version 3 oder (nach deiner Wahl) jeder späteren, veröffentlicht von der Free Software Foundation, weitergeben und verändern. Sie wird ohne jede Gewährleistung verbreitet, auch ohne die stillschweigende Gewährleistung der Marktreife oder der Eignung für einen bestimmten Zweck.</string>
+    <string name="lic_source" formatted="false">Quellcode</string>
+    <string name="lic_full" formatted="false">Vollständiger Lizenztext</string>
+    <string name="lic_full_sub" formatted="false">Auf Englisch, im Launcher enthalten: öffnet sich auch ohne Verbindung.</string>
+    <string name="lic_open" formatted="false">Öffnen</string>
+    <string name="lic_full_missing" formatted="false">Lizenztext in der App nicht gefunden.</string>
+    <string name="lic_third_title" formatted="false">Teile von Dritten</string>
+    <string name="lic_third_store" formatted="false">Eigenständiges Programm im APK, mit eigener Lizenz.</string>
+    <string name="lic_third_brands" formatted="false">Marken, Logos und Fahrzeugbilder sowie Logos der Radiosender: Sie gehören ihren Eigentümern und fallen nicht unter die Lizenz.</string>
+    <string name="lic_third_mg4dash" formatted="false">GPL-3.0-Code von 0.3.9 bis 0.7.5 enthalten, ab 1.0.0 entfernt. Text und Details im Ordner licenses/ des Quellcodes.</string>
+    <string name="news_v101_1" formatted="false">MG4-Apps zeigen tagsüber ihr helles und nachts ihr dunkles Symbol; Verknüpfungen in der Leiste sind so groß wie die anderen Symbole.</string>
+    <string name="news_v101_2" formatted="false">Neue Option Schmalere Ränder unter Einstellungen › Aussehen und Sprache.</string>
+    <string name="news_v101_3" formatted="false">Ein Tippen auf das Musikfeld bei Radio öffnet MG4 Radio, falls installiert. Radio-Favoriten scrollen, ohne versehentlich den Sender zu wechseln.</string>
+    <string name="news_v101_4" formatted="false">Ersetzt MG4 Energia die Original-App, öffnet der Launcher sie direkt.</string>
+    <string name="news_v101_5" formatted="false">Neuer Eintrag Lizenz unter Einstellungen › System sowie Stabilitätskorrekturen.</string>
 </resources>

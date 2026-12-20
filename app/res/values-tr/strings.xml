@@ -1111,4 +1111,24 @@
     <string name="news_v200_2" formatted="false">Ana ekran olarak başka bir başlatıcı seçerseniz seçiminize uyulur. MG4 Launcher\'a dönmek için: Ayarlar › Sistem › Varsayılan ana ekran olarak kullan.</string>
     <string name="news_v200_4" formatted="false">Başlatıcının art arda kapanmasına karşı koruma iyileştirildi.</string>
     <string name="news_v200_3" formatted="false">Geri vites takılıyken çalıştırma: başlatıcı kameranın önünden çekilir.</string>
+    <string name="set_margins_small" formatted="false">Dar kenar boşlukları</string>
+    <string name="set_margins_small_sub" formatted="false">Panellerin çevresinde daha az boşluk: ana ekran ekranı daha iyi doldurur.</string>
+    <string name="set_license" formatted="false">Lisans</string>
+    <string name="set_license_sub" formatted="false">GNU GPL-3.0 veya sonrası · özgür yazılım</string>
+    <string name="lic_copyright" formatted="false">© 2026 ernestomicco2026-cell ve katkı sahipleri</string>
+    <string name="lic_free" formatted="false">MG4 Launcher özgür yazılımdır: Free Software Foundation tarafından yayımlanan GNU General Public License sürüm 3 veya (tercihinize göre) sonraki bir sürümün koşullarına göre yeniden dağıtabilir ve değiştirebilirsiniz. Hiçbir garanti olmadan, satılabilirlik veya belirli bir amaca uygunluk gibi örtük garantiler de olmadan dağıtılır.</string>
+    <string name="lic_source" formatted="false">Kaynak kodu</string>
+    <string name="lic_full" formatted="false">Lisansın tam metni</string>
+    <string name="lic_full_sub" formatted="false">İngilizce, başlatıcıya dahil: bağlantı olmadan da açılır.</string>
+    <string name="lic_open" formatted="false">Aç</string>
+    <string name="lic_full_missing" formatted="false">Lisans metni uygulamada bulunamadı.</string>
+    <string name="lic_third_title" formatted="false">Üçüncü taraf bileşenler</string>
+    <string name="lic_third_store" formatted="false">APK\'ya dahil ayrı bir program, kendi lisansıyla.</string>
+    <string name="lic_third_brands" formatted="false">Markalar, logolar, araç görselleri ve radyo istasyonu logoları: sahiplerine aittir ve lisans kapsamında değildir.</string>
+    <string name="lic_third_mg4dash" formatted="false">0.3.9\'dan 0.7.5\'e kadar bulunan GPL-3.0 kodu, 1.0.0\'da kaldırıldı. Metin ve ayrıntılar kaynak kodundaki licenses/ klasöründe.</string>
+    <string name="news_v101_1" formatted="false">MG4 uygulamaları gündüz açık, gece koyu simgelerini gösterir; çubuktaki kısayollar diğer simgelerle aynı boyuttadır.</string>
+    <string name="news_v101_2" formatted="false">Ayarlar › Görünüm ve dil bölümünde yeni Dar kenar boşlukları seçeneği.</string>
+    <string name="news_v101_3" formatted="false">Radyo açıkken müzik paneline dokunmak, yüklüyse MG4 Radio\'yu açar. Radyo favorileri yanlışlıkla istasyon değiştirmeden kayar.</string>
+    <string name="news_v101_4" formatted="false">MG4 Energia orijinal uygulamanın yerini alıyorsa başlatıcı onu doğrudan açar.</string>
+    <string name="news_v101_5" formatted="false">Ayarlar › Sistem\'de yeni Lisans girişi ve kararlılık düzeltmeleri.</string>
 </resources>

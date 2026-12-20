@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -98,6 +100,18 @@ public final class Ui {
         f.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
         f.setClickable(true);
         f.setOnClickListener(click);
+        return f;
+    }
+
+    /**
+     * 1.0.1 (punto 8): TASTO GRANDE delle schermate principali (riquadro 72×72, angoli 22, fondo chip, icona 40×40
+     * colore sub). Il TASTO PICCOLO resta {@link #iconButton} a cerchio 64 con icona 30 colore text.
+     */
+    public static final int BIG_KEY = 72, BIG_KEY_ICON = 40, BIG_KEY_RADIUS = 22;
+
+    public static FrameLayout bigKey(Context c, Theme t, int res, String description, String where, View.OnClickListener click) {
+        FrameLayout f = iconButton(c, t, res, t.sub, t.chip, BIG_KEY, BIG_KEY_ICON, BIG_KEY_RADIUS, description, click);
+        f.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> KeyCheck.note(where, r - l, b - tp, dp(c, Math.round(BIG_KEY * K))));
         return f;
     }
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -247,38 +249,29 @@ public final class Front {
                 out.append(l).append('\n');
                 kept++;
             }
-            out.append(t).append('|').append(cam);
+            out.append(RetroCount.line(t, cam, version(c)));   // 1.0.1 (punto 7a): con la versione
             sp.edit().putString(K_OVER, out.toString()).apply();
             Diag.put("front.sopraTelecamera", "launcher davanti sopra " + cam + " in retromarcia (" + (kept + 1) + " volte in 7 giorni)");
         } catch (Throwable ignored) {
         }
     }
 
-    /** controllo.retroAvvio: [ok, testo]. */
+    /** controllo.retroAvvio: [ok, testo]. 1.0.1 (punto 7a): ✗ solo per la versione installata (RetroCount). */
     public static Object[] checkOverCamera(Context c) {
         try {
             android.content.SharedPreferences sp = c.getApplicationContext().getSharedPreferences("mg4launcher", Context.MODE_PRIVATE);
-            long t = now();
-            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.ITALY);
-            StringBuilder bad = new StringBuilder();
-            int n = 0;
-            for (String l : sp.getString(K_OVER, "").split("\n")) {
-                int bar = l.indexOf('|');
-                if (bar <= 0) continue;
-                long at;
-                try {
-                    at = Long.parseLong(l.substring(0, bar));
-                } catch (NumberFormatException e) {
-                    continue;
-                }
-                if (t - at > WEEK_MS) continue;
-                n++;
-                bad.append(bad.length() == 0 ? "" : ", ").append(f.format(new java.util.Date(at))).append(' ').append(l.substring(bar + 1));
-            }
-            if (n == 0) return new Object[]{true, "nell'ultima settimana il launcher non è mai venuto davanti sopra una telecamera"};
-            return new Object[]{false, n + " volte sopra una telecamera in retromarcia nell'ultima settimana: " + bad};
+            return RetroCount.check(sp.getString(K_OVER, ""), now(), version(c), null);
         } catch (Throwable e) {
             return new Object[]{true, "non letto (" + e.getClass().getSimpleName() + ")"};
+        }
+    }
+
+    /** Versione installata del launcher (per il conto per versione). */
+    static String version(Context c) {
+        try {
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+        } catch (Throwable e) {
+            return "?";
         }
     }
 

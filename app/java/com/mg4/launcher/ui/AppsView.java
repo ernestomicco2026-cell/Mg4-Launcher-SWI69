@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.Context;
@@ -72,8 +74,8 @@ public final class AppsView extends LinearLayout {
         editBtn.setOnClickListener(v -> setEditing(!editing));
         head.addView(editBtn, Ui.margins(Ui.lp(-2, dp(60)), 0, 0, dp(12), 0));
         // 0.7.0 (SWI68 1.3.9) (punto 6): ingranaggio del modello MG4 (cerchio 64 dp, icona 30 dp, sfondo chip), uguale alla X delle impostazioni
-        head.addView(Ui.iconButton(c, t, R.drawable.ic_gear, t.text, t.chip, 64, 30, 32, L.s(R.string.settings_desc),
-                v -> host.openSettings()));
+        // 1.0.1 (punto 8): TASTO GRANDE (72, angoli 22, ic_gear 40 colore sub), stessa posizione
+        head.addView(Ui.bigKey(c, t, R.drawable.ic_gear, L.s(R.string.settings_desc), "rotella dell'elenco app", v -> host.openSettings()));
         addView(head);
 
         ScrollView sv = new ScrollView(c);
@@ -203,6 +205,12 @@ public final class AppsView extends LinearLayout {
                     host.closeApps();
                     return;
                 }
+                // 1.0.1 (punto 3a): anche dall'elenco delle app l'Energia originale apre MG4 Energia quando la sostituisce
+                if (com.mg4.launcher.svc.EnergiaApp.isOriginal(app.packageName)) {
+                    com.mg4.launcher.svc.EnergiaApp.open(getContext(), "elenco app", () -> catalog.launch(app));
+                    host.closeApps();
+                    return;
+                }
                 if (catalog.launch(app)) host.closeApps();
             });
             // 1.0.4 (issue #26): pressione lunga → Disinstalla, solo per le app installate dall'utente
@@ -233,8 +241,8 @@ public final class AppsView extends LinearLayout {
             box.addView(iv, new FrameLayout.LayoutParams(dp(40 * k), dp(40 * k), Gravity.CENTER));
             // icona ridisegnata in background (può richiedere qualche millisecondo per app)
             new Thread(() -> {
-                Drawable d = catalog.originalIcon(app);
-                Bitmap b = IconStyler.style(app.packageName + "/" + app.label, d, fg);
+                Drawable d = catalog.originalIcon(app, t.day);   // 1.0.1 (punto 1a): app MG4 con l'icona del tema
+                Bitmap b = IconStyler.style(app.packageName + "/" + app.label + (MgIcon.mg4(app.packageName) ? (t.day ? "#g" : "#n") : ""), d, fg);
                 boolean glyph = IconStyler.isGlyph(b);
                 main.post(() -> {
                     iv.setImageBitmap(b);

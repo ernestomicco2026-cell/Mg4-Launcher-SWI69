@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher;
 
 import android.app.Activity;
@@ -556,6 +558,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.1":
+                return new int[]{R.string.news_v101_1, R.string.news_v101_2, R.string.news_v101_3, R.string.news_v101_4, R.string.news_v101_5};
             case "1.0.0":
                 return new int[]{R.string.news_v200_1, R.string.news_v200_2, R.string.news_v200_3, R.string.news_v200_4};
             case "0.7.5":
@@ -912,6 +916,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         Ui.K = prefs.uiScaleFactor();
         root.setBackgroundColor(theme.bg);
         com.mg4.launcher.ui.AppIcon.verify(this, theme.day);   // 0.7.4: icona chiara e scura (verifica.icona)
+        com.mg4.launcher.ui.MgIcon.reset();   // 1.0.1: le icone delle app MG4 si ricaricano col tema nuovo (verifica.icone)
         // 1.4.3 (punto 1): prima si chiudono i riquadri e si staccano le TextureView, poi si toglie il resto
         com.mg4.launcher.ui.TextureSafe.detachAll(root, "home ricostruita");
         root.removeAllViews();
@@ -1142,19 +1147,27 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             com.mg4.launcher.svc.RadioApp.open(this, () -> catalog.launchComponent(pkg, cls));
             return;
         }
+        // 1.0.1 (punto 3a): anche tasti e menu aprono MG4 Energia direttamente quando sostituisce l'originale
+        if (com.mg4.launcher.svc.EnergiaApp.isOriginal(pkg)) {
+            com.mg4.launcher.svc.EnergiaApp.open(this, "tasto o menu", () -> catalog.launchComponent(pkg, cls));
+            return;
+        }
         catalog.launchComponent(pkg, cls);
     }
 
     /** App Energia SWI69 (ricarica, scarica V2L, consumi): non ha schede apribili dall'esterno, si apre la principale. */
     @Override
     public void openEnergy(String module) {
-        Intent i = catalog.resolveLaunch(com.mg4.launcher.apps.MgApps.ENERGY_PKG, com.mg4.launcher.apps.MgApps.ENERGY_CLS);
-        if (i == null) return;
-        try {
-            startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            com.mg4.launcher.svc.Diag.error("energia " + module, e.toString());
-        }
+        // 1.0.1 (punto 3a): MG4 Energia direttamente, se sostituisce l'originale (niente schermata SAIC per un attimo)
+        com.mg4.launcher.svc.EnergiaApp.open(this, "riquadro dell'auto (" + module + ")", () -> {
+            Intent i = catalog.resolveLaunch(com.mg4.launcher.apps.MgApps.ENERGY_PKG, com.mg4.launcher.apps.MgApps.ENERGY_CLS);
+            if (i == null) return;
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) {
+                com.mg4.launcher.svc.Diag.error("energia " + module, e.toString());
+            }
+        });
     }
 
     /**

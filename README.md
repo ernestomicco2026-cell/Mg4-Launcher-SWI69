@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-1.0.0.apk"><img alt="Scarica / Download 1.0.0" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-1.0.1.apk"><img alt="Scarica / Download 1.0.1" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.1-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -53,6 +53,12 @@
 <sub><b>Tendina dall'alto</b> · <i>Top panel</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-0.7.3-temi.png" alt="Temi stagionali" width="100%"><br>
 <sub><b>Temi stagionali</b> · <i>Seasonal themes</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-1.0.1-margini.png" alt="Margini normali e ridotti" width="100%"><br>
+<sub><b>Margini normali e ridotti</b> · <i>Normal and reduced margins</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-1.0.1-licenza.png" alt="Licenza" width="100%"><br>
+<sub><b>Licenza</b> · <i>License</i></sub></td>
 </tr>
 </table>
 
@@ -112,7 +118,7 @@ Le impostazioni si aprono tenendo premuta l'auto.
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI69-1.0.0.apk
+adb install -r -f MG4Launcher-SWI69-1.0.1.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -156,13 +162,22 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.0
+#### 1.0.1
+Novità
+- Icone col tema: le app MG4 mostrano di giorno la loro icona chiara e di notte quella scura, e cambiano subito al cambio di tema. Le icone delle app di altri autori restano come sono
+- Margini ridotti: nuova opzione in Impostazioni › Aspetto e lingua, spenta di serie. La home riempie meglio lo schermo, senza riquadri tagliati o sovrapposti
+- Menu Guida: scegli quali tasti mostrare e in che ordine in Impostazioni › Guida (di serie come prima)
+- Radio: un tocco sul riquadro della musica, fuori dai pulsanti, apre MG4 Radio se è installata; stazione e sorgente non cambiano
+- MG4 Energia: se sostituisce l'app originale, il launcher la apre direttamente dal riquadro dell'auto, dai tasti e dal menu
+- Licenza: nuova voce in Impostazioni › Sistema, con il testo completo della GPL-3.0 leggibile anche senza rete
+
 Correzioni
-- Avvio: tolta la schermata di attesa dei primi secondi. Derivava da MG4Dash e, con entrambe le app installate, può essere la causa del blocco sul logo MG segnalato da due auto. Nei primi secondi ora si vede la schermata di attesa di Android
-- Altri launcher: se scegli un altro launcher come home, MG4 Launcher non si rimette al suo posto. Quando ne installi uno nuovo, la domanda di Android su quale usare resta a te. Per tornare a MG4 Launcher: Impostazioni › Sistema › *Usa come home predefinita*
-- Accensione con la retromarcia inserita: se il launcher si apre prima che la marcia sia letta, si toglie da davanti alla telecamera
-- Avvio sicuro: la schermata della home MG si disattiva solo se Android ha la sua schermata di attesa; altrimenti resta attiva
-- Salvavita riscritto: se il launcher si chiude più volte di fila appena aperto, la home MG si riattiva da sola
+- Barra: le scorciatoie delle app hanno la stessa misura delle altre icone; con la barra grande la scorciatoia della Radio resta
+- Preferiti della radio: scorrono col dito senza far partire una stazione per errore
+- Barra laterale SAIC: nascosta solo nelle app esterne, resta nelle app originali
+- Rotelle delle impostazioni nella tendina e nell'elenco app più grandi, come nelle altre app MG4
+- Telecamera delle frecce: lettura della leva riscritta da capo (idea di lukeet332)
+- Controllo funzioni più preciso: retromarcia contata per versione, cambio di nome della stazione non più segnato come cambio di stazione, verifica dell'avvio ripetuta dopo la prima configurazione di Android
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -198,7 +213,7 @@ Press and hold the car to open the settings.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI69-1.0.0.apk
+adb install -r -f MG4Launcher-SWI69-1.0.1.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -242,13 +257,22 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.0
+#### 1.0.1
+New
+- Themed icons: MG4 apps show their light icon by day and their dark icon at night, and switch straight away when the theme changes. Icons of apps by other authors stay as they are
+- Reduced margins: new option in Settings › Look and language, off by default. The home screen fills the display better, with no cut or overlapping panels
+- Driving menu: choose which buttons to show and in which order in Settings › Driving (same as before by default)
+- Radio: tapping the music panel, outside the buttons, opens MG4 Radio if installed; station and source do not change
+- MG4 Energia: if it replaces the original app, the launcher opens it directly from the car panel, the buttons and the menu
+- License: new entry in Settings › System, with the full GPL-3.0 text readable without a connection
+
 Fixes
-- Start-up: the waiting screen of the first seconds has been removed. It was derived from MG4Dash and, with both apps installed, it may be the cause of the freeze on the MG logo reported on two cars. Android's own waiting screen is now shown during the first seconds
-- Other launchers: if you choose another launcher as home, MG4 Launcher does not take its place back. When you install a new one, Android's question about which one to use is left to you. To go back to MG4 Launcher: Settings › System › *Use as default home*
-- Starting with reverse engaged: if the launcher opens before the gear is read, it moves away from in front of the camera
-- Reliable start: the MG home screen is turned off only if Android has its own waiting screen; otherwise it stays on
-- Crash safeguard rewritten: if the launcher closes several times in a row right after opening, the MG home turns back on by itself
+- Bar: app shortcuts are the same size as the other icons; with the large bar the Radio shortcut stays
+- Radio favourites: they scroll with your finger without starting a station by mistake
+- SAIC side bar: hidden only in external apps, it stays in the original apps
+- Settings gears in the top panel and in the app list are larger, as in the other MG4 apps
+- Indicator camera: lever reading rewritten from scratch (idea by lukeet332)
+- More precise function check: reverse counted per version, a station name change no longer counted as a station change, start-up check repeated after Android's first setup
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -263,9 +287,9 @@ Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Crediti e licenza / Credits and license
 
-**IT:** MG4 Launcher è software libero: dalla versione 1.0.0 il codice è pubblicato con licenza [GNU GPL-3.0](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Copyright © 2026 Ernesto Micco e gli autori dei contributi. La licenza non riguarda marchi, loghi e materiali di terzi (MG, SAIC, emittenti radio), che restano dei rispettivi proprietari, né MG4 Store incluso nell'APK, che è un programma separato.
+**IT:** MG4 Launcher è software libero: dalla versione 1.0.0 il codice è pubblicato con licenza [GNU GPL-3.0 o successive (GPL-3.0-or-later)](LICENSE). Puoi usarlo, studiarlo, modificarlo e ridistribuirlo, a condizione di mantenere la stessa licenza, i crediti e il codice sorgente pubblico. È fornito senza alcuna garanzia. Il testo completo è anche nel launcher, in Impostazioni › Sistema › Licenza. Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi. La licenza non riguarda marchi, loghi e materiali di terzi (MG, SAIC, emittenti radio), che restano dei rispettivi proprietari, né MG4 Store incluso nell'APK, che è un programma separato.
 
-**EN:** MG4 Launcher is free software: from version 1.0.0 on, the code is released under the [GNU GPL-3.0](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. Copyright © 2026 Ernesto Micco and the authors of the contributions. The license does not cover third-party trademarks, logos and materials (MG, SAIC, radio stations), which belong to their owners, nor the MG4 Store bundled in the APK, which is a separate program.
+**EN:** MG4 Launcher is free software: from version 1.0.0 on, the code is released under the [GNU GPL-3.0 or later (GPL-3.0-or-later)](LICENSE) license. You may use, study, modify and redistribute it, provided you keep the same license, the credits and the source code public. It comes with no warranty. The full text is also in the launcher, in Settings › System › License. Copyright © 2026 ernestomicco2026-cell and the authors of the contributions. The license does not cover third-party trademarks, logos and materials (MG, SAIC, radio stations), which belong to their owners, nor the MG4 Store bundled in the APK, which is a separate program.
 
 **IT:** Le versioni dalla 0.3.9 alla 0.7.5 contengono una schermata di avvio e un salvavita dei crash derivati da [MG4Dash](https://github.com/Skittle6938/MG4Dash) di Skittle6938, pubblicato con licenza GPL-3.0, e modificati. Quelle versioni sono coperte dalla stessa licenza: il testo è in [`licenses/GPL-3.0.txt`](licenses/GPL-3.0.txt), i dettagli in [`licenses/MG4Dash.md`](licenses/MG4Dash.md), i sorgenti nella cronologia di questo repository. Dalla 1.0.0 quel codice non c'è più.
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.content.ComponentName;
@@ -20,7 +22,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import com.mg4.launcher.svc.Diag;
-import com.mg4.launcher.svc.LampEvents;
+import com.mg4.launcher.svc.TurnLever;
 import com.mg4.launcher.svc.TurnSignal;
 
 import java.util.concurrent.ExecutorService;
@@ -393,7 +395,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         link.setWanted(true);
         lastEventAt = 0;
         ui.post(poll);
-        LampEvents.start(app, this::onLampEvent);
+        TurnLever.listen(app, this::onLampEvent);
     }
 
     /** Riquadro non più visibile: si stacca, si chiude il collegamento e si ridà tutto al riquadro. */
@@ -402,7 +404,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         started = false;
         quietUntil = 0;
         lastEventAt = 0;
-        LampEvents.stop();
+        TurnLever.quit();
         releaseIndication(true);
         ui.removeCallbacks(poll);
         ui.removeCallbacks(watch);
@@ -428,12 +430,12 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
                 ui.postDelayed(this, nextPollMs());
                 return;
             }
-            // 0.6.8 (PR #61 di lukeet332, come SWI68 1.3.7): con il callback CarLampManager gli eventi arrivano subito;
+            // 0.6.8, idea di lukeet332 (PR #61); 1.0.1: TurnLever scritta da capo. Con l'avviso CarLampManager gli eventi arrivano subito;
             // il polling resta solo come riserva e come controllo periodico se un evento va perso.
-            int lever = (LampEvents.active() && now - lastEventAt < 1500) ? signal : TurnSignal.read();
+            int lever = (TurnLever.live() && now - lastEventAt < 1500) ? signal : TurnSignal.read();
             lastLever = lever;   // 0.6.5: la figura dell'auto la riusa in marcia (nessuna lettura in più)
             lastLeverAt = now;
-            Diag.putQuiet("indicatore.leva", lever + " · " + (LampEvents.active() ? "eventi CarLampManager" : TurnSignal.source()));   // 1.2.2: solo valore, niente riga a ogni giro (0.5.3: con la fonte)
+            Diag.putQuiet("indicatore.leva", lever + " · " + (TurnLever.live() ? "eventi CarLampManager" : TurnSignal.source()));   // 1.2.2: solo valore, niente riga a ogni giro (0.5.3: con la fonte)
             if (lever != signal) {
                 signal = lever;
                 try {
@@ -453,10 +455,10 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     };
 
     private long nextPollMs() {
-        return LampEvents.active() ? 1000 : POLL_MS;
+        return TurnLever.live() ? 1000 : POLL_MS;
     }
 
-    /** 0.6.8 (PR #61): evento dal CarLampManager: il più recente vince e non passa dal polling. */
+    /** Evento dal CarLampManager (TurnLever): il più recente vince e non passa dal polling. */
     private void onLampEvent(int value) {
         if (!started) return;
         long now = SystemClock.elapsedRealtime();

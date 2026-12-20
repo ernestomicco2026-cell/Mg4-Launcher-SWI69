@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.ui;
 
 import android.animation.ValueAnimator;
@@ -156,11 +158,34 @@ public final class Pager extends ViewGroup {
 
     private boolean startDrag(MotionEvent e) {
         float dx = e.getX() - downX, dy = e.getY() - downY;
+        // 1.0.1 (punto 2b, SWI133 #5): se sotto il dito c'è una riga che scorre in orizzontale (preferiti della radio,
+        // scorciatoie) e può ancora scorrere in quella direzione, il gesto è suo: le pagine non si spostano
+        if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy) && childScrolls(this, (int) Math.signum(-dx), (int) downX, (int) downY)) return false;
         if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
             dragging = true;
             layers(true);
             getParent().requestDisallowInterceptTouchEvent(true);
             return true;
+        }
+        return false;
+    }
+
+    /**
+     * 1.0.1: c'è, nel punto (x, y) di group, una vista che può scorrere in orizzontale nella direzione dir (1 = verso
+     * destra del contenuto, -1 = verso sinistra)? Si cerca dalla vista più in alto, come fa Android con i figli.
+     */
+    static boolean childScrolls(android.view.ViewGroup group, int dir, int x, int y) {
+        if (dir == 0) return false;
+        for (int i = group.getChildCount() - 1; i >= 0; i--) {
+            android.view.View ch = group.getChildAt(i);
+            if (ch.getVisibility() != VISIBLE) continue;
+            int cx = x + group.getScrollX() - ch.getLeft(), cy = y + group.getScrollY() - ch.getTop();
+            float tx = ch.getTranslationX(), ty = ch.getTranslationY();
+            cx -= Math.round(tx);
+            cy -= Math.round(ty);
+            if (cx < 0 || cy < 0 || cx >= ch.getWidth() || cy >= ch.getHeight()) continue;
+            if (ch.canScrollHorizontally(dir)) return true;
+            if (ch instanceof android.view.ViewGroup && childScrolls((android.view.ViewGroup) ch, dir, cx, cy)) return true;
         }
         return false;
     }

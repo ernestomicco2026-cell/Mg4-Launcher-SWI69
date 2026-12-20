@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.Context;
@@ -955,6 +957,7 @@ public final class VehicleClient {
         Diag.putQuiet("luci.fari", "anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight + " · interruttore " + s.lightSwitch
                 + (lampStateOk ? " (servizio luci)" : " (CarService)"));
         readFigure(s);
+        readStudy();   // 1.0.1 (punto 4b): abbaglianti automatici e cartelli, solo letture per lo studio
         try {
             readAssist(s, android.os.SystemClock.uptimeMillis());
         } catch (Exception e) {
@@ -1511,6 +1514,62 @@ public final class VehicleClient {
 
     private int frontFogConfig = Integer.MIN_VALUE;
     private boolean lampStateOk = true;
+
+    // ---- 1.0.1 (punto 4b, SWI68 #76): SOLO STUDIO, nessun comando -----------------------------------------------------
+    /**
+     * Fonti trovate nel firmware R45 (VehicleSettings_eh32_ll, pagine eh32euuk EhLightFragment ed EhMgPilotFragment):
+     * abbaglianti automatici = servizio luci ICarLampService getHighBeamState (5; setHighBeamState 4, avviso
+     * onHighBeamStateChanged), 1 = acceso; riconoscimento dei cartelli = ICarVehicleSettingService getSLIFWarningState
+     * (53; set 52, avviso onSLIFWarningState), senso che dipende dal modello dell'auto (modello 83: 1 acceso; gli altri:
+     * 0 acceso); in più getTsrStatus (141), che sull'EH32 l'app originale non mostra. Nessun limite di marcia
+     * nell'app originale (l'interruttore si tocca sempre). Si legge all'avvio e ogni 10 s; log solo quando cambia.
+     */
+    private static final int LAMP_GET_IHC = 5, VS_GET_SLIF = 53, VS_GET_TSR = 141;
+    private long studyAt;
+    private String studyBeamLog = "", studySignLog = "";
+
+    private void readStudy() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (studyAt != 0 && now - studyAt < 10_000) return;
+        studyAt = now;
+        int beam = Integer.MIN_VALUE, slif = Integer.MIN_VALUE, tsr = Integer.MIN_VALUE;
+        String beamErr = null, signErr = null;
+        try {
+            IBinder l = sub(BIND_LAMP);
+            if (l != null) beam = Rpc.callInt(l, LAMP, LAMP_GET_IHC);
+            else beamErr = "servizio luci non collegato";
+        } catch (Exception e) {
+            beamErr = e.getClass().getSimpleName();
+        }
+        try {
+            IBinder v = sub(BIND_VS);
+            if (v != null) {
+                slif = Rpc.callInt(v, VS, VS_GET_SLIF);
+                try {
+                    tsr = Rpc.callInt(v, VS, VS_GET_TSR);
+                } catch (Exception ignored) {
+                    // codice non presente su questa versione: resta «non letto»
+                }
+            } else signErr = "servizio impostazioni non collegato";
+        } catch (Exception e) {
+            signErr = e.getClass().getSimpleName();
+        }
+        String b = "fonte ICarLampService.getHighBeamState (servizio 13, codice 5; app originale: EhLightFragment) · "
+                + (beamErr != null ? "non letto: " + beamErr : "valore " + beam + (beam == 1 ? " = acceso" : beam >= 0 ? " = spento" : ""))
+                + " · in marcia: l'app originale non pone limiti · solo lettura";
+        String g = "fonte ICarVehicleSettingService.getSLIFWarningState (servizio 8, codice 53; app originale: EhMgPilotFragment) · "
+                + (signErr != null ? "non letto: " + signErr : "valore " + slif + " · modello auto " + q(carModel)
+                + (carModel == 83 ? (slif == 1 ? " = acceso" : " = spento") : carModel != Integer.MIN_VALUE ? (slif == 0 ? " = acceso (0 acceso su questo modello)" : " = spento") : " (senso da confermare col modello)"))
+                + " · getTsrStatus (141) " + (tsr == Integer.MIN_VALUE ? "non letto" : tsr) + " · in marcia: l'app originale non pone limiti · solo lettura";
+        if (!b.equals(studyBeamLog)) {
+            studyBeamLog = b;
+            Diag.put("studio.abbaglianti", b);
+        }
+        if (!g.equals(studySignLog)) {
+            studySignLog = g;
+            Diag.put("studio.cartelli", g);
+        }
+    }
 
     /** Proprietà dei fari usate dalla SystemUI originale R45 (CarLampController). */
     static final int DIPD_BEAM_LGHT = 555782944, VEH_SIDE_LGHT = 557880099, LIGHT_SWITCH_POS_STS = 557880119;

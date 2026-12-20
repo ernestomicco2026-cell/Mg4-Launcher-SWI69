@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.svc;
 
 import android.content.ComponentName;
@@ -116,6 +118,14 @@ public final class HomeLock {
      * della home MG, nome del pacchetto della home attuale e sì/no.
      */
     public static synchronized void verificaAvvio(Context c, String da) {
+        verificaAvvio(c, da, false);
+    }
+
+    /** 1.0.1 (punto 7c): attesa prima di ricontrollare quando all'avvio la home è ancora la configurazione iniziale. */
+    static final long PROVISION_RECHECK_MS = 60_000;
+    static final String PROVISION = "com.android.provision";
+
+    private static synchronized void verificaAvvio(Context c, String da, boolean ricontrollo) {
         Context app = c.getApplicationContext();
         int boot;
         try {
@@ -123,7 +133,7 @@ public final class HomeLock {
         } catch (Throwable e) {
             boot = -1;
         }
-        if (boot >= 0 && boot == verificaFatta) return;
+        if (!ricontrollo && boot >= 0 && boot == verificaFatta) return;
         verificaFatta = boot;
         try {
             boolean riserva = systemFallback(app), mgOff = mgDisabled(app), sospeso = Salvavita.sospeso(app);
@@ -136,6 +146,14 @@ public final class HomeLock {
             // priorità e la sostituisce StartGuard: home attuale MG non è un errore. ✗ solo se è spenta e la home non è nostra
             boolean nostra = app.getPackageName().equals(cur) || !mgOff && HomeDefault.MG.getPackageName().equals(cur);
             boolean ok = HomeRule.avvioOk(riserva, mgOff, dovrebbe, nostra);
+            // 1.0.1 (punto 7c): all'avvio la home può essere ancora la configurazione iniziale di Android (provision):
+            // niente ✗ subito, si ricontrolla una volta dopo 60 s
+            if (!ok && !ricontrollo && PROVISION.equals(cur)) {
+                Diag.put("verifica.avvio", "in attesa: home attuale " + PROVISION + " (configurazione iniziale di Android), ricontrollo fra 60 s · " + da);
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                        () -> verificaAvvio(app, da + " · ricontrollo dopo 60 s", true), PROVISION_RECHECK_MS);
+                return;
+            }
             Diag.put("verifica.avvio", (ok ? "✓" : "✗") + " home di riserva di Android " + (riserva ? "trovata" : "non trovata")
                     + " · home MG " + (!mgExists(app) ? "assente" : mgOff ? "spenta" : "accesa")
                     + " · home attuale " + (cur.isEmpty() ? "nessuna" : "android".equals(cur) ? "domanda di Android" : cur)

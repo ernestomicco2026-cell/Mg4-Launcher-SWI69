@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.launcher.apps;
 
 import android.content.ComponentName;
@@ -376,7 +378,13 @@ public final class AppCatalog {
     }
 
     public Drawable originalIcon(App a) {
+        return originalIcon(a, false);
+    }
+
+    /** 1.0.1 (regola «Icone col tema»): le app MG4 con l'icona del tema in uso, le altre con l'originale. */
+    public Drawable originalIcon(App a, boolean day) {
         try {
+            if (com.mg4.launcher.ui.MgIcon.mg4(a.packageName)) return com.mg4.launcher.ui.MgIcon.load(ctx, a.packageName, day);
             if (a.component != null) return pm.getActivityIcon(a.component);
             return pm.getApplicationIcon(a.packageName);
         } catch (Exception e) {
