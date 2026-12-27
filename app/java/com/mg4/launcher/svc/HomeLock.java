@@ -149,6 +149,9 @@ public final class HomeLock {
             // 1.0.1 (punto 7c): all'avvio la home può essere ancora la configurazione iniziale di Android (provision):
             // niente ✗ subito, si ricontrolla una volta dopo 60 s
             if (!ok && !ricontrollo && PROVISION.equals(cur)) {
+                // 1.0.2 aggiunta P: si prova subito a rimettere la nostra home (spegnendo la schermata della prima
+                // configurazione se è già finita), poi il ricontrollo dopo 60 s dice com'è andata
+                if (active) HomeDefault.ensure(app, "home attuale " + PROVISION);
                 Diag.put("verifica.avvio", "in attesa: home attuale " + PROVISION + " (configurazione iniziale di Android), ricontrollo fra 60 s · " + da);
                 new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
                         () -> verificaAvvio(app, da + " · ricontrollo dopo 60 s", true), PROVISION_RECHECK_MS);

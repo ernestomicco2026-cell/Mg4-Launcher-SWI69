@@ -117,7 +117,22 @@ public final class VehicleEvents {
         }
         if (g == Integer.MIN_VALUE || g < 0 || g > 11) return;
         gearOk = true;
+        gearReadAt = android.os.SystemClock.uptimeMillis();
         setGear(g);
+    }
+
+    /** 1.0.2 aggiunta H: ultima lettura riuscita della marcia (uptime, -1 = mai) e lettura subito. */
+    private static volatile long gearReadAt = -1;
+
+    public static long gearReadAt() {
+        return gearReadAt;
+    }
+
+    public static void readGearNow() {
+        try {
+            readGear();
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Anche dal VehicleClient (launcher visibile): stessa marcia, nessun doppio avviso. */

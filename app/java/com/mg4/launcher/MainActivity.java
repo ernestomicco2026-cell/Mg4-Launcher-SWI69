@@ -87,6 +87,12 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         com.mg4.launcher.svc.BlackBox.start(this);   // 0.5.4 (SWI68 1.2.3): scatola nera (se il servizio di accessibilità non l'ha già avviata)
         // 0.7.2 (SWI68 1.4.1, punto 7): studio del quadro in sola lettura, una volta per avvio (dopo 20 s, a CarService collegato)
         getWindow().getDecorView().postDelayed(() -> com.mg4.launcher.svc.ClusterStudy.atStart(this), 20_000);
+        // 1.0.2 (punti 8 e 9): studi in sola lettura del quadro (schermo HDMI) e dei tasti ★/SOS del volante
+        com.mg4.launcher.svc.ClusterStudy.watch(this);
+        com.mg4.launcher.svc.WheelKeyStudy.start(this);
+        // 1.0.2 aggiunta N (issue SWI133 #6): le due voci dei gesti ci sono come sulla SWI68 (Impostazioni → Gesti)
+        com.mg4.launcher.svc.Diag.put("verifica.gesti", "✓ voci presenti in Gesti: Menu rapido (" + (prefs.quickMenu() ? "acceso" : "spento")
+                + "), Indietro galleggiante (" + (prefs.floatingBack() ? "acceso" : "spento") + ") · uguali alla SWI68");
         com.mg4.launcher.svc.Weather.start(this);    // 0.6.0 (SWI68 1.3.0, punto 5): meteo accanto alla temperatura
         catalog = new AppCatalog(this);
         vehicle = new VehicleClient(this);
@@ -219,6 +225,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         root.postDelayed(probeLight, 12_000);
         // avvio all'accensione: servizio di accessibilità, scadenza officina, riconferma della home predefinita
         com.mg4.launcher.svc.StartGuard.markProcess();
+        com.mg4.launcher.svc.OfficinaComune.start(getApplicationContext());   // 1.0.2 aggiunta G
         com.mg4.launcher.svc.HomeMode.checkExpiry(getApplicationContext());
         com.mg4.launcher.svc.HomeMode.diag(getApplicationContext());
         new Thread(() -> {
@@ -293,7 +300,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     private final Runnable autoCheck = new Runnable() {
         @Override
         public void run() {
-            if (!com.mg4.launcher.svc.HomeMode.officina(getApplicationContext())) {
+            if (!com.mg4.launcher.svc.HomeMode.inOfficina(getApplicationContext())) {   // 1.0.2 G: popup sospesi anche con l'officina comune
                 final boolean first = firstAutoCheck;
                 firstAutoCheck = false;
                 updater.autoCheck(L.resolve(prefs.language()), new Updater.Auto() {
@@ -558,6 +565,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.2":
+                return new int[]{R.string.news_v102_1, R.string.news_v102_2, R.string.news_v102_3, R.string.news_v102_4, R.string.news_v102_5, R.string.news_v102_6};
             case "1.0.1":
                 return new int[]{R.string.news_v101_1, R.string.news_v101_2, R.string.news_v101_3, R.string.news_v101_4, R.string.news_v101_5};
             case "1.0.0":
@@ -853,8 +862,20 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // 1.4.1 (punto 10a) / 1.4.2 (punto 1): con la leva in R il launcher non resta davanti (all'accensione Android lo
         // rimette davanti da solo, è la home): si toglie subito, e basta (la telecamera la apre l'auto)
         if (!wrongFirmware && com.mg4.launcher.svc.RetroNet.reverseNow()) {
-            // 1.4.3 (punto 3): se l'auto ha appena chiuso la telecamera (marcia letta in ritardo) non si toglie subito
-            if (com.mg4.launcher.svc.RetroNet.shouldLeaveFront()) {
+            // 1.0.2 aggiunta H (issue SWI68 #79): tasto Home = launcher davanti, tranne con la marcia letta adesso in R E
+            // una telecamera davvero visibile. Prima, finché il launcher credeva alla R (anche falsa, dell'avvio), Home non
+            // lo riportava davanti
+            String homeNo = null;
+            boolean byHome = com.mg4.launcher.svc.Front.homePressedRecently();
+            if (byHome) {
+                homeNo = com.mg4.launcher.svc.RetroLogic.homeDecision(com.mg4.launcher.svc.Front.gearIsReverseNow(),
+                        com.mg4.launcher.svc.RetroNet.cameraVisibleNow());
+                com.mg4.launcher.svc.Front.noteHomeDecision("Home premuto con la R in memoria · launcher davanti "
+                        + (homeNo == null ? "sì (nessuna telecamera visibile, o marcia non più in R)" : "no: " + homeNo));
+            }
+            if (byHome && homeNo == null) {
+                // resta davanti: niente da togliere
+            } else if (com.mg4.launcher.svc.RetroNet.shouldLeaveFront()) {
                 boolean back;
                 try {
                     back = moveTaskToBack(true);
@@ -1014,7 +1035,10 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
         // 1.4.2 (punto 1e): fuori dalla R il tasto Home porta sempre qui, anche sopra una telecamera; la telecamera del
         // tasto 360 non è più protetta dalla regola
         // 0.7.3: solo per un Home vero, non per le aperture del launcher stesso (HomeMode con EXTRA_AUTO)
-        if (intent == null || !intent.getBooleanExtra(com.mg4.launcher.svc.HomeMode.EXTRA_AUTO, false)) com.mg4.launcher.svc.Front.noteHome();
+        if (intent == null || !intent.getBooleanExtra(com.mg4.launcher.svc.HomeMode.EXTRA_AUTO, false)) {
+            com.mg4.launcher.svc.Front.markHomePress();   // 1.0.2 aggiunta H: regola del tasto Home in onResume
+            com.mg4.launcher.svc.Front.noteHome();
+        }
         // tasto Home: torna sempre alla schermata principale
         // 0.4.0 (punto 3): con il launcher già davanti chiude anche ogni popup aperto (Clima, Comfort, Guida,
         // conferme, elenchi, avvisi)

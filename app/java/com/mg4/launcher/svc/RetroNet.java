@@ -84,13 +84,19 @@ public final class RetroNet {
         boolean cam = Cameras.isCamera(c, pkg), ours = c.getPackageName().equals(pkg), sys = isSystem(pkg);
         String resp;
         long ms;
-        boolean rev;
+        boolean rev, wasRev;
+        String note;
         synchronized (Front.LOGIC) {
+            wasRev = Front.LOGIC.reverse();
             Front.LOGIC.top(pkg, cam, ours, sys, Front.uptime());
             resp = Front.LOGIC.responder;
             ms = Front.LOGIC.responderMs;
             rev = Front.LOGIC.reverse();
+            note = Front.LOGIC.startNote;
+            Front.LOGIC.startNote = "";
         }
+        if (!note.isEmpty()) Front.noteStartR(note);   // 1.0.2 aggiunta H
+        if (!wasRev && rev) gearChanged(true);   // R dell'avvio confermata dalla telecamera davanti
         if (rev && cam && !resp.isEmpty() && !resp.equals(lastResponderLogged)) {
             lastResponderLogged = resp;
             Diag.put("retro.chiRisponde", "alla R risponde " + resp + " (dopo " + ms + " ms) · " + receivers(c));
@@ -391,6 +397,11 @@ public final class RetroNet {
     /** Leva in R adesso (per MainActivity, IndicatorCam). */
     public static boolean reverseNow() {
         return Front.reverse();
+    }
+
+    /** 1.0.2 aggiunta H: una telecamera è davvero visibile adesso (attività nella pila o annunciata dal sistema). */
+    public static boolean cameraVisibleNow() {
+        return cameraAnnouncedNow() || cameraInStack();
     }
 
     /** Stato dei ricevitori dell'originale e app 360 esterne installate. */

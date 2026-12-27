@@ -601,8 +601,6 @@
     <string name="charge_scheduled_at">Recharge programmée à %1$s</string>
     <string name="src_app" formatted="false">Appli en lecture</string>
     <string name="chk_lights_not_tested" formatted="false">Non testé (feux non allumés)</string>
-    <string name="set_temp_arrows" formatted="false">Flèches de température en couleur</string>
-    <string name="set_temp_arrows_sub" formatted="false">Flèche pour monter en orange (chaud), pour baisser en bleu (froid)</string>
     <string name="deep_not_sent" formatted="false">Diagnostic terminé, non envoyé</string>
     <string name="deep_ask_title" formatted="false">Envoyer le diagnostic ?</string>
     <string name="deep_ask_msg" formatted="false">« Envoyer les journaux automatiquement » est désactivé. Envoyer quand même ce rapport ? Il ne contient que des données techniques, aucune donnée personnelle.</string>
@@ -1115,7 +1113,7 @@
     <string name="set_margins_small_sub" formatted="false">Moins d\'espace autour des panneaux : l\'accueil remplit mieux l\'écran.</string>
     <string name="set_license" formatted="false">Licence</string>
     <string name="set_license_sub" formatted="false">GNU GPL-3.0 ou ultérieure · logiciel libre</string>
-    <string name="lic_copyright" formatted="false">© 2026 ernestomicco2026-cell et les auteurs des contributions</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell et les auteurs des contributions</string>
     <string name="lic_free" formatted="false">MG4 Launcher est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la GNU General Public License, version 3 ou (à votre choix) toute version ultérieure, publiée par la Free Software Foundation. Il est distribué sans aucune garantie, pas même la garantie implicite de qualité marchande ou d\'adéquation à un usage particulier.</string>
     <string name="lic_source" formatted="false">Code source</string>
     <string name="lic_full" formatted="false">Texte complet de la licence</string>
@@ -1131,4 +1129,21 @@
     <string name="news_v101_3" formatted="false">Toucher le panneau musique en mode radio ouvre MG4 Radio, si elle est installée. Les favoris radio défilent sans changer de station par erreur.</string>
     <string name="news_v101_4" formatted="false">Si MG4 Energia remplace l\'appli d\'origine, le launcher l\'ouvre directement.</string>
     <string name="news_v101_5" formatted="false">Nouvelle entrée Licence dans Réglages › Système et corrections de stabilité.</string>
+    <string name="tile_ihc" formatted="false">Feux de route auto</string>
+    <string name="tile_signs" formatted="false">Lecture panneaux</string>
+    <string name="tile_ihc_long" formatted="false">Feux de route automatiques</string>
+    <string name="tile_signs_long" formatted="false">Reconnaissance des panneaux</string>
+    <string name="news_v102_1" formatted="false">Dans le menu Conduite et les profils : feux de route automatiques et reconnaissance des panneaux.</string>
+    <string name="news_v102_2" formatted="false">Radio FM : maintenez ‹ ou › pour chercher la station précédente ou suivante.</string>
+    <string name="news_v102_3" formatted="false">Logos des radios plus précis, surtout au Portugal.</string>
+    <string name="news_v102_4" formatted="false">Feux sur l\'image de la voiture seulement avec l\'option activée ; flèches de température toujours en couleur ; le thème Fête nationale utilise le pays des logos radio.</string>
+    <string name="news_v102_5" formatted="false">Nom de la station aussi dans la grande vignette radio ; nouvelle option « Un seul lecteur quand le grand panneau est occupé ».</string>
+    <string name="air_glass_only" formatted="false">Pare-brise seul</string>
+    <string name="set_wheel_favorites" formatted="false">Commodo : stations favorites seulement</string>
+    <string name="set_wheel_favorites_sub" formatted="false">Avec la radio, suivant et précédent du commodo passent seulement entre les favorites, dans l\'ordre</string>
+    <string name="news_v102_6" formatted="false">Clim : « Pare-brise seul » sur la touche de direction d\'air et nouvelles icônes de recyclage ; commodo : l\'appui refait lecture/pause.</string>
+    <string name="set_aa_map_sub" formatted="false">À la connexion d’Android Auto, afficher la carte dans le panneau de droite</string>
+    <string name="aa_connect_map" formatted="false">Carte</string>
+    <string name="set_single_player" formatted="false">Un seul lecteur quand le grand panneau est occupé</string>
+    <string name="set_single_player_sub" formatted="false">Avec une app dans le panneau carte, la bande musique sous la carte disparaît seulement si le lecteur est déjà dans la barre du bas ; avec favoris, apps ou grandes commandes à sa place, elle reste</string>
 </resources>

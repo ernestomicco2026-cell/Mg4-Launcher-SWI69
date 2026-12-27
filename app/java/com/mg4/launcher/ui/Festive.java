@@ -85,14 +85,40 @@ public final class Festive {
         return LocalDate.of(c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH) + 1, c.get(java.util.Calendar.DAY_OF_MONTH));
     }
 
+    /**
+     * 1.0.2 (punto 2): stesso paese dei loghi radio (scelta a mano, altrimenti paese automatico: fuso, lingua, regione,
+     * RDS), mai la sola regione di sistema (auto «it-CH» → prima usciva la Svizzera). Riga festa.paese quando cambia.
+     */
     public static String countryCode() {
         String t = testCountry;
         if (t != null) return t;
+        long now = android.os.SystemClock.uptimeMillis();
+        String cached = cachedCountry;
+        if (cached != null && now - cachedAt < 30_000) return cached;   // chiamato a ogni lettura dell'auto: basta ogni 30 s
         try {
-            return java.util.Locale.getDefault().getCountry();
+            com.mg4.launcher.svc.LogoPacks lp = com.mg4.launcher.svc.LogoPacks.peek();
+            String choice = lp != null ? lp.choice() : com.mg4.launcher.svc.LogoPacks.AUTO;
+            String auto = com.mg4.launcher.svc.LogoPacks.autoCountry(com.mg4.launcher.L.locale().getLanguage());
+            String[] r = com.mg4.launcher.svc.CountryRule.festa(choice, auto);
+            String line = r[0] + " · fonte: " + r[1] + (lp == null ? " (loghi non ancora caricati)" : "");
+            if (!line.equals(lastCountryLog)) {
+                lastCountryLog = line;
+                com.mg4.launcher.svc.Diag.put("festa.paese", line);
+            }
+            cachedCountry = r[0];
+            cachedAt = now;
+            return r[0];
         } catch (Throwable e) {
             return "";
         }
+    }
+
+    private static volatile String lastCountryLog = "", cachedCountry;
+    private static volatile long cachedAt;
+
+    /** 1.0.2: dopo un cambio della scelta dei paesi dei loghi la Festa del Paese lo segue subito. */
+    public static void countryChanged() {
+        cachedCountry = null;
     }
 
     private static String lastLog = "";

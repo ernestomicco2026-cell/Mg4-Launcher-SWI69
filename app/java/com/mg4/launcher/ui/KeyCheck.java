@@ -40,7 +40,7 @@ final class KeyCheck {
             if (v.startsWith("✗")) ok = false;
             sb.append(sb.length() == 0 ? "" : " · ").append(v.substring(2));
         }
-        String text = (ok ? "✓ " : "✗ ") + sb + " · nessuna X per chiudere il launcher";
+        String text = (ok ? "✓ " : "✗ ") + sb + " · nessuna X per chiudere il launcher · pressione della levetta = play/pausa (301 dalla home MG se attiva, altrimenti dal launcher; 85/126/127 dal sistema)";
         if (text.equals(last)) return;
         last = text;
         Diag.put("verifica.tasti", text);

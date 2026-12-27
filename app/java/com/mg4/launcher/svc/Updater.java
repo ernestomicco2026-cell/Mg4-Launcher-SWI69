@@ -169,7 +169,7 @@ public final class Updater {
      */
     public void install(Release r, String token) {
         if (busy || r == null || r.apkUrl == null) return;
-        if (HomeMode.officina(ctx)) return;   // aggiornamenti sospesi durante la modalità officina
+        if (HomeMode.inOfficina(ctx)) return;   // aggiornamenti sospesi (1.0.2 G: anche con l'officina comune) durante la modalità officina
         // 0.6.2 (come la SWI68 1.3.2): in Wi-Fi subito; con i dati dell'auto si chiede (pulsante Aggiorna: si chiede sempre)
         if (!NetGate.allowed(ctx, key(r), what(r), r.apkSize, false, true, () -> install(r, token))) {
             status(L.s(R.string.net_waiting), r, false);
@@ -698,7 +698,7 @@ public final class Updater {
             autoDiag(base + " · forzato: FERMATO dopo " + tries + " tentativi non riusciti (solo avviso)");
             return;
         }
-        if (busy || HomeMode.officina(ctx)) {
+        if (busy || HomeMode.inOfficina(ctx)) {
             autoDiag(base + " · forzato: rimandato (" + (busy ? "aggiornamento già in corso" : "modalità officina") + ")");
             return;
         }

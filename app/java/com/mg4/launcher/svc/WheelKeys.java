@@ -92,6 +92,7 @@ public final class WheelKeys {
                     int code = i.getIntExtra(EX_CODE, -1);
                     boolean down = i.getBooleanExtra(EX_DOWN, false), lp = i.getBooleanExtra(EX_LONG, false);
                     note(code, down, lp);
+                    if (!down && !lp) unhandled(code);
                     Listener l = probe;
                     if (l != null) l.onKey(code, down, lp);
                     Listener m = media;
@@ -151,6 +152,28 @@ public final class WheelKeys {
     /** MediaClient: avanti/indietro per la USB 2. */
     static void setMedia(Listener l) {
         media = l;
+    }
+
+    /**
+     * 1.0.2 aggiunta E (segnalazione SWI132 R25): pressione della levetta destra = play/pausa. Le auto mandano 301
+     * (codice della home EH32, migliaia di volte nei log SWI69/132/133); alcune anche i codici di Android 85, 79, 126,
+     * 127. Il 301 lo eseguiva solo la home MG quando era in vita: il launcher non l'ha mai gestito, così la pressione non
+     * faceva più niente. Home (3) resta escluso: non cambia mai sorgente né stazione.
+     */
+    public static boolean isPlayPause(int code) {
+        return code == 301 || code == 85 || code == 79 || code == 126 || code == 127;
+    }
+
+    private static final java.util.Map<Integer, String> unhandledDay = new java.util.HashMap<>();
+
+    /** Log tasti.volante solo per un tasto che il launcher non gestisce: una riga per codice al giorno. */
+    private static synchronized void unhandled(int code) {
+        if (code < 0 || isSkip(code) || isPlayPause(code)) return;
+        String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        if (day.equals(unhandledDay.get(code))) return;
+        unhandledDay.put(code, day);
+        Diag.put("tasti.volante", "codice " + code + " (" + name(code) + "): non gestito dal launcher, lasciato al sistema"
+                + (code == 3 ? " (Home: mai cambio di sorgente o stazione)" : ""));
     }
 
     public static boolean isSkip(int code) {

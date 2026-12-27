@@ -192,6 +192,52 @@ public final class HomeDefault {
         Diag.put("avvio.homePredefinita", "MG: " + set(c, MG));
     }
 
+    private static List<ComponentName> homeSet(PackageManager pm) {
+        List<ComponentName> set = new ArrayList<>();
+        for (ResolveInfo ri : pm.queryIntentActivities(homeIntent(), 0))
+            set.add(new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name));
+        return set;
+    }
+
+    private static int secureInt(Context c, String k, boolean global) {
+        try {
+            return global ? android.provider.Settings.Global.getInt(c.getContentResolver(), k, -1)
+                    : android.provider.Settings.Secure.getInt(c.getContentResolver(), k, -1);
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
+    /**
+     * 1.0.2 aggiunta P: spegne le schermate home di com.android.provision se HomeRule.fixProvision lo permette (firma
+     * platform: CHANGE_COMPONENT_ENABLED_STATE). Log avvio.home. true se ne ha spenta almeno una.
+     */
+    static boolean fixProvision(Context c) {
+        PackageManager pm = c.getPackageManager();
+        int usc = secureInt(c, "user_setup_complete", false), dp = secureInt(c, android.provider.Settings.Global.DEVICE_PROVISIONED, true);
+        boolean fallback = HomeLock.systemFallback(c), active = HomeMode.active(c);
+        if (!HomeRule.fixProvision(PROVISION, usc, dp, fallback, active)) {
+            Diag.put("avvio.home", "home trovata " + PROVISION + " · lasciata: " + (usc != 1 || dp != 1 ? "prima configurazione non finita ("
+                    + provisionState(c) + ")" : !fallback ? "manca la home di riserva di Android" : "home del launcher non attiva"));
+            return false;
+        }
+        int n = 0;
+        for (ResolveInfo ri : pm.queryIntentActivities(homeIntent(), PackageManager.MATCH_DISABLED_COMPONENTS)) {
+            if (ri.activityInfo == null || !isProvision(ri.activityInfo.packageName)) continue;
+            ComponentName cn = new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
+            try {
+                if (pm.getComponentEnabledSetting(cn) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED) continue;
+                pm.setComponentEnabledSetting(cn, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                n++;
+            } catch (Throwable e) {
+                Diag.put("avvio.home", "home trovata " + PROVISION + " · non spenta: " + e.getClass().getSimpleName());
+            }
+        }
+        if (n > 0) Diag.put("avvio.home", "home trovata " + PROVISION + " con la prima configurazione già finita (" + provisionState(c)
+                + ") · spenta la sua schermata home (" + n + "), come fa Android a fine configurazione · home di nuovo il launcher");
+        return n > 0;
+    }
+
     /** Imposta la home predefinita; restituisce "ok" (già così), "ripristinata" o "errore: …". */
     private static String set(Context c, ComponentName target) {
         try {
@@ -216,6 +262,14 @@ public final class HomeDefault {
             PackageManager.class.getMethod("replacePreferredActivity", IntentFilter.class, int.class, ComponentName[].class, ComponentName.class)
                     .invoke(pm, f, match, set.toArray(new ComponentName[0]), target);
             ResolveInfo now = pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+            // 1.0.2 aggiunta P: la prima configurazione di Android rimasta attiva copre la home predefinita: si spegne la
+            // sua schermata home (solo a configurazione finita) e si riprova una volta
+            if (now != null && now.activityInfo != null && isProvision(now.activityInfo.packageName)
+                    && target.getPackageName().equals(c.getPackageName()) && fixProvision(c)) {
+                PackageManager.class.getMethod("replacePreferredActivity", IntentFilter.class, int.class, ComponentName[].class, ComponentName.class)
+                        .invoke(pm, f, match, homeSet(pm).toArray(new ComponentName[0]), target);
+                now = pm.resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+            }
             boolean ok = now != null && now.activityInfo != null && target.getPackageName().equals(now.activityInfo.packageName);
             String nowPkg = now != null && now.activityInfo != null ? now.activityInfo.packageName : "nessuna";
             return ok ? "ripristinata (era " + (curPkg.isEmpty() ? "nessuna" : curPkg) + noteProvision(c, curPkg) + ")"

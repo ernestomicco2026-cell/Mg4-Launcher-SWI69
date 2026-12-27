@@ -48,6 +48,7 @@ public final class BootWatcher extends BroadcastReceiver {
             Diag.put("avvio.homeRipresa", "in attesa dello sblocco");
             return;
         }
+        OfficinaComune.start(c);   // 1.0.2 aggiunta G
         HomeMode.checkExpiry(c);
         HomeMode.diag(c);
         // 1.0.6 (issue #43): ripresa della sorgente a ogni accensione, anche se la home non passa dal launcher

@@ -81,6 +81,7 @@ public final class StationLogos {
             Runnable r = onUpdate;
             if (r != null) r.run();
         });
+        packs.setOnForcedRefresh(this::clearCache);   // 1.0.2 aggiunta J
         bg.post(this::grantStorage);
         bg.post(this::scanUser);
     }
@@ -97,9 +98,7 @@ public final class StationLogos {
 
     /** Nome normalizzato per i file dei loghi: minuscole, solo lettere e cifre. */
     public static String norm(String s) {
-        if (s == null) return "";
-        String n = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "");
-        return n.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return LogoMatch.norm(s);   // 1.0.2: la regola sta in LogoMatch (provata senza Android)
     }
 
     private static String clean(String s) {
@@ -177,8 +176,49 @@ public final class StationLogos {
     }
 
     private Bitmap packLogo(String n) {
-        File f = packs.find(n);
+        return packLogo(n, null);
+    }
+
+    /** 1.0.2 aggiunta J: raw = nome trasmesso, serve all'inizio parola (confini di parola). */
+    private Bitmap packLogo(String n, String raw) {
+        File f = packs.find(n, raw);
         return f == null ? null : decode(f);
+    }
+
+    /** 1.0.2 aggiunta J: da dove arriva il logo delle stazioni mostrate (nome → fonte), per verifica.loghi. */
+    private final Map<String, String> source = new java.util.LinkedHashMap<String, String>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, String> e) {
+            return size() > 12;
+        }
+    };
+
+    /**
+     * 1.0.2 aggiunta J (issue SWI68 #81): «Aggiorna» dei loghi = cache svuotata: loghi in memoria, abbinamenti
+     * stazione → logo già fatti, loghi presi online e salvati (file &lt;chiave&gt;.png / .none). I pacchetti si
+     * riscaricano a parte. La cartella comune di MG4 Radio non si tocca (non è nostra).
+     */
+    public void clearCache() {
+        synchronized (this) {
+            mem.clear();
+            missUntil.clear();
+            pending.clear();
+            savedThisSession.clear();
+            seenWith.clear();
+            seenWithout.clear();
+            source.clear();
+        }
+        bg.post(() -> {
+            int n = 0;
+            File[] fs = dir.listFiles();
+            if (fs != null) for (File f : fs) {
+                String nm = f.getName();
+                if ((nm.endsWith(".png") || nm.endsWith(".none")) && f.delete()) n++;
+            }
+            Diag.put("loghi.cache", "svuotata dall'utente (Aggiorna): " + n + " file tolti (loghi online e abbinamenti salvati)");
+            Runnable r = onUpdate;
+            if (r != null) r.run();
+        });
     }
 
     private void seen(String name, String key, boolean has) {
@@ -199,6 +239,33 @@ public final class StationLogos {
             sb.append(sb.length() == 0 ? "" : " | ").append(s);
         }
         Diag.put("loghi.senzaLogo", sb.length() == 0 ? "nessuna" : sb.toString());
+        // 1.0.2 (punto 1e): verifica.loghi, per vedere dai log se gli alias nuovi funzionano
+        int onlyFreq = 0;
+        StringBuilder first = new StringBuilder();
+        int n = 0;
+        for (String w : seenWithout) {
+            String bare = w.contains(" (") ? w.substring(0, w.lastIndexOf(" (")) : w;
+            if (LogoMatch.onlyFrequency(norm(bare))) {
+                onlyFreq++;
+                continue;
+            }
+            if (n++ < 5) first.append(first.length() == 0 ? "" : " | ").append(bare);
+        }
+        Diag.put("verifica.loghi", "paese " + (cc.isEmpty() ? "?" : cc) + " · pacchetti " + packs.installedSummary()
+                + " · " + seenWith.size() + " stazioni con logo, " + seenWithout.size() + " senza"
+                + (onlyFreq > 0 ? " (" + onlyFreq + " solo con la frequenza: non riconoscibili)" : "")
+                + (first.length() > 0 ? " · prime senza logo: " + first : "") + " · da dove: " + sources());
+    }
+
+    private String sources() {
+        if (source.isEmpty()) return "—";
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        for (Map.Entry<String, String> e : source.entrySet()) {
+            if (i++ >= 6) break;
+            sb.append(sb.length() == 0 ? "" : " | ").append(e.getKey()).append(" = ").append(e.getValue());
+        }
+        return sb.toString();
     }
 
     private static Bitmap decode(File f) {
@@ -225,17 +292,20 @@ public final class StationLogos {
         String n = norm(clean(name));
         String k = key.startsWith("fm_") ? key.substring(3) : n;
         Bitmap b = null;
+        String from = "";
         File uf = user.get(k);
         if (uf == null && !n.isEmpty()) uf = user.get(n);
-        if (uf != null) b = decode(uf);
-        if (b == null) b = packLogo(k);
-        if (b == null && !n.isEmpty() && !n.equals(k)) b = packLogo(n);
+        if (uf != null && (b = decode(uf)) != null) from = "cartella personale";
+        String raw = clean(name);
+        if (b == null && (b = packLogo(k, k.equals(n) ? raw : null)) != null) from = "pacchetto, " + packs.lastHow();
+        if (b == null && !n.isEmpty() && !n.equals(k) && (b = packLogo(n, raw)) != null) from = "pacchetto, " + packs.lastHow();
         // 0.6.3 = SWI68 1.3.3 (blocco 1): logo trasmesso dalla stazione e salvato nella cartella comune (MG4/loghi/_stazioni)
-        if (b == null && packs.isShared()) b = sharedStationLogo(n.isEmpty() ? k : n, key);
+        if (b == null && packs.isShared() && (b = sharedStationLogo(n.isEmpty() ? k : n, key)) != null) from = "cartella comune (stazione o MG4 Radio)";
         if (b == null) {
             File f = new File(dir, key + ".png");
-            if (f.exists()) b = BitmapFactory.decodeFile(f.getPath());
+            if (f.exists() && (b = BitmapFactory.decodeFile(f.getPath())) != null) from = key.startsWith("dab_") ? "cache (logo DAB o online)" : "cache (online)";
         }
+        if (b != null && raw.length() >= 2) source.put(raw, from);
         seen(name, key, b != null);
         if (b != null) {
             mem.put(key, b);

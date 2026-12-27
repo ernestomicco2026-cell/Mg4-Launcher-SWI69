@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 """1.0.1 (licenza): ogni file di codice nostro (.java .py .sh, build.sh, tools, tests) ha la riga SPDX in cima.
-Esclusi solo i file generati o di terzi, elencati qui sotto uno per uno."""
+Esclusi solo i file generati o di terzi, elencati qui sotto uno per uno. In più: nel codice e nei testi dell'app non
+compare mai nome e cognome della persona (solo l'account GitHub ernestomicco2026-cell); escluso CLAUDE.md."""
 import os
 import re
 import subprocess
@@ -29,6 +30,15 @@ def code_files():
     return sorted(f for f in out if re.search(r"\.(java|py|sh)$", f) and os.path.exists(os.path.join(ROOT, f)))
 
 
+def all_files():
+    try:
+        out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout.split("\n")
+    except Exception:
+        out = []
+    return [f for f in out if f and os.path.exists(os.path.join(ROOT, f))]
+
+
 def head_ok(path):
     with open(os.path.join(ROOT, path), encoding="utf-8") as fh:
         lines = fh.read().split("\n")[:5]
@@ -47,6 +57,18 @@ class SpdxTest(unittest.TestCase):
         self.assertEqual(missing, [], "file senza riga SPDX: " + ", ".join(missing))
         present = [f for f in EXCLUDED if f in files and head_ok(f)]
         self.assertEqual(present, [], "file esclusi con la riga SPDX: " + ", ".join(present))
+        # nessun nome e cognome nel codice e nei testi dell'app (solo l'account GitHub); CLAUDE.md escluso
+        name = re.compile("Ernesto" + r"\s+" + "Micco", re.I)
+        texts = [f for f in all_files() if re.search(r"\.(java|py|sh|xml|md|json|txt)$", f) and f != "CLAUDE.md"]
+        found = []
+        for f in texts:
+            try:
+                with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
+                    if name.search(fh.read()):
+                        found.append(f)
+            except (UnicodeDecodeError, OSError):
+                pass
+        self.assertEqual(found, [], "nome e cognome trovati in: " + ", ".join(found))
         print("TUTTE OK: SPDX su", len(files) - len(EXCLUDED), "file, esclusi", len(EXCLUDED))
 
 

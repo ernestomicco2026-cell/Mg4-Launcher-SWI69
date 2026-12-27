@@ -4,6 +4,23 @@
 
 ## Italiano
 
+#### 1.0.1
+Novità
+- Icone col tema: le app MG4 mostrano di giorno la loro icona chiara e di notte quella scura, e cambiano subito al cambio di tema. Le icone delle app di altri autori restano come sono
+- Margini ridotti: nuova opzione in Impostazioni › Aspetto e lingua, spenta di serie. La home riempie meglio lo schermo, senza riquadri tagliati o sovrapposti
+- Menu Guida: scegli quali tasti mostrare e in che ordine in Impostazioni › Guida (di serie come prima)
+- Radio: un tocco sul riquadro della musica, fuori dai pulsanti, apre MG4 Radio se è installata; stazione e sorgente non cambiano
+- MG4 Energia: se sostituisce l'app originale, il launcher la apre direttamente dal riquadro dell'auto, dai tasti e dal menu
+- Licenza: nuova voce in Impostazioni › Sistema, con il testo completo della GPL-3.0 leggibile anche senza rete
+
+Correzioni
+- Barra: le scorciatoie delle app hanno la stessa misura delle altre icone; con la barra grande la scorciatoia della Radio resta
+- Preferiti della radio: scorrono col dito senza far partire una stazione per errore
+- Barra laterale SAIC: nascosta solo nelle app esterne, resta nelle app originali
+- Rotelle delle impostazioni nella tendina e nell'elenco app più grandi, come nelle altre app MG4
+- Telecamera delle frecce: lettura della leva riscritta da capo (idea di lukeet332)
+- Controllo funzioni più preciso: retromarcia contata per versione, cambio di nome della stazione non più segnato come cambio di stazione, verifica dell'avvio ripetuta dopo la prima configurazione di Android
+
 #### 1.0.0
 Correzioni
 - Avvio: tolta la schermata di attesa dei primi secondi. Derivava da MG4Dash e, con entrambe le app installate, può essere la causa del blocco sul logo MG segnalato da due auto. Nei primi secondi ora si vede la schermata di attesa di Android
@@ -714,6 +731,23 @@ il pannello Mappa mostra le indicazioni del telefono e apre CarPlay / Android Au
 </details>
 
 ## English
+
+#### 1.0.1
+New
+- Themed icons: MG4 apps show their light icon by day and their dark icon at night, and switch straight away when the theme changes. Icons of apps by other authors stay as they are
+- Reduced margins: new option in Settings › Look and language, off by default. The home screen fills the display better, with no cut or overlapping panels
+- Driving menu: choose which buttons to show and in which order in Settings › Driving (same as before by default)
+- Radio: tapping the music panel, outside the buttons, opens MG4 Radio if installed; station and source do not change
+- MG4 Energia: if it replaces the original app, the launcher opens it directly from the car panel, the buttons and the menu
+- License: new entry in Settings › System, with the full GPL-3.0 text readable without a connection
+
+Fixes
+- Bar: app shortcuts are the same size as the other icons; with the large bar the Radio shortcut stays
+- Radio favourites: they scroll with your finger without starting a station by mistake
+- SAIC side bar: hidden only in external apps, it stays in the original apps
+- Settings gears in the top panel and in the app list are larger, as in the other MG4 apps
+- Indicator camera: lever reading rewritten from scratch (idea by lukeet332)
+- More precise function check: reverse counted per version, a station name change no longer counted as a station change, start-up check repeated after Android's first setup
 
 #### 1.0.0
 Fixes

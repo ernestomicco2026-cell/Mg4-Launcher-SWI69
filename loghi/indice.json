@@ -52,11 +52,11 @@
     "pl": "Argentyna"
    },
    "file": "AR.zip",
-   "versione": 1,
-   "dimensione": 2690634,
-   "sha256": "c11d5c383c5beaf5a6be7c8a8e3db434ea906b2ba548b0d4992072650ea27fc2",
+   "versione": 2,
+   "dimensione": 2690594,
+   "sha256": "7927bd99ef3044a7ef2782d39dbc9f0872d2d5e4d943d97edf7fdd705f62d791",
    "loghi": 541,
-   "alias": 16
+   "alias": 13
   },
   {
    "codice": "AT",
@@ -71,11 +71,11 @@
     "pl": "Austria"
    },
    "file": "AT.zip",
-   "versione": 1,
-   "dimensione": 454309,
-   "sha256": "0f1db15fadc5e33a4f3f71d2a1d68512b94046c80c934ec6e56599aa5b234071",
+   "versione": 2,
+   "dimensione": 454237,
+   "sha256": "b31fd5865bf58f94e7afb5ae748904dc158bcf0f716fd5393bd7dcada96bd1e3",
    "loghi": 71,
-   "alias": 27
+   "alias": 18
   },
   {
    "codice": "AU",
@@ -90,11 +90,11 @@
     "pl": "Australia"
    },
    "file": "AU.zip",
-   "versione": 1,
-   "dimensione": 4050757,
-   "sha256": "b824874b24ecbcbed4660c303c354bdacd8c5136408aabced0ea80e9892178cb",
+   "versione": 2,
+   "dimensione": 4050346,
+   "sha256": "a9696f7464da0772a8de98f7cb2d6e3e20b56f9f2d6459fe49c0e3922d54e617",
    "loghi": 534,
-   "alias": 122
+   "alias": 59
   },
   {
    "codice": "AX",
@@ -147,11 +147,11 @@
     "pl": "Belgia"
    },
    "file": "BE.zip",
-   "versione": 1,
-   "dimensione": 590740,
-   "sha256": "adad07fb59a16e09b3e879cd3203dd995f667cc979731b6770035f778ccd5f96",
+   "versione": 2,
+   "dimensione": 590619,
+   "sha256": "e547e35c8a58eba8be12dab52a381773ca16d409c978b2ceec47d55df242cd8a",
    "loghi": 113,
-   "alias": 34
+   "alias": 19
   },
   {
    "codice": "BG",
@@ -166,11 +166,11 @@
     "pl": "Bułgaria"
    },
    "file": "BG.zip",
-   "versione": 1,
-   "dimensione": 442844,
-   "sha256": "db9d446bb09a2c79ec70a9f795f5b8d2d09ecbc5386662b50a7f0b8d55db5deb",
+   "versione": 2,
+   "dimensione": 442837,
+   "sha256": "301a4c3a2f0b8244d98bd0f290cd059eeb1b125cc0ca2b6543da37584287bfd1",
    "loghi": 85,
-   "alias": 8
+   "alias": 7
   },
   {
    "codice": "BO",
@@ -204,11 +204,11 @@
     "pl": "Brazylia"
    },
    "file": "BR.zip",
-   "versione": 1,
-   "dimensione": 1801286,
-   "sha256": "7f233c82d275502e751ef5340d20a62d88f6a36acb1067a39acea8f58bf69ea4",
+   "versione": 2,
+   "dimensione": 1801175,
+   "sha256": "9ff91c178875a072c5075e5f0ac47a0d5d315b41ec126d3065f1a6a4344f0fd7",
    "loghi": 263,
-   "alias": 22
+   "alias": 11
   },
   {
    "codice": "BY",
@@ -242,11 +242,11 @@
     "pl": "Szwajcaria"
    },
    "file": "CH.zip",
-   "versione": 1,
-   "dimensione": 465576,
-   "sha256": "4bdb57bb90f4cdac0596d880da3fb65832c9504461a08d4900ef598e64845391",
+   "versione": 2,
+   "dimensione": 465414,
+   "sha256": "a431af06fee5ebfe11592d512e1b915c96a7cd49322611c3771ac0f5205fbda3",
    "loghi": 98,
-   "alias": 29
+   "alias": 13
   },
   {
    "codice": "CL",
@@ -261,11 +261,11 @@
     "pl": "Chile"
    },
    "file": "CL.zip",
-   "versione": 1,
-   "dimensione": 823095,
-   "sha256": "6bae10d24a66592eed34621ce1121c934f89c261b6deb958fa0b658d48a143fd",
+   "versione": 2,
+   "dimensione": 823044,
+   "sha256": "60a0fab6be588e047b3f0a76fb0fc591eadf2a9ff062b608f7cb6edd6ad9e1b8",
    "loghi": 126,
-   "alias": 13
+   "alias": 9
   },
   {
    "codice": "CO",
@@ -280,11 +280,11 @@
     "pl": "Kolumbia"
    },
    "file": "CO.zip",
-   "versione": 1,
-   "dimensione": 1490399,
-   "sha256": "a51824d44b6a914135eb9f118cf782e0efe925ba23c2caa5a315fe12ff9dfb15",
+   "versione": 2,
+   "dimensione": 1490380,
+   "sha256": "231fbc2b6eab0cf5f23d70b064ea8d44400600108c2f6caa490efbe1ee23f201",
    "loghi": 212,
-   "alias": 13
+   "alias": 12
   },
   {
    "codice": "CY",
@@ -299,11 +299,11 @@
     "pl": "Cypr"
    },
    "file": "CY.zip",
-   "versione": 1,
-   "dimensione": 93453,
-   "sha256": "6b643cbda1d362629a46ab4e361f1371d37c441885c011fcc5cf65c95cf54bb6",
+   "versione": 2,
+   "dimensione": 93428,
+   "sha256": "22abc5b3fb72160f14c4d4a97d07eb3a56a664e8a3a1e54247f4bd975bda48d8",
    "loghi": 18,
-   "alias": 3
+   "alias": 0
   },
   {
    "codice": "CZ",
@@ -318,11 +318,11 @@
     "pl": "Czechy"
    },
    "file": "CZ.zip",
-   "versione": 1,
-   "dimensione": 333540,
-   "sha256": "762536100be52444041f750122ffb3b422dc19de2b4c4f86aa796dd341ce62e2",
+   "versione": 2,
+   "dimensione": 333500,
+   "sha256": "c4f3e769025e6a552caad8588b50a77cb60fff8400ad421f475e35c0eac30743",
    "loghi": 72,
-   "alias": 12
+   "alias": 7
   },
   {
    "codice": "DE",
@@ -337,11 +337,11 @@
     "pl": "Niemcy"
    },
    "file": "DE.zip",
-   "versione": 1,
-   "dimensione": 4393470,
-   "sha256": "3a7553f6833d1560ed4cf9275d6b0443b94a4381a5ed39295ce4c624211481be",
+   "versione": 2,
+   "dimensione": 4392107,
+   "sha256": "cff78dea43ccf6094da9506355af7254f16756c0faf5dc2ceaad650fd624e23b",
    "loghi": 864,
-   "alias": 293
+   "alias": 115
   },
   {
    "codice": "DK",
@@ -356,11 +356,11 @@
     "pl": "Dania"
    },
    "file": "DK.zip",
-   "versione": 1,
-   "dimensione": 194536,
-   "sha256": "3fafc52ef094b0e30ea3994ba22c996fa8093f291cb073dd6a86770bab4264d1",
+   "versione": 2,
+   "dimensione": 194414,
+   "sha256": "87e55a8de2b8c59c6f1f3264bbb3412dd5f7f17899cae42dcb09685f72480d92",
    "loghi": 37,
-   "alias": 23
+   "alias": 4
   },
   {
    "codice": "EC",
@@ -375,11 +375,11 @@
     "pl": "Ekwador"
    },
    "file": "EC.zip",
-   "versione": 1,
-   "dimensione": 208734,
-   "sha256": "f26d89cf82fe11393f7090788f03e57b564620baec634e553212ccd46be79fdf",
+   "versione": 2,
+   "dimensione": 208702,
+   "sha256": "ef991f930e7e81b80e989cc439428e29d5d63ab1b898d26a1f87ff2fa485a8e3",
    "loghi": 31,
-   "alias": 8
+   "alias": 5
   },
   {
    "codice": "EE",
@@ -394,11 +394,11 @@
     "pl": "Estonia"
    },
    "file": "EE.zip",
-   "versione": 1,
-   "dimensione": 130651,
-   "sha256": "5719f0351d9a662fa4aa89c2d713da900da679be81961120f3791687a9e104e1",
+   "versione": 2,
+   "dimensione": 130627,
+   "sha256": "941e66d6fe153ebadd1c79bd2c007aa220ea3edc7801edd1ad2fcf9e725d9abc",
    "loghi": 30,
-   "alias": 5
+   "alias": 3
   },
   {
    "codice": "ES",
@@ -413,11 +413,11 @@
     "pl": "Hiszpania"
    },
    "file": "ES.zip",
-   "versione": 1,
-   "dimensione": 1954864,
-   "sha256": "87095805180a1da3b0432e5717fd0c51bd5faad6f8f580762530b5c900180a75",
+   "versione": 2,
+   "dimensione": 1954574,
+   "sha256": "181e78c4e64be4c42cf9a7eab842b0ebd52bf7840c1c110f998db583f6e85197",
    "loghi": 380,
-   "alias": 57
+   "alias": 21
   },
   {
    "codice": "FI",
@@ -470,11 +470,11 @@
     "pl": "Francja"
    },
    "file": "FR.zip",
-   "versione": 1,
-   "dimensione": 3216650,
-   "sha256": "40afbe5bcdffac30f41d0700a98d452f69fbb68bff1a0168ca2c97d23965c509",
+   "versione": 2,
+   "dimensione": 3216293,
+   "sha256": "1bc4a0fda6da7e9fb37eb0eee6743fb62a587d38fc76dd8315478698bfa27d0f",
    "loghi": 562,
-   "alias": 115
+   "alias": 75
   },
   {
    "codice": "GB",
@@ -489,11 +489,11 @@
     "pl": "Wielka Brytania"
    },
    "file": "GB.zip",
-   "versione": 2,
-   "dimensione": 3655242,
-   "sha256": "4c54c3563a599039f793b1f9cdc867f8992bc48cd4927548d6d540f61b40b930",
+   "versione": 3,
+   "dimensione": 3654675,
+   "sha256": "3b4896d1e61097506203cdd88d2b7bd72de64e37dfa62ea5201ee08dcab5c863",
    "loghi": 635,
-   "alias": 139
+   "alias": 72
   },
   {
    "codice": "GI",
@@ -527,11 +527,11 @@
     "pl": "Grecja"
    },
    "file": "GR.zip",
-   "versione": 1,
-   "dimensione": 3859932,
-   "sha256": "8b49af45ce21379dc86a2c5c4e903eb1fb00e3ba140eb01716d9d7803c042000",
+   "versione": 2,
+   "dimensione": 3859015,
+   "sha256": "7f0db7a7b5385c90ec0964357065353316ae8538dae1146b1e1a157e2cdea615",
    "loghi": 708,
-   "alias": 154
+   "alias": 42
   },
   {
    "codice": "GY",
@@ -565,11 +565,11 @@
     "pl": "Chorwacja"
    },
    "file": "HR.zip",
-   "versione": 1,
-   "dimensione": 279599,
-   "sha256": "c9463461dcf6d9aa607fc77a04329a60efa15d3005f6b4b668e64ff9046f1fb3",
+   "versione": 2,
+   "dimensione": 279541,
+   "sha256": "6b872eff39de8cdf292f9b1a763b783c982a8a27f4b5774f70579bfdd99406a0",
    "loghi": 55,
-   "alias": 15
+   "alias": 8
   },
   {
    "codice": "HU",
@@ -584,11 +584,11 @@
     "pl": "Węgry"
    },
    "file": "HU.zip",
-   "versione": 1,
-   "dimensione": 371602,
-   "sha256": "442be3e354f76ad470ed5acde1ba403cedb2bddb0ec9c653938d34b2f69547a1",
+   "versione": 2,
+   "dimensione": 371502,
+   "sha256": "d73deb831dc1cca71e4e701f97e349ec09a55babd5ba3a767d942c5cfd97ae44",
    "loghi": 71,
-   "alias": 21
+   "alias": 8
   },
   {
    "codice": "IE",
@@ -603,11 +603,11 @@
     "pl": "Irlandia"
    },
    "file": "IE.zip",
-   "versione": 1,
-   "dimensione": 424484,
-   "sha256": "be6f0809ef83b83014411559cc298aed892ef0de863d6be2738bedd59af8c29f",
+   "versione": 2,
+   "dimensione": 424473,
+   "sha256": "632ebb209f1c2f1ef005a50919192170531f26a0b929b35fba9820c16fc421ff",
    "loghi": 75,
-   "alias": 7
+   "alias": 6
   },
   {
    "codice": "IM",
@@ -641,11 +641,11 @@
     "pl": "Islandia"
    },
    "file": "IS.zip",
-   "versione": 1,
-   "dimensione": 38747,
-   "sha256": "f7109724ecf9a9586207bb14c043f9bcbf913309fa8fb726e881f346b661a6d3",
+   "versione": 2,
+   "dimensione": 38726,
+   "sha256": "fe174b8b2fae55e0e0782684a70122866993025601d0b6a46943eb31b29f05e3",
    "loghi": 9,
-   "alias": 4
+   "alias": 1
   },
   {
    "codice": "IT",
@@ -660,11 +660,11 @@
     "pl": "Włochy"
    },
    "file": "IT.zip",
-   "versione": 2,
-   "dimensione": 2639050,
-   "sha256": "819371feef66bebf9a28d7b4e49ce871e2b2af20e532855aa22688ff60c0a6e3",
+   "versione": 3,
+   "dimensione": 2638825,
+   "sha256": "981c0e349f3ab979a06f7e7777c56245092990be7a6b8d5d0f7198ac2acb86a9",
    "loghi": 426,
-   "alias": 104
+   "alias": 80
   },
   {
    "codice": "LI",
@@ -736,11 +736,11 @@
     "pl": "Łotwa"
    },
    "file": "LV.zip",
-   "versione": 1,
-   "dimensione": 94207,
-   "sha256": "f5fc83c914c8ad0ef403fd7881e6044e17bec2378bca0f0df24676b136168e3b",
+   "versione": 2,
+   "dimensione": 94200,
+   "sha256": "97314a5d2dda67ad7f87cff4993a787be0461db3a052c511e9c3e6cb02bb45d6",
    "loghi": 21,
-   "alias": 3
+   "alias": 2
   },
   {
    "codice": "MC",
@@ -774,11 +774,11 @@
     "pl": "Mołdawia"
    },
    "file": "MD.zip",
-   "versione": 1,
-   "dimensione": 146878,
-   "sha256": "56aaa487bd1693d9fbc89b308c7017a4e82e0f343798ce816b3666a1a8189db6",
+   "versione": 2,
+   "dimensione": 146841,
+   "sha256": "415e0b0a6a88acba61a1e63c117ddf3c9bb609fabd410d7cbef1e50c33b820c8",
    "loghi": 29,
-   "alias": 12
+   "alias": 8
   },
   {
    "codice": "ME",
@@ -812,11 +812,11 @@
     "pl": "Macedonia Północna"
    },
    "file": "MK.zip",
-   "versione": 1,
-   "dimensione": 43836,
-   "sha256": "5f33cecb682f7b44843b5920f291e9c558d04df66294a12f8b657fd61bdb53a8",
+   "versione": 2,
+   "dimensione": 43818,
+   "sha256": "78d514370ff30eace27df7515e5746dd7622fadcafede3c3c5ff71ab058c85a3",
    "loghi": 6,
-   "alias": 4
+   "alias": 1
   },
   {
    "codice": "MT",
@@ -850,11 +850,11 @@
     "pl": "Holandia"
    },
    "file": "NL.zip",
-   "versione": 1,
-   "dimensione": 1655453,
-   "sha256": "c8fba26d865fcddee60b77412696c840ae4f7610a99e850bfe3fb80407eda0c0",
+   "versione": 2,
+   "dimensione": 1655147,
+   "sha256": "0151e22193969e8de697da5344d4a50d909bda75e77e523ff80a19ef3d96f8b9",
    "loghi": 288,
-   "alias": 56
+   "alias": 26
   },
   {
    "codice": "NO",
@@ -907,11 +907,11 @@
     "pl": "Polska"
    },
    "file": "PL.zip",
-   "versione": 1,
-   "dimensione": 987173,
-   "sha256": "5b53614e117f4950ee6b15bb7fbe42ad713e61b50f66b05638edd6449d341d8c",
+   "versione": 2,
+   "dimensione": 986732,
+   "sha256": "7b481fe6a2d76c3dee491743be124e0b883d69f07c3810a316bf128d1f41811c",
    "loghi": 178,
-   "alias": 97
+   "alias": 30
   },
   {
    "codice": "PT",
@@ -926,11 +926,11 @@
     "pl": "Portugalia"
    },
    "file": "PT.zip",
-   "versione": 1,
-   "dimensione": 618888,
-   "sha256": "e6fe7f596fc3af42a0994ac9b7dcfaa7142a46472ff6273bfcc61224726ff3c1",
+   "versione": 2,
+   "dimensione": 618964,
+   "sha256": "e6d312c829dd4108a6f7a2e266744c6ee3ffe7ef219cb929062191c2a5d4d083",
    "loghi": 128,
-   "alias": 20
+   "alias": 23
   },
   {
    "codice": "PY",
@@ -964,11 +964,11 @@
     "pl": "Rumunia"
    },
    "file": "RO.zip",
-   "versione": 1,
-   "dimensione": 2168856,
-   "sha256": "b1e633da7b73a81e3c5bf22f1b2decf52d0b1b1b87aa3a45e9df0738005267f7",
+   "versione": 2,
+   "dimensione": 2168543,
+   "sha256": "03dc5e0d3b795192ed280ee654cd8fbe15ea0f35ce65c180e514cdd14f8b0f0b",
    "loghi": 355,
-   "alias": 106
+   "alias": 76
   },
   {
    "codice": "RS",
@@ -983,11 +983,11 @@
     "pl": "Serbia"
    },
    "file": "RS.zip",
-   "versione": 1,
-   "dimensione": 512791,
-   "sha256": "cab998cf5e850bf75600659cbb12cc9755689de0f2043629e54d712f24f74d7c",
+   "versione": 2,
+   "dimensione": 512751,
+   "sha256": "1f4d84a424f60f259a2ea4189c2998ae388c89343a53e4ae31ac30483783db4b",
    "loghi": 91,
-   "alias": 12
+   "alias": 6
   },
   {
    "codice": "RU",
@@ -1002,11 +1002,11 @@
     "pl": "Rosja"
    },
    "file": "RU.zip",
-   "versione": 1,
-   "dimensione": 1329368,
-   "sha256": "1188e33642c116b9c5fa933be41a07ed8249fa68b2aaff8499b5974c48f35c63",
+   "versione": 2,
+   "dimensione": 1328825,
+   "sha256": "c00fd734e884fb45f0c0f0f9f9a9ba023a82d9ea2bebd5a010a6dbd41ad522ed",
    "loghi": 262,
-   "alias": 88
+   "alias": 20
   },
   {
    "codice": "SE",
@@ -1021,11 +1021,11 @@
     "pl": "Szwecja"
    },
    "file": "SE.zip",
-   "versione": 1,
-   "dimensione": 298454,
-   "sha256": "42306924fce104515d77251d169e25f991533a21b312ebf2cd007b3ab03d4c8e",
+   "versione": 2,
+   "dimensione": 298137,
+   "sha256": "b170ddc5499eca6d994e6ab3d788960d8201b05f04d47acbaa7c2429242be616",
    "loghi": 60,
-   "alias": 48
+   "alias": 4
   },
   {
    "codice": "SI",
@@ -1040,11 +1040,11 @@
     "pl": "Słowenia"
    },
    "file": "SI.zip",
-   "versione": 1,
-   "dimensione": 131562,
-   "sha256": "ffd6b8f98a593e394cd8ebe8bcbdabe689bd7d6708ad8cff5001256727e4838e",
+   "versione": 2,
+   "dimensione": 131554,
+   "sha256": "4a637dc8043faec60c956859409d81e78240481a41d20eee5eca630ebc1ec19b",
    "loghi": 31,
-   "alias": 4
+   "alias": 3
   },
   {
    "codice": "SK",
@@ -1116,11 +1116,11 @@
     "pl": "Turcja"
    },
    "file": "TR.zip",
-   "versione": 1,
-   "dimensione": 786791,
-   "sha256": "071c68c2e2f9a87f8f5ea910e28a7aef6ad9fa6ff5c925b2974baebf5dd77c79",
+   "versione": 2,
+   "dimensione": 786778,
+   "sha256": "d137b77f8d9b0bbb29c1f08b72736a72074206d759d57363e77440a268fec8aa",
    "loghi": 136,
-   "alias": 15
+   "alias": 13
   },
   {
    "codice": "UA",
@@ -1173,11 +1173,11 @@
     "pl": "Watykan"
    },
    "file": "VA.zip",
-   "versione": 1,
-   "dimensione": 17211,
-   "sha256": "5c6a3740c0f31f969d9eb5474790b33f9007221f29d98c444a967a15e0689ede",
+   "versione": 2,
+   "dimensione": 17204,
+   "sha256": "3ed9008d7f167303a811f30b9c92f32d0a2753ebd101ee65408b708ed39054b2",
    "loghi": 4,
-   "alias": 8
+   "alias": 7
   },
   {
    "codice": "VE",
@@ -1211,11 +1211,11 @@
     "pl": "Kosowo"
    },
    "file": "XK.zip",
-   "versione": 1,
-   "dimensione": 30994,
-   "sha256": "c42c13b8e3dee050d0af9fb1dca7e274f2407604ec05b09cf0d504b8484e4b27",
+   "versione": 2,
+   "dimensione": 30981,
+   "sha256": "5acd039544d8a5755684e53715d145de4f4b531b39b077bc95f7410351456d54",
    "loghi": 5,
-   "alias": 3
+   "alias": 1
   }
  ]
 }

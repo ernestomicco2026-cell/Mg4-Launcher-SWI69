@@ -111,7 +111,7 @@ public final class Ui {
 
     public static FrameLayout bigKey(Context c, Theme t, int res, String description, String where, View.OnClickListener click) {
         FrameLayout f = iconButton(c, t, res, t.sub, t.chip, BIG_KEY, BIG_KEY_ICON, BIG_KEY_RADIUS, description, click);
-        f.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> KeyCheck.note(where, r - l, b - tp, dp(c, Math.round(BIG_KEY * K))));
+        f.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> { if (v.isShown()) KeyCheck.note(where, r - l, b - tp, dp(c, Math.round(BIG_KEY * K))); });
         return f;
     }
 

@@ -66,9 +66,14 @@ public final class Front {
         RetroLogic.Ended snap = null;
         int bad;
         boolean first;
+        String startNote;
+        boolean pending;
         synchronized (LOGIC) {
             first = !gearSeen && RetroLogic.validGear(gear);
-            if (first) gearSeen = true;
+            if (first) {
+                gearSeen = true;
+                if (startupConfirm) LOGIC.startupWindow(uptime());   // 1.0.2 aggiunta H: prima marcia del processo = accensione
+            }
             if (RetroLogic.validGear(gear)) {   // 0.7.3: sotto il lucchetto (tre thread)
                 parked = gear == RetroLogic.PARK && lastValidGear != RetroLogic.PARK;
                 lastValidGear = gear;
@@ -81,11 +86,21 @@ public final class Front {
             if (!was && now && RetroNet.announcedOpen()) LOGIC.cameraOpenedNotice(com.mg4.launcher.ui.Cam360.ORIG_PKG, uptime());
             if (ended) snap = LOGIC.ended();   // 0.7.3/1.4.4: dati della R presi qui, prima che una R nuova li azzeri
             bad = LOGIC.lastBadGear != badBefore ? LOGIC.lastBadGear : Integer.MIN_VALUE;
+            startNote = LOGIC.startNote;
+            LOGIC.startNote = "";
+            pending = LOGIC.pendingStartReverse();
         }
+        if (!startNote.isEmpty()) noteStartR(startNote);   // 1.0.2 aggiunta H
+        // 1.0.2 aggiunta H: la prima marcia era una R in attesa; confermata più tardi vale come «accensione con la R»
+        if (first && pending) startFirstPending = true;
+        boolean confirmedFirst = startFirstPending && !was && now;
+        if (!pending) startFirstPending = false;
+        // 1.0.2 aggiunta H: R dell'avvio non ancora confermata: si rilegge la marcia dopo 0,6 s (l'avviso arriva solo ai cambi)
+        if (pending) H.postDelayed(() -> noteGear(freshGear()), RetroLogic.START_CONFIRM_MS + 100);
         if (bad != Integer.MIN_VALUE && bad != 0 && bad != -1)
             Diag.put("retro.marciaScartata", "codice di marcia " + bad + " fuori da 1–" + RetroLogic.MAX_GEAR + ": non conta né per iniziare né per finire una R");
         if (was != now) RetroNet.gearChanged(now);
-        if (first && now) H.post(RetroNet::firstGearIsReverse);   // 1.0.0: accensione con la R inserita
+        if (first && now || confirmedFirst) H.post(RetroNet::firstGearIsReverse);   // 1.0.0: accensione con la R inserita
         if (ended) RetroNet.reverseEnded(snap);   // 1.4.3: dopo le letture delle finestre in corso
         // sicurezza della telecamera: controllo a riposo a ogni passaggio in P (non a ogni lettura)
         if (parked) CameraGuard.parked("P");
@@ -114,10 +129,79 @@ public final class Front {
         return Integer.MIN_VALUE;
     }
 
+    /**
+     * 1.0.2 aggiunta H: se la R dura e la marcia non è stata riletta da più di 3 s (lettura di sfondo ferma), la si
+     * rilegge subito invece di fidarsi del valore vecchio. Log retro.marciaRiletta una volta per R.
+     */
+    static int freshGear() {
+        refreshIfStale();
+        return gearNow();
+    }
+
+    /** Rilettura della marcia se la R dura senza letture da più di 3 s. Fuori dal lucchetto LOGIC (chiamata al servizio). */
+    private static void refreshIfStale() {
+        boolean rev;
+        synchronized (LOGIC) {
+            rev = LOGIC.reverse() || LOGIC.pendingStartReverse();
+        }
+        long readAt = VehicleEvents.gearReadAt();   // -1 = la marcia non si legge su questa auto: niente riletture a vuoto
+        if (rev && testGear == null && readAt >= 0 && android.os.SystemClock.uptimeMillis() - readAt > 3000) {
+            VehicleEvents.readGearNow();
+            if (!staleLogged) {
+                staleLogged = true;
+                Diag.put("retro.marciaRiletta", "R senza letture da più di 3 s: marcia riletta subito, ora " + VehicleEvents.gear());
+            }
+        }
+        if (!rev) staleLogged = false;
+    }
+
+    private static volatile boolean staleLogged;
+    /** 1.0.2 aggiunta H: R dell'avvio in attesa di conferma alla prima marcia; regola attiva (le prove vecchie la spengono). */
+    private static volatile boolean startFirstPending;
+    static volatile boolean startupConfirm = true;
+    private static volatile String lastStartR = "nessuna R all'avvio", lastHome = "nessun Home con la R in memoria";
+
+    /** 1.0.2 aggiunta H: log retro.avvioR e verifica.retro. */
+    public static void noteStartR(String note) {
+        lastStartR = "R all'avvio " + note;
+        Diag.put("retro.avvioR", lastStartR);
+        verifyRetro();
+    }
+
+    /** 1.0.2 aggiunta H: log retro.home e verifica.retro. */
+    public static void noteHomeDecision(String text) {
+        lastHome = text;
+        Diag.put("retro.home", text);
+        verifyRetro();
+    }
+
+    private static void verifyRetro() {
+        Diag.put("verifica.retro", "✓ R all'avvio solo se confermata (2 letture a " + RetroLogic.START_CONFIRM_MS
+                + " ms o telecamera davanti) · Home davanti tranne R letta adesso + telecamera visibile · ultima: " + lastStartR + " · " + lastHome);
+    }
+
+    /** 1.0.2 aggiunta H: tasto Home dell'utente (non le aperture del launcher), per la regola di onResume. */
+    private static volatile long homeAt = -1;
+
+    public static void markHomePress() {
+        homeAt = uptime();
+    }
+
+    /** Home premuto da meno di 2 s (onResume che segue il tasto Home). */
+    public static boolean homePressedRecently() {
+        return homeAt >= 0 && uptime() - homeAt < 2000;
+    }
+
+    /** Marcia letta adesso (riletta se vecchia) = R. */
+    public static boolean gearIsReverseNow() {
+        return freshGear() == REVERSE;
+    }
+
     /** Leva in R: l'ultima marcia valida dice R (una lettura non valida non fa finire la R). */
     static boolean reverse() {
         // 0.7.3: lettura e annotazione sotto lo stesso lucchetto degli avvisi della marcia: una lettura fatta qui non può
         // arrivare dopo un avviso più nuovo di un altro thread e riaprire (o chiudere) la R per sbaglio
+        refreshIfStale();   // 1.0.2 aggiunta H: prima del lucchetto, non dentro
         synchronized (LOGIC) {
             int g = gearNow();
             noteGear(g);
@@ -284,6 +368,8 @@ public final class Front {
         }
         lastValidGear = Integer.MIN_VALUE;
         gearSeen = false;
+        startFirstPending = false;
+        startupConfirm = false;   // 1.0.2: le prove vecchie partono senza la conferma dell'avvio (la prova V102RetroTest la accende)
         lastBlocked = "";
         testGear = null;
         testTop = null;

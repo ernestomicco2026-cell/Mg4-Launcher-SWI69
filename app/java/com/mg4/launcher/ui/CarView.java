@@ -85,6 +85,9 @@ public final class CarView extends View {
      * vista sullo schermo: con la home dietro o lo schermo spento il giro si ferma.
      */
     private int beamLevel = -1, lever;
+    /** 1.0.2 (allineamento, punto 3): luce di stop sul fanale posteriore (BrakeRule decide quando). */
+    private boolean brake;
+    private final Paint brakePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean blinkOn;
     private final Paint turnPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Path arrow = new android.graphics.Path();
@@ -234,6 +237,16 @@ public final class CarView extends View {
         invalidate();
     }
 
+    public void setBrake(boolean on) {
+        if (on == brake) return;
+        brake = on;
+        invalidate();
+    }
+
+    public boolean brake() {
+        return brake;
+    }
+
     /** 0.6.5: fari e frecce per la figura con «Luci e gomme» accesa; beam -1 torna al disegno di prima. */
     public void setFigure(int beam, int leverNow) {
         int lv = leverNow < 0 ? 0 : leverNow;
@@ -331,7 +344,16 @@ public final class CarView extends View {
         } else if (lights) {
             drawLights(c, s, left, top);
         }
+        if (brake) drawBrake(c, s, left, top);
         if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
+    }
+
+    /** 1.0.2 (allineamento, punto 3): luce di stop, bagliore rosso sul fanale posteriore (coda a destra). */
+    private void drawBrake(Canvas c, float s, float left, float top) {
+        float x = left + 905 * s, y = top + 104 * s, r = 46 * s;
+        brakePaint.setShader(new RadialGradient(x, y, r, new int[]{0xEEFF2A2A, 0x77E5484D, 0x00E5484D}, new float[]{0f, 0.45f, 1f},
+                Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, r, brakePaint);
     }
 
     /** 0.7.3 (come SWI68 1.4.2, punto 4): fili d'erba corti lungo il pavimento, davanti alla base delle ruote. */

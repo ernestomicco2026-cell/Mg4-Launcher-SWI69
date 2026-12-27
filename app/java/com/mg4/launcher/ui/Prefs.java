@@ -157,15 +157,6 @@ public final class Prefs {
     /** 1.0.7: cosa mostrare accanto alla batteria: "batteria" (di serie), "consumo" (istantaneo) o "entrambi". */
     public static final String BESIDE_BATTERY = "batteria", BESIDE_POWER = "consumo", BESIDE_BOTH = "entrambi";
 
-    /** 1.0.8 (issue #45): frecce della temperatura colorate (caldo/freddo), accese di serie. */
-    public boolean tempArrowsColored() {
-        return sp.getBoolean("frecceColorate", true);
-    }
-
-    public void setTempArrowsColored(boolean b) {
-        sp.edit().putBoolean("frecceColorate", b).apply();
-    }
-
     public String besideBattery() {
         String v = sp.getString("accantoBatteria", BESIDE_BATTERY);
         return BESIDE_POWER.equals(v) || BESIDE_BOTH.equals(v) ? v : BESIDE_BATTERY;
@@ -401,9 +392,26 @@ public final class Prefs {
      */
     public static final String GD_LKA = "lka", GD_OPD = "opd", GD_ACC = "acc", GD_HEAT = "riscaldamento", GD_PROFILES = "profili",
             GD_MODE = "modalita", GD_REGEN = "recupero", GD_PEDAL = "pedale";
-    public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
+    /** 1.0.2 (punto 6): abbaglianti automatici e riconoscimento cartelli, dopo LKA, ACC e riscaldamento batteria. */
+    public static final String GD_IHC = "abbaglianti", GD_SIGNS = "cartelli";
+    public static final String[] GD_ALL = {GD_LKA, GD_OPD, GD_ACC, GD_HEAT, GD_IHC, GD_SIGNS, GD_PROFILES, GD_MODE, GD_REGEN, GD_PEDAL};
 
     public java.util.List<String> guidaItems() {
+        // 1.0.2: chi aveva già scelto le voci trova i due tasti nuovi accesi, subito dopo il riscaldamento (o dopo ACC/LKA),
+        // una volta sola; dopo vale la sua scelta
+        String saved = sp.getString("guidaVoci", null);
+        if (saved != null && !sp.getBoolean("guidaVoci102", false)) {
+            java.util.List<String> l = new java.util.ArrayList<>(GuidaChoice.parse(saved, GD_ALL, GD_ALL.length, GD_ALL.length));
+            if (!l.contains(GD_IHC) && !l.contains(GD_SIGNS)) {
+                int at = 0;
+                for (String id : new String[]{GD_LKA, GD_ACC, GD_HEAT}) if (l.contains(id)) at = Math.max(at, l.indexOf(id) + 1);
+                l.add(at, GD_SIGNS);
+                l.add(at, GD_IHC);
+                sp.edit().putString("guidaVoci", android.text.TextUtils.join(",", l)).putBoolean("guidaVoci102", true).apply();
+                return l;
+            }
+            sp.edit().putBoolean("guidaVoci102", true).apply();
+        }
         return idList("guidaVoci", GD_ALL, GD_ALL.length, GD_ALL.length);
     }
 
@@ -674,6 +682,40 @@ public final class Prefs {
      * 1.4.4 (punto 4): «Android Auto nel riquadro mappe (MG4 Link)» acceso/spento. Acceso di serie; uno spento scelto a
      * mano resta agli aggiornamenti. Le scelte vecchie si migrano una volta (AaTileLogic.migrate).
      */
+    /**
+     * 1.0.2 (issue SWI69 #21): «Un solo player quando il grande è occupato». Spenta di serie (= come prima): accesa, con
+     * un'app nel riquadro mappe (Android Auto tramite MG4 Link o nel riquadro del launcher) niente striscia della musica
+     * sotto la mappa: la musica resta solo nella barra in basso.
+     */
+    public boolean singlePlayer() {
+        return sp.getBoolean("playerUnico", false);
+    }
+
+    public void setSinglePlayer(boolean on) {
+        sp.edit().putBoolean("playerUnico", on).apply();
+    }
+
+    /** 1.0.2 aggiunta F: «Levetta: solo stazioni preferite», spenta di serie (letta anche da MediaClient). */
+    public boolean favoritesOnly() {
+        return sp.getBoolean("levettaPreferite", false);
+    }
+
+    public void setFavoritesOnly(boolean on) {
+        sp.edit().putBoolean("levettaPreferite", on).apply();
+    }
+
+    /**
+     * 1.0.2 aggiunta Q (PR #85 di rocchellid sulla SWI68, riportata a mano): al collegamento di Android Auto il pannello
+     * di destra passa alla mappa di MG4 Link. Spenta di serie, solo con MG4 Link installato.
+     */
+    public boolean aaConnectMap() {
+        return sp.getBoolean("aaCollegamentoMappa", false);
+    }
+
+    public void setAaConnectMap(boolean b) {
+        sp.edit().putBoolean("aaCollegamentoMappa", b).apply();
+    }
+
     public boolean aaMg4Link() {
         String saved = sp.getString("aaMg4Link", null);
         if (saved != null) return AaTileLogic.ON.equals(saved);

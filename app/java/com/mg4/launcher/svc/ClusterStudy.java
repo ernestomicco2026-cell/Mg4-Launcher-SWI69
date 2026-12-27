@@ -27,6 +27,93 @@ public final class ClusterStudy {
 
     private ClusterStudy() {}
 
+    // ---- 1.0.2 (punto 8): riga studio.quadro solo quando cambia lo schermo del quadro --------------------------------
+    private static boolean watching;
+    private static String lastQuadro = "";
+
+    /** Ascolta gli schermi di Android (solo lettura) e scrive studio.quadro quando lo schermo del quadro cambia. */
+    public static synchronized void watch(Context c) {
+        if (watching) return;
+        watching = true;
+        Context app = c.getApplicationContext();
+        android.hardware.display.DisplayManager dm = (android.hardware.display.DisplayManager) app.getSystemService(Context.DISPLAY_SERVICE);
+        quadro(app);
+        if (dm == null) return;
+        try {   // solo studio: se Android rifiuta l'ascolto, il launcher va avanti lo stesso
+        dm.registerDisplayListener(new android.hardware.display.DisplayManager.DisplayListener() {
+            @Override
+            public void onDisplayAdded(int id) {
+                quadro(app);
+            }
+
+            @Override
+            public void onDisplayRemoved(int id) {
+                quadro(app);
+            }
+
+            @Override
+            public void onDisplayChanged(int id) {
+                if (id != 0) quadro(app);
+            }
+        }, new android.os.Handler(android.os.Looper.getMainLooper()));
+        } catch (Throwable e) {
+            Diag.put("studio.quadro", "ascolto degli schermi non registrato: " + e.getClass().getSimpleName());
+        }
+    }
+
+    static void quadro(Context c) {
+        String line;
+        try {
+            line = quadroLine(c);
+        } catch (Throwable e) {
+            line = "lettura non riuscita: " + e.getClass().getSimpleName();
+        }
+        synchronized (ClusterStudy.class) {
+            if (line.equals(lastQuadro)) return;
+            lastQuadro = line;
+        }
+        Diag.put("studio.quadro", line);
+    }
+
+    /** Schermo HDMI del quadro (id 1 sulle EH32): misura, densità, flag, stato; pronto per i media; app sopra. */
+    static String quadroLine(Context c) {
+        android.hardware.display.DisplayManager dm = (android.hardware.display.DisplayManager) c.getSystemService(Context.DISPLAY_SERVICE);
+        if (dm == null) return "DisplayManager assente";
+        android.view.Display q = null;
+        for (android.view.Display d : dm.getDisplays()) if (d.getDisplayId() != 0 && (q == null || d.getDisplayId() == 1)) q = d;
+        String ready = sysProp("sys.media.cluster.ready");
+        if (q == null) return "schermo del quadro non trovato (solo lo 0) · sys.media.cluster.ready " + ready;
+        android.util.DisplayMetrics m = new android.util.DisplayMetrics();
+        q.getRealMetrics(m);
+        int st = q.getState();
+        int f = q.getFlags();
+        return "schermo " + q.getDisplayId() + " «" + q.getName() + "» " + m.widthPixels + "×" + m.heightPixels + " dpi " + m.densityDpi
+                + " · stato " + (st == android.view.Display.STATE_ON ? "acceso" : st == android.view.Display.STATE_OFF ? "spento" : String.valueOf(st))
+                + " · flag 0x" + Integer.toHexString(f) + ((f & android.view.Display.FLAG_PRESENTATION) != 0 ? " (adatto a Presentation)" : "")
+                + ((f & android.view.Display.FLAG_SECURE) != 0 ? " (sicuro)" : "")
+                + " · app del quadro " + (clusterApp(c) ? "presente" : "assente")
+                + " · sys.media.cluster.ready " + ready + " · solo lettura, niente scritto sul quadro";
+    }
+
+    private static boolean clusterApp(Context c) {
+        try {
+            c.getPackageManager().getPackageInfo(PKG, 0);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static String sysProp(String k) {
+        try {
+            Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, k);
+            String s = v == null ? "" : v.toString();
+            return s.isEmpty() ? "(vuota)" : s;
+        } catch (Throwable e) {
+            return "non letta";
+        }
+    }
+
     /** Una volta per avvio del launcher (fase «avvio»). */
     public static void atStart(Context c) {
         if (doneStart) return;
@@ -56,7 +143,7 @@ public final class ClusterStudy {
                 if (v.length() > 1500) v = v.substring(0, 1500) + "…";
                 Diag.put(keys[i], phase + " · " + v);
             }
-            Diag.put("studio.quadro", phase + " · fatto (righe studio.quadro.*)");
+            Diag.put("studio.quadro.fase", phase + " · fatto (righe studio.quadro.*)");
         }, "mg4-studio-quadro").start();
     }
 

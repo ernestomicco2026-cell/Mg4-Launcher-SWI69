@@ -601,8 +601,6 @@
     <string name="charge_scheduled_at">Ładowanie zaplanowane na %1$s</string>
     <string name="src_app" formatted="false">Aplikacja odtwarzająca</string>
     <string name="chk_lights_not_tested" formatted="false">Nie sprawdzono (światła nie włączone)</string>
-    <string name="set_temp_arrows" formatted="false">Kolorowe strzałki temperatury</string>
-    <string name="set_temp_arrows_sub" formatted="false">Strzałka w górę pomarańczowa (ciepło), w dół niebieska (zimno)</string>
     <string name="deep_not_sent" formatted="false">Diagnostyka wykonana, nie wysłana</string>
     <string name="deep_ask_title" formatted="false">Wysłać diagnostykę?</string>
     <string name="deep_ask_msg" formatted="false">„Wysyłaj logi automatycznie” jest wyłączone. Wysłać mimo to ten raport? Zawiera tylko dane techniczne, bez danych osobowych.</string>
@@ -1115,7 +1113,7 @@
     <string name="set_margins_small_sub" formatted="false">Mniej miejsca wokół paneli: ekran główny lepiej wypełnia wyświetlacz.</string>
     <string name="set_license" formatted="false">Licencja</string>
     <string name="set_license_sub" formatted="false">GNU GPL-3.0 lub nowsza · wolne oprogramowanie</string>
-    <string name="lic_copyright" formatted="false">© 2026 ernestomicco2026-cell i autorzy wkładów</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell i autorzy wkładów</string>
     <string name="lic_free" formatted="false">MG4 Launcher to wolne oprogramowanie: możesz je rozpowszechniać i modyfikować na warunkach GNU General Public License w wersji 3 lub (według twojego wyboru) dowolnej późniejszej, opublikowanej przez Free Software Foundation. Jest rozpowszechniane bez żadnej gwarancji, nawet dorozumianej gwarancji przydatności handlowej lub przydatności do określonego celu.</string>
     <string name="lic_source" formatted="false">Kod źródłowy</string>
     <string name="lic_full" formatted="false">Pełny tekst licencji</string>
@@ -1131,4 +1129,21 @@
     <string name="news_v101_3" formatted="false">Dotknięcie panelu muzyki przy radiu otwiera MG4 Radio, jeśli jest zainstalowane. Ulubione stacje przewijają się bez przypadkowej zmiany stacji.</string>
     <string name="news_v101_4" formatted="false">Jeśli MG4 Energia zastępuje oryginalną aplikację, launcher otwiera ją bezpośrednio.</string>
     <string name="news_v101_5" formatted="false">Nowa pozycja Licencja w Ustawienia › System oraz poprawki stabilności.</string>
+    <string name="tile_ihc" formatted="false">Auto. długie</string>
+    <string name="tile_signs" formatted="false">Rozpozn. znaków</string>
+    <string name="tile_ihc_long" formatted="false">Automatyczne światła drogowe</string>
+    <string name="tile_signs_long" formatted="false">Rozpoznawanie znaków</string>
+    <string name="news_v102_1" formatted="false">W menu Jazda i w profilach: automatyczne światła drogowe i rozpoznawanie znaków.</string>
+    <string name="news_v102_2" formatted="false">Radio FM: przytrzymaj ‹ lub ›, aby wyszukać poprzednią lub następną stację.</string>
+    <string name="news_v102_3" formatted="false">Dokładniejsze logo stacji, zwłaszcza w Portugalii.</string>
+    <string name="news_v102_4" formatted="false">Światła na obrazku auta tylko przy włączonej opcji; strzałki temperatury zawsze kolorowe; motyw Święta Narodowego używa kraju logo stacji.</string>
+    <string name="news_v102_5" formatted="false">Nazwa stacji także w dużym kafelku radia; nowa opcja „Jeden odtwarzacz, gdy duży panel jest zajęty”.</string>
+    <string name="air_glass_only" formatted="false">Tylko przednia szyba</string>
+    <string name="set_wheel_favorites" formatted="false">Dźwignia: tylko ulubione stacje</string>
+    <string name="set_wheel_favorites_sub" formatted="false">Przy radiu dalej i wstecz na dźwigni przełączają tylko między ulubionymi, po kolei</string>
+    <string name="news_v102_6" formatted="false">Klimatyzacja: „Tylko przednia szyba” na przycisku kierunku nawiewu i nowe ikony recyrkulacji; dźwignia: naciśnięcie znów odtwarza/pauzuje.</string>
+    <string name="set_aa_map_sub" formatted="false">Po podłączeniu Android Auto pokaż mapę w prawym panelu</string>
+    <string name="aa_connect_map" formatted="false">Mapa</string>
+    <string name="set_single_player" formatted="false">Jeden odtwarzacz, gdy duży panel jest zajęty</string>
+    <string name="set_single_player_sub" formatted="false">Gdy w panelu mapy jest aplikacja, pasek muzyki pod mapą znika tylko wtedy, gdy odtwarzacz jest już na dolnym pasku; gdy w jego miejscu są ulubione, aplikacje lub duże przyciski, zostaje</string>
 </resources>

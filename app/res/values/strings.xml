@@ -601,8 +601,6 @@
     <string name="charge_scheduled_at">Charging scheduled at %1$s</string>
     <string name="src_app" formatted="false">Playing app</string>
     <string name="chk_lights_not_tested" formatted="false">Not tested (lights not switched on)</string>
-    <string name="set_temp_arrows" formatted="false">Coloured temperature arrows</string>
-    <string name="set_temp_arrows_sub" formatted="false">Arrow to raise in orange (warm), to lower in blue (cool)</string>
     <string name="deep_not_sent" formatted="false">Diagnostics done, not sent</string>
     <string name="deep_ask_title" formatted="false">Send the diagnostics?</string>
     <string name="deep_ask_msg" formatted="false">\"Send logs automatically\" is off. Do you want to send this report anyway? It contains only technical data, no personal data.</string>
@@ -1115,7 +1113,7 @@
     <string name="set_margins_small_sub" formatted="false">Less space around the panels: the home screen fills the display better.</string>
     <string name="set_license" formatted="false">License</string>
     <string name="set_license_sub" formatted="false">GNU GPL-3.0 or later · free software</string>
-    <string name="lic_copyright" formatted="false">© 2026 ernestomicco2026-cell and the authors of the contributions</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell and the authors of the contributions</string>
     <string name="lic_free" formatted="false">MG4 Launcher is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3 or (at your option) any later version, published by the Free Software Foundation. It is distributed without any warranty, not even the implied warranty of merchantability or fitness for a particular purpose.</string>
     <string name="lic_source" formatted="false">Source code</string>
     <string name="lic_full" formatted="false">Full license text</string>
@@ -1131,4 +1129,21 @@
     <string name="news_v101_3" formatted="false">Tapping the music panel while on radio opens MG4 Radio, if installed. Radio favourites scroll without changing station by mistake.</string>
     <string name="news_v101_4" formatted="false">If MG4 Energia replaces the original app, the launcher opens it directly.</string>
     <string name="news_v101_5" formatted="false">New License entry in Settings › System, plus stability fixes.</string>
+    <string name="tile_ihc" formatted="false">Auto high beam</string>
+    <string name="tile_signs" formatted="false">Sign recognition</string>
+    <string name="tile_ihc_long" formatted="false">Automatic high beam</string>
+    <string name="tile_signs_long" formatted="false">Traffic sign recognition</string>
+    <string name="news_v102_1" formatted="false">Driving menu and profiles: automatic high beam and traffic sign recognition.</string>
+    <string name="news_v102_2" formatted="false">FM radio: hold ‹ or › to search for the previous or next station.</string>
+    <string name="news_v102_3" formatted="false">More accurate radio logos, especially in Portugal.</string>
+    <string name="news_v102_4" formatted="false">Lights on the car picture only with the option on; temperature arrows always coloured; the National Day theme uses the radio logo country.</string>
+    <string name="news_v102_5" formatted="false">Station name also in the large radio tile; new option «Single player when the large panel is busy».</string>
+    <string name="air_glass_only" formatted="false">Windscreen only</string>
+    <string name="set_wheel_favorites" formatted="false">Stalk: favourite stations only</string>
+    <string name="set_wheel_favorites_sub" formatted="false">With the radio, the stalk\'s next and previous move only between favourites, in order</string>
+    <string name="news_v102_6" formatted="false">Climate: «Windscreen only» on the airflow button and new recirculation icons; stalk: pressing it is play/pause again.</string>
+    <string name="set_aa_map_sub" formatted="false">When Android Auto connects, show the map in the right panel</string>
+    <string name="aa_connect_map" formatted="false">Map</string>
+    <string name="set_single_player" formatted="false">Single player when the large panel is busy</string>
+    <string name="set_single_player_sub" formatted="false">With an app in the map panel, the music strip under the map is hidden only if the player is already in the bottom bar; with favourites, apps or large controls in its place it stays</string>
 </resources>

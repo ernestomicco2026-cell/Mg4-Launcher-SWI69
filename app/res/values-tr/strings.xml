@@ -601,8 +601,6 @@
     <string name="charge_scheduled_at">Şarj %1$s için planlandı</string>
     <string name="src_app" formatted="false">Çalan uygulama</string>
     <string name="chk_lights_not_tested" formatted="false">Test edilmedi (farlar açılmadı)</string>
-    <string name="set_temp_arrows" formatted="false">Renkli sıcaklık okları</string>
-    <string name="set_temp_arrows_sub" formatted="false">Artırma oku turuncu (sıcak), azaltma oku mavi (soğuk)</string>
     <string name="deep_not_sent" formatted="false">Tanılama tamamlandı, gönderilmedi</string>
     <string name="deep_ask_title" formatted="false">Tanılama gönderilsin mi?</string>
     <string name="deep_ask_msg" formatted="false">\"Günlükleri otomatik gönder\" kapalı. Bu rapor yine de gönderilsin mi? Yalnızca teknik veri içerir, kişisel veri yoktur.</string>
@@ -1115,7 +1113,7 @@
     <string name="set_margins_small_sub" formatted="false">Panellerin çevresinde daha az boşluk: ana ekran ekranı daha iyi doldurur.</string>
     <string name="set_license" formatted="false">Lisans</string>
     <string name="set_license_sub" formatted="false">GNU GPL-3.0 veya sonrası · özgür yazılım</string>
-    <string name="lic_copyright" formatted="false">© 2026 ernestomicco2026-cell ve katkı sahipleri</string>
+    <string name="lic_copyright" formatted="false">MG4 Launcher © 2026 ernestomicco2026-cell ve katkı sahipleri</string>
     <string name="lic_free" formatted="false">MG4 Launcher özgür yazılımdır: Free Software Foundation tarafından yayımlanan GNU General Public License sürüm 3 veya (tercihinize göre) sonraki bir sürümün koşullarına göre yeniden dağıtabilir ve değiştirebilirsiniz. Hiçbir garanti olmadan, satılabilirlik veya belirli bir amaca uygunluk gibi örtük garantiler de olmadan dağıtılır.</string>
     <string name="lic_source" formatted="false">Kaynak kodu</string>
     <string name="lic_full" formatted="false">Lisansın tam metni</string>
@@ -1131,4 +1129,21 @@
     <string name="news_v101_3" formatted="false">Radyo açıkken müzik paneline dokunmak, yüklüyse MG4 Radio\'yu açar. Radyo favorileri yanlışlıkla istasyon değiştirmeden kayar.</string>
     <string name="news_v101_4" formatted="false">MG4 Energia orijinal uygulamanın yerini alıyorsa başlatıcı onu doğrudan açar.</string>
     <string name="news_v101_5" formatted="false">Ayarlar › Sistem\'de yeni Lisans girişi ve kararlılık düzeltmeleri.</string>
+    <string name="tile_ihc" formatted="false">Otomatik uzun far</string>
+    <string name="tile_signs" formatted="false">Trafik işareti</string>
+    <string name="tile_ihc_long" formatted="false">Otomatik uzun farlar</string>
+    <string name="tile_signs_long" formatted="false">Trafik işareti tanıma</string>
+    <string name="news_v102_1" formatted="false">Sürüş menüsünde ve profillerde: otomatik uzun farlar ve trafik işareti tanıma.</string>
+    <string name="news_v102_2" formatted="false">FM radyo: önceki veya sonraki istasyonu aramak için ‹ ya da › tuşunu basılı tutun.</string>
+    <string name="news_v102_3" formatted="false">Daha doğru radyo logoları, özellikle Portekiz\'de.</string>
+    <string name="news_v102_4" formatted="false">Araç görselindeki ışıklar yalnızca seçenek açıkken; sıcaklık okları her zaman renkli; Ulusal Bayram teması radyo logolarının ülkesini kullanır.</string>
+    <string name="news_v102_5" formatted="false">İstasyon adı büyük radyo kutusunda da; yeni seçenek «Büyük panel doluyken tek oynatıcı».</string>
+    <string name="air_glass_only" formatted="false">Yalnızca ön cam</string>
+    <string name="set_wheel_favorites" formatted="false">Kol: yalnızca favori istasyonlar</string>
+    <string name="set_wheel_favorites_sub" formatted="false">Radyoda koldaki ileri ve geri yalnızca favoriler arasında sırayla geçer</string>
+    <string name="news_v102_6" formatted="false">Klima: hava yönü düğmesinde «Yalnızca ön cam» ve yeni iç sirkülasyon simgeleri; kol: basınca yeniden oynat/duraklat.</string>
+    <string name="set_aa_map_sub" formatted="false">Android Auto bağlanınca haritayı sağ panelde göster</string>
+    <string name="aa_connect_map" formatted="false">Harita</string>
+    <string name="set_single_player" formatted="false">Büyük panel doluyken tek oynatıcı</string>
+    <string name="set_single_player_sub" formatted="false">Harita panelinde bir uygulama varken haritanın altındaki müzik şeridi yalnızca oynatıcı zaten alt çubuktaysa gizlenir; yerinde favoriler, uygulamalar veya büyük düğmeler varsa kalır</string>
 </resources>

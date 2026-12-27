@@ -31,7 +31,36 @@ public final class HomeMode {
 
     /** Valore dell'interruttore (spento anche durante l'officina). */
     public static boolean enabled(Context c) {
-        return sp(c).getBoolean(K_ENABLED, true) && !officina(c);
+        return sp(c).getBoolean(K_ENABLED, true) && !inOfficina(c);
+    }
+
+    /** 1.0.2 aggiunta G: in officina se è attiva quella del launcher OPPURE quella comune (MG4 Store). */
+    public static boolean inOfficina(Context c) {
+        return OfficinaRule.inOfficina(officina(c), OfficinaComune.active(c));
+    }
+
+    /** verifica.officina con la fonte (launcher, comune, nessuna). */
+    public static void verify(Context c) {
+        boolean own = officina(c), common = OfficinaComune.active(c);
+        String src = own && common ? "launcher e comune" : own ? "launcher" : common ? "comune (MG4 Store)" : "nessuna";
+        Diag.put("verifica.officina", "✓ officina " + (own || common ? "attiva" : "non attiva") + " · fonte " + src
+                + (own ? " · launcher fino al " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(officinaUntil(c))) : "")
+                + (common ? " · comune fino al " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(OfficinaComune.until(c))) : "")
+                + " · la chiave comune la scrive solo lo Store");
+    }
+
+    /** 1.0.2 aggiunta G: inizio/fine dell'officina comune: stesso effetto dell'officina del launcher. */
+    static void commonChanged(Context c, boolean active) {
+        if (active) {
+            if (officina(c)) return;   // già in officina con la nostra: niente da cambiare
+            apply(c, false);
+            if (sp(c).getBoolean(K_ENABLED, true)) openMg(c);
+        } else {
+            if (officina(c)) return;   // resta la nostra officina
+            boolean on = sp(c).getBoolean(K_ENABLED, true);
+            apply(c, on);
+            if (on) openOurs(c);
+        }
     }
 
     /** Logica di avvio e riconferma della home attive? */
@@ -42,6 +71,7 @@ public final class HomeMode {
     public static String reason(Context c) {
         if (HomeLock.uninstalling(c)) return "disinstallazione in corso";
         if (officina(c)) return "officina";
+        if (OfficinaComune.active(c)) return "officina comune (MG4 Store)";
         return sp(c).getBoolean(K_ENABLED, true) ? "attiva" : "interruttore spento";
     }
 
@@ -67,6 +97,7 @@ public final class HomeMode {
     /** Controllo della scadenza (all'accensione e periodicamente). */
     public static void checkExpiry(Context c) {
         officina(c);
+        OfficinaComune.check(c, "controllo periodico");
     }
 
     /** Interruttore "Usa come home predefinita". Riaccenderlo durante l'officina la annulla. */
@@ -100,6 +131,11 @@ public final class HomeMode {
         boolean prev = s.getBoolean(K_PREV, true);
         s.edit().remove(K_UNTIL).remove(K_PREV).putBoolean(K_ENABLED, prev).apply();
         Diag.put("officina", "disattiva (motivo: " + why + ")");
+        if (OfficinaComune.active(c)) {   // 1.0.2 aggiunta G: resta l'officina comune dello Store
+            Diag.put("officina", "disattiva la nostra, resta quella comune fino al "
+                    + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(OfficinaComune.until(c))));
+            return;
+        }
         apply(c, prev);
         if (prev) openOurs(c);
     }
@@ -110,7 +146,7 @@ public final class HomeMode {
             if (on) {
                 HomeLock.apply(c, "interruttore acceso");
             } else {
-                HomeLock.release(c, officina(c) ? "officina" : "interruttore spento");
+                HomeLock.release(c, inOfficina(c) ? "officina" : "interruttore spento");
                 HomeDefault.setMg(c);
             }
             diag(c);
@@ -118,7 +154,7 @@ public final class HomeMode {
     }
 
     public static void diag(Context c) {
-        String v = active(c) ? "nostra" : "MG (" + (officina(c) ? "officina" : "interruttore spento") + ")";
+        String v = active(c) ? "nostra" : "MG (" + reason(c) + ")";
         Diag.put("home.impostazione", v);
     }
 

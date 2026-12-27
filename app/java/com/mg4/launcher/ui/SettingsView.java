@@ -408,7 +408,7 @@ public final class SettingsView extends FrameLayout {
                 showSection(section);
             } else host.closeSettings();
         });
-        closeX.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> KeyCheck.small("X delle impostazioni", r - l, b - tp, Ui.dp(c, Math.round(64 * Ui.K))));   // 1.0.1: resta TASTO PICCOLO
+        closeX.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> { if (v.isShown()) KeyCheck.small("X delle impostazioni", r - l, b - tp, Ui.dp(c, Math.round(64 * Ui.K))); });   // 1.0.1: resta TASTO PICCOLO; 1.0.2 aggiunta O: misurata solo se a schermo
         head.addView(closeX);
         content.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
@@ -879,6 +879,8 @@ public final class SettingsView extends FrameLayout {
             case Prefs.GD_OPD: return s.opd >= 0;
             case Prefs.GD_ACC: return s.accTja >= 0;
             case Prefs.GD_HEAT: return com.mg4.launcher.svc.VehicleClient.heatValid(s.batteryHeat);
+            case Prefs.GD_IHC: return s.ihc >= 0;
+            case Prefs.GD_SIGNS: return s.signs >= 0;
             case Prefs.GD_PROFILES: return profiles;
             case Prefs.GD_MODE: return s.driveMode >= 0;
             case Prefs.GD_REGEN: return s.regen >= 0;
@@ -892,6 +894,8 @@ public final class SettingsView extends FrameLayout {
             case Prefs.GD_OPD: return "One Pedal";
             case Prefs.GD_ACC: return L.s(R.string.tile_acc);
             case Prefs.GD_HEAT: return L.s(R.string.tile_batt_heat);
+            case Prefs.GD_IHC: return L.s(R.string.tile_ihc_long);
+            case Prefs.GD_SIGNS: return L.s(R.string.tile_signs_long);
             case Prefs.GD_PROFILES: return L.s(R.string.prf_quick);
             case Prefs.GD_MODE: return L.s(R.string.drv_mode);
             case Prefs.GD_REGEN: return L.s(R.string.drv_regen);
@@ -1076,7 +1080,7 @@ public final class SettingsView extends FrameLayout {
             if (p.regen >= 0) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.drv_regen)).append(' ').append(HomeView.driveName(1, p.regen));
             if (p.opd >= 0) sb.append(sb.length() > 0 ? " · " : "").append("One Pedal ").append(L.s(p.opd == 1 ? R.string.on : R.string.off));
         }
-        if (p.assist && (p.lka >= 0 || p.acc >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_assist));
+        if (p.assist && (p.lka >= 0 || p.acc >= 0 || p.ihc >= 0 || p.signs >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_assist));
         if (p.comfort && (p.heat >= 0 || p.temp >= 0)) sb.append(sb.length() > 0 ? " · " : "").append(L.s(R.string.prf_part_comfort));
         return sb.length() == 0 ? L.s(R.string.prf_empty) : sb.toString();
     }
@@ -1181,7 +1185,12 @@ public final class SettingsView extends FrameLayout {
             ac.addView(rowBelow(c, "LKA", "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.lka,
                     v -> editProfile(x -> x.lka = v)), false));
             ac.addView(rowBelow(c, L.s(R.string.tile_acc), "", keepChoices(c, new String[]{"ACC", "TJA", L.s(R.string.off)}, new int[]{1, 2, 4}, p.acc,
-                    v -> editProfile(x -> x.acc = v)), true));
+                    v -> editProfile(x -> x.acc = v)), false));
+            // 1.0.2 (punto 6): abbaglianti automatici e riconoscimento cartelli, dopo LKA e ACC
+            ac.addView(rowBelow(c, L.s(R.string.tile_ihc_long), "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.ihc,
+                    v -> editProfile(x -> x.ihc = v)), false));
+            ac.addView(rowBelow(c, L.s(R.string.tile_signs_long), "", keepChoices(c, new String[]{L.s(R.string.on), L.s(R.string.off)}, new int[]{1, 0}, p.signs,
+                    v -> editProfile(x -> x.signs = v)), true));
         }
         col.addView(ac, topFull(14));
         // Comfort
@@ -2025,6 +2034,19 @@ public final class SettingsView extends FrameLayout {
             srcSel.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), i == 0 ? 0 : dp(8), 0, 0, 0));
         }
         card.addView(row(c, L.s(R.string.set_sources), L.s(R.string.set_sources_sub), srcSel, false));
+        // 1.0.2 aggiunta Q (PR #85 di rocchellid): al collegamento di Android Auto la mappa nel pannello di destra.
+        // Solo con MG4 Link installato, spenta di serie
+        if (mg4Link) {
+            card.addView(row(c, L.s(R.string.set_aa_connect), L.s(R.string.set_aa_map_sub),
+                    choices(c, new String[]{L.s(R.string.off), L.s(R.string.aa_connect_map)}, prefs.aaConnectMap() ? 1 : 0, i -> {
+                        boolean on = i == 1;
+                        if (on == prefs.aaConnectMap()) return;
+                        prefs.setAaConnectMap(on);
+                        com.mg4.launcher.svc.Diag.put("impostazioni.mappaCollegamento", "voce «al collegamento di Android Auto mostra la mappa» "
+                                + (on ? "accesa" : "spenta"));
+                        reshow();
+                    }), false));
+        }
         // 1.2.0 (issue #55): ripresa dell'audio all'accensione (solo con l'auto davvero accesa, una volta per viaggio)
         card.addView(row(c, L.s(R.string.set_resume_audio), L.s(R.string.set_resume_audio_sub), toggle(c, prefs.resumeAudio(), on -> {
             prefs.setResumeAudio(on);
@@ -2038,7 +2060,20 @@ public final class SettingsView extends FrameLayout {
         card.addView(row(c, L.s(R.string.set_keys_learned), wkTxt, anyKey ? button(c, L.s(R.string.btn_reset_keys), v -> {
             com.mg4.launcher.svc.WheelKeys.reset(getContext());
             reshow();
-        }) : null, !com.mg4.launcher.Features.PROJECTION_TILE && !mg4Link));   // 0.7.4/0.7.5: ultima riga se la voce del riquadro è nascosta
+        }) : null, false));
+        boolean wheelFav = com.mg4.launcher.svc.MediaClient.wheelToLauncher(c);   // 1.0.2 F: tasti al launcher?
+        // 1.0.2 (issue SWI69 #21): un solo player quando il riquadro grande è occupato da un'app. Spenta di serie
+        card.addView(row(c, L.s(R.string.set_single_player), L.s(R.string.set_single_player_sub), toggle(c, prefs.singlePlayer(), on -> {
+            prefs.setSinglePlayer(on);
+            com.mg4.launcher.svc.Diag.put("impostazioni.playerUnico", "voce «Un solo player quando il grande è occupato» " + (on ? "accesa" : "spenta"));
+            host.settingsChanged(true);
+        }), !com.mg4.launcher.Features.PROJECTION_TILE && !mg4Link && !wheelFav));
+        // 1.0.2 aggiunta F (decisione di Ernesto): levetta solo tra le preferite, spenta di serie. La voce c'è solo se i
+        // tasti li esegue il launcher; se li esegue l'auto (home MG o sistema) è nascosta: niente doppi cambi di stazione
+        if (wheelFav) card.addView(row(c, L.s(R.string.set_wheel_favorites), L.s(R.string.set_wheel_favorites_sub), toggle(c, prefs.favoritesOnly(), on -> {
+            prefs.setFavoritesOnly(on);
+            com.mg4.launcher.svc.Diag.put("impostazioni.levettaPreferite", "voce «Levetta: solo stazioni preferite» " + (on ? "accesa" : "spenta"));
+        }), !com.mg4.launcher.Features.PROJECTION_TILE && !mg4Link));   // 0.7.4/0.7.5: ultima riga se la voce del riquadro è nascosta
         // 1.1.0 (punto 6): Android Auto nel riquadro mappe: Spento / Launcher / MG4Link (solo se MG4Link ha il servizio).
         // Una scelta sola: le due fonti non sono mai attive insieme.
         // 0.7.4 (come SWI68 1.4.3, punto 5): nascosta per ora (Features.PROJECTION_TILE), il codice resta
@@ -2330,13 +2365,7 @@ public final class SettingsView extends FrameLayout {
                     }), true));
         }
         col.addView(card, topFull(14));
-        LinearLayout ac = card(c);
-        ac.addView(row(c, L.s(R.string.set_temp_arrows), L.s(R.string.set_temp_arrows_sub),
-                toggle(c, prefs.tempArrowsColored(), on -> {
-                    prefs.setTempArrowsColored(on);
-                    host.settingsChanged(true);
-                }), true));
-        col.addView(ac, topFull(14));
+        // 1.0.2 (punto 7): frecce della temperatura sempre colorate: tolta l'opzione
     }
 
     /** 1.4.4: click dei comandi e jingle di blocco/sblocco, con prova. Preferenze in Prefs. */
@@ -2556,7 +2585,7 @@ public final class SettingsView extends FrameLayout {
         } catch (Exception ignored) {
         }
         LinearLayout info = card(c);
-        info.addView(row(c, "MG4 Launcher " + ver, L.s(R.string.lic_copyright), null, false));
+        info.addView(row(c, L.s(R.string.lic_copyright), ver, null, false));   // «<app> © 2026 ernestomicco2026-cell…», sotto la versione
         info.addView(row(c, "GNU GPL-3.0-or-later", L.s(R.string.lic_free), null, false));
         info.addView(row(c, L.s(R.string.lic_source), SOURCE_URL, null, false));
         TextView open = button(c, L.s(R.string.lic_open), v -> {

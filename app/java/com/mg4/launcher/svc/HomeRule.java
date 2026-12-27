@@ -54,4 +54,15 @@ public final class HomeRule {
     public static boolean newLauncher(java.util.Collection<String> others, java.util.Collection<String> seen) {
         return !others.isEmpty() && (seen == null || !seen.containsAll(others));
     }
+
+    /**
+     * 1.0.2 aggiunta P (log SWI69, 3 auto): la home risulta com.android.provision, la schermata della PRIMA
+     * CONFIGURAZIONE di Android, rimasta attiva anche a configurazione finita. Ha priorità più alta dei launcher e Android
+     * la sceglie sempre, ignorando la home predefinita. A fine configurazione Android la spegne da sé; si spegne qui solo
+     * se: la home risolta è quella, la configurazione è davvero finita (user_setup_complete=1 E device_provisioned=1),
+     * c'è la home di riserva di Android (FallbackHome) e la nostra home è attiva. Mai durante una configurazione vera.
+     */
+    public static boolean fixProvision(String current, int userSetupComplete, int deviceProvisioned, boolean fallback, boolean oursActive) {
+        return "com.android.provision".equals(current) && userSetupComplete == 1 && deviceProvisioned == 1 && fallback && oursActive;
+    }
 }

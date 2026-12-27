@@ -78,7 +78,7 @@ public final class MediaClient {
     // --- radio: IRadioManager (com.android.car.radio.service) ----------------------------------
     private static final String RADIO_ACTION = "com.saicmotor.IRadioService";
     private static final String RAD = "com.android.car.radio.service.IRadioManager";
-    private static final int RAD_TUNE = 1, RAD_SCAN = 8, RAD_ADD_CB = 14, RAD_CURRENT = 16, RAD_ADD_DAB_CB = 37,
+    private static final int RAD_TUNE = 1, RAD_SEEK_FWD = 2, RAD_SEEK_BACK = 3, RAD_SCAN = 8, RAD_ADD_CB = 14, RAD_CURRENT = 16, RAD_ADD_DAB_CB = 37,
             RAD_DAB_TUNE = 41, RAD_DAB_QUERY_LIST = 46;
     private static final String RAD_CB = "com.android.car.radio.service.IRadioCallback";
     private static final String DAB_CB = "com.android.car.radio.service.IDabCallback";
@@ -1254,6 +1254,15 @@ public final class MediaClient {
             if (st.key.equals(s.stationKey)) s.stationIsFavorite = true;
         }
         s.favorites = fav;
+        if (!favLine.startsWith("✓")) {   // 1.0.2 aggiunta F: stato prima del primo passaggio, solo quando cambia
+            boolean av = wheelToLauncher(ctx);
+            String fl = "— opzione disponibile " + (av ? "sì (tasti al launcher: home MG assente)" : "no (tasti all'auto: home MG o sistema, voce nascosta)")
+                    + " · " + (favoritesOnly() ? "accesa" : "spenta") + " · preferite " + favorites.size() + " · nessun passaggio ancora";
+            if (!fl.equals(favLine)) {
+                favLine = fl;
+                Diag.put("verifica.levettaPreferite", fl);
+            }
+        }
         if (s.title.isEmpty()) s.title = s.radioFreq.isEmpty() ? com.mg4.launcher.L.s(R.string.src_radio) : s.radioFreq + " " + s.radioUnit;
     }
 
@@ -2032,10 +2041,30 @@ public final class MediaClient {
         }
     };
 
+    /**
+     * 1.0.2 aggiunta K (issue MG4 Radio #1): la sorgente era IN PAUSA allo spegnimento? Si salva solo uno stato stabile
+     * (due controlli uguali a 10 s, auto accesa e nessuna ripresa in corso): lo spegnimento ferma l'audio da sé e non
+     * deve sembrare una pausa dell'utente. All'accensione, se era in pausa, la sorgente si prepara senza suono.
+     */
+    private static final String K_PAUSED = "media.inPausaSpegnimento";
+    private int pauseSample = -1;
+
+    private void samplePause() {
+        if (resuming) return;
+        int playing = radioMbs.isPlaying() || bt.isPlaying() || usb.isPlaying() || usb2.isPlaying() || online.isPlaying()
+                || remote.isPlaying() ? 1 : 0;
+        if (playing == pauseSample) {
+            boolean paused = playing == 0;
+            if (sp.getBoolean(K_PAUSED, false) != paused) sp.edit().putBoolean(K_PAUSED, paused).apply();
+        }
+        pauseSample = playing;
+    }
+
     private void watchPower() {
         VehicleClient v = vehicle;
         int on = v == null ? -1 : v.carOnNow();
         if (on < 0) return;   // servizi non pronti: si riprova al giro dopo
+        if (on == 1 && tripState == 1) samplePause();   // 1.0.2 aggiunta K
         if (on == 1 && tripState == 1 && wakeWhy != null) {
             // 0.5.0 (issue SWI69 #7/#8): "accensione" vista a viaggio già in corso (home ricreata, schermo riacceso):
             // niente ripresa, solo una riga
@@ -2146,8 +2175,9 @@ public final class MediaClient {
             State st = last;
             boolean anyPlaying = radioMbs.isPlaying() || bt.isPlaying() || usb.isPlaying() || usb2.isPlaying() || online.isPlaying()
                     || (remote.isPlaying() && st.deviceType != 0);
+            boolean wasPaused = sp.getBoolean(K_PAUSED, false);   // 1.0.2 aggiunta K
             String avvio = "auto accesa (" + VehicleClient.powerText() + ") · viaggio " + tripNo + " · salvata " + sourceName(saved)
-                    + " · " + why + " · " + clock();
+                    + " · " + why + " · " + clock() + " · in pausa allo spegnimento: " + (wasPaused ? "sì" : "no");
             if (anyPlaying) {
                 Diag.put("media.avvio", avvio + " · non serve: suona già " + sourceName(prevActive) + " · tentativi 0");
                 BootLog.mark(ctx, "ripresa", "già in riproduzione");
@@ -2161,6 +2191,16 @@ public final class MediaClient {
                 BootLog.mark(ctx, "ripresa", "saltata: telefono già collegato");
                 return;
             }
+            // 1.0.2 aggiunta K: in pausa allo spegnimento = sorgente pronta (scelta nel launcher), nessun suono
+            if (wasPaused) {
+                chosen = saved;
+                Diag.put("media.avvio", avvio + " · " + sourceName(saved) + " pronta, nessun suono");
+                Diag.put("verifica.media", "✓ ripresa all'accensione · in pausa allo spegnimento: sì · " + sourceName(saved) + " preparata senza audio");
+                BootLog.mark(ctx, "ripresa", "in pausa allo spegnimento: niente audio");
+                pauseSample = 0;
+                return;
+            }
+            Diag.put("verifica.media", "✓ ripresa all'accensione · in pausa allo spegnimento: no · ripresa " + sourceName(saved));
             BootLog.mark(ctx, "ripresa", sourceName(saved));
             setResuming(true);
             bg.postDelayed(() -> setResuming(false), 20_000);
@@ -2413,8 +2453,82 @@ public final class MediaClient {
      */
     private volatile long lastStdSkipAt = -1;
 
+    /**
+     * 1.0.2 aggiunta E: pressione della levetta = play/pausa. Il sistema (85/126/127) o la home MG (301) potrebbero
+     * averlo già eseguito: dopo 1,2 s, se lo stato «in riproduzione» della stessa sorgente non è cambiato, play/pausa lo
+     * fa il launcher. Così non si mette mai in pausa e si riparte subito. CarPlay/AA: lo gestisce AllGo.
+     */
+    private void wheelPlayPause(int code) {
+        Handler h = bg;
+        State st0 = last;
+        if (h == null || st0.source == SRC_CARPLAY || st0.source == SRC_AAUTO) return;
+        // regia: 85/79/126/127 sono tasti di Android, li esegue il sistema; 301 lo esegue la home MG se è in vita.
+        // Il launcher fa play/pausa solo quando i tasti sono suoi (301 senza home MG), come per avanti/indietro
+        if (code != 301 || mgHomeAlive()) return;
+        boolean was = st0.playing;
+        int src = st0.source;
+        h.postDelayed(() -> {
+            State st = last;
+            if (st.source != src || st.playing != was) return;   // già eseguito dal sistema o dalla home MG
+            playPause();
+            Diag.put("verifica.tastoPlay", "✓ pressione = play/pausa · codice " + code + " · eseguito dal launcher ("
+                    + sourceName(src) + ", " + (was ? "pausa" : "play") + ")");
+        }, 1200);
+    }
+
+    /**
+     * 1.0.2 aggiunta F: «Levetta: solo stazioni preferite» (spenta di serie). Con la radio e almeno una preferita, la
+     * levetta passa alla preferita successiva/precedente (FavCycle), FM e DAB. La stazione di partenza è quella in onda
+     * al momento della pressione; si sintonizza dopo 0,6 s, così se il servizio radio ha già cambiato stazione da solo
+     * (codici 87/88) si finisce comunque sulla preferita giusta. Spenta o senza preferite: come prima.
+     */
+    private String favLine = "";
+
+    public boolean favoritesOnly() {
+        return sp.getBoolean("levettaPreferite", false);
+    }
+
+    private boolean wheelFavorite(int code, boolean fwd) {
+        State st0 = last;
+        List<Station> fav = favorites;
+        // chiamata solo dal ramo in cui il salto lo fa il launcher (home MG assente, codice non di Android): mai una
+        // «correzione» dopo un salto già fatto dall'auto
+        if (!favoritesOnly() || st0.source != SRC_RADIO || fav.isEmpty()) return false;
+        boolean dab0 = st0.radioBand == BAND_DAB;
+        int cur = -1;
+        for (int i = 0; i < fav.size(); i++) {
+            Station f = fav.get(i);
+            if (FavCycle.same(dab0, st0.radioKhz, st0.radioSid, st0.title, f.band == BAND_DAB, f.khz, f.sid, f.name)) { cur = i; break; }
+        }
+        int to = FavCycle.next(fav.size(), cur, fwd);
+        Station target = fav.get(to);
+        tune(target);
+        favLine = "✓";
+        Diag.put("verifica.levettaPreferite", "✓ opzione disponibile (tasti al launcher) e accesa · preferite " + fav.size() + " · ultimo passaggio "
+                + (fwd ? "avanti" : "indietro") + " (codice " + code + "): " + (cur < 0 ? "stazione non tra le preferite" : "preferita " + (cur + 1))
+                + " → preferita " + (to + 1) + " (" + (target.name.isEmpty() ? target.label() : target.name) + ")");
+        Diag.put("tasti.volante", (fwd ? "avanti" : "indietro") + " (codice " + code + "): eseguito dal launcher, preferita " + (to + 1));
+        return true;
+    }
+
     /** Processo della home MG in vita (il suo SwcManager esegue 297–300 da solo). */
     private boolean mgHomeAlive() {
+        return mgHomeAlive(ctx);
+    }
+
+    /** Ultimo avanti/indietro con un codice di Android (87/88): quello lo esegue il sistema / il servizio radio. */
+    private static volatile boolean lastSkipStandard;
+
+    /**
+     * 1.0.2 (regia, punti E ed F): chi esegue i tasti della levetta su questa auto. Sulla SWI69 arrivano al launcher come
+     * broadcast; avanti/indietro (299/300) e play/pausa (301) li esegue la home MG quando è in vita (SwcManager), 87/88 il
+     * sistema. Il launcher li esegue solo se la home MG non c'è e il codice non è di Android: solo allora «tasti al launcher».
+     */
+    public static boolean wheelToLauncher(Context c) {
+        return !lastSkipStandard && !mgHomeAlive(c);
+    }
+
+    private static boolean mgHomeAlive(Context ctx) {
         try {
             android.app.ActivityManager am = (android.app.ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
             for (android.app.ActivityManager.RunningAppProcessInfo p : am.getRunningAppProcesses()) {
@@ -2426,10 +2540,15 @@ public final class MediaClient {
     }
 
     private final WheelKeys.Listener wheel = (code, down, lp) -> {
+        if (!down && !lp && WheelKeys.isPlayPause(code)) {
+            wheelPlayPause(code);
+            return;
+        }
         if (down || lp || !WheelKeys.isSkip(code)) return;
         Handler h = bg;
         if (h == null) return;
         boolean fwd = WheelKeys.direction(code) > 0;
+        lastSkipStandard = WheelKeys.standard(code);
         if (WheelKeys.standard(code)) lastStdSkipAt = SystemClock.uptimeMillis();
         // 0.4.6 (punto 15): codici non di Android (297/298 imparati, 299/300 della home EH32): il sistema potrebbe non
         // eseguirli; dopo 1,5 s, se il brano/la stazione non è cambiato, avanti/indietro li fa il launcher
@@ -2458,6 +2577,7 @@ public final class MediaClient {
                     Diag.put("tasti.volante", what + ": già eseguito dal sistema");
                     return;
                 }
+                if (wheelFavorite(code, fwd)) return;   // 1.0.2 aggiunta F: solo quando il salto lo fa il launcher
                 skip(fwd);
                 Diag.put("tasti.volante", what + ": eseguito dal launcher sulla sorgente " + sourceName(st.source));
             }, 1500);   // la ricerca della radio può durare più di 1 s: si aspetta di più per non saltare due volte
@@ -3082,9 +3202,67 @@ public final class MediaClient {
         post(this::poll);
     }
 
-    /** FM: ricerca completa delle stazioni (scan dell'app Radio). DAB: aggiorna l'elenco dal servizio. */
+    /**
+     * 1.0.2 (punto 4, issue SWI69 #16 e #11): FM: ricerca della stazione successiva con seekForward del servizio radio
+     * originale (IRadioManager, codice 2), la stessa strada del seek della radio di serie. Prima si mandava la ricerca
+     * completa (scan, codice 8), che il servizio R45 ignora in silenzio se segna una ricerca già in corso o se non apre il
+     * sintonizzatore: nei log «non partita» ogni volta. DAB: come prima (aggiorna l'elenco). verifica.radioRicerca.
+     */
     public void searchStations() {
+        seekLong(true);
+    }
+
+    /**
+     * 1.0.2 (allineamento dei 4 launcher, punto comune 4, regola della SWI68): pressione lunga (0,5 s) su ‹/› = ricerca
+     * della radio originale: FM seekForward/seekBackward del servizio radio (IRadioManager, codici 2/3), che si ferma da
+     * sola sulla prima stazione valida; DAB: elenco riletto dal servizio (codice 46). Ripiego (della SWI133), solo per la
+     * pressione lunga: se dopo 4 s la frequenza non è cambiata, stazione successiva/precedente. Il tocco breve resta
+     * stazione precedente/successiva come prima. Il tasto «Cerca» separato non c'è più (grafica uguale alla SWI68).
+     */
+    public void seekLong(boolean fwd) {
         markRadioByUser();
+        if (last.radioBand != BAND_DAB) {
+            seekFm(fwd);
+            return;
+        }
+        searchList();
+    }
+
+    private volatile long seekAskedAt;
+
+    private void seekFm(boolean fwd) {
+        final int before = last.radioKhz;
+        final long at = SystemClock.uptimeMillis();
+        final int code = fwd ? RAD_SEEK_FWD : RAD_SEEK_BACK;
+        final String name = fwd ? "seekForward" : "seekBackward";
+        seekAskedAt = at;
+        post(() -> radioRetry("ricerca FM", 0, () -> {
+            IBinder b = radio.binder();
+            if (b == null) {
+                Diag.put("verifica.radioRicerca", "✗ tasto premuto · servizio radio non collegato: nessun comando");
+                throw new RemoteException("servizio radio non collegato");
+            }
+            lastAsk = "utente: ricerca FM";
+            Rpc.call(b, RAD, code, Rpc.NONE);
+            Diag.put("verifica.radioRicerca", "… pressione lunga · " + name + " inviato al servizio (codice " + code + ") da " + khzText(before) + " · attendo la stazione");
+            bg.postDelayed(() -> {
+                if (seekAskedAt != at) return;   // un'altra pressione nel frattempo: vale l'ultima
+                int now = last.radioKhz;
+                boolean ok = now > 0 && now != before;
+                if (!ok) skip(fwd);   // ripiego: stazione successiva/precedente
+                Diag.put("verifica.radioRicerca", (ok ? "✓ " : "— ") + "pressione lunga · " + name + " (codice " + code + ") · " + khzText(before) + " → "
+                        + khzText(now) + (ok ? " (stazione trovata)" : " (nessun cambio in 4 s: ripiego su stazione " + (fwd ? "successiva" : "precedente") + ")"));
+                post(this::poll);
+            }, 4000);
+        }));
+    }
+
+    private static String khzText(int khz) {
+        return khz > 0 ? String.format(java.util.Locale.US, "FM %.2f", khz / 1000f) : "frequenza non letta";
+    }
+
+    /** DAB: aggiorna l'elenco dal servizio (prima anche la ricerca completa FM, ora sostituita dal seek). */
+    private void searchList() {
         int band = last.radioBand;
         // 0.6.7: è un tocco dell'utente: la ricerca si manda sempre al servizio, anche con la radio in onda (la regola
         // della 0.6.5 vale per le richieste automatiche). La scritta "ricerca in corso" dura al massimo 60 s.
