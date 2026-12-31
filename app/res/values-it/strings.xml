@@ -1146,4 +1146,28 @@
     <string name="aa_connect_map" formatted="false">Mappa</string>
     <string name="set_single_player" formatted="false">Un solo player quando il grande è occupato</string>
     <string name="set_single_player_sub" formatted="false">Con un\'app nel riquadro mappe la striscia della musica sotto la mappa sparisce solo se il player è già nella barra in basso; con preferiti, app o comandi grandi al suo posto resta</string>
+    <string name="officina_common_title" formatted="false">Modalità officina (tutte le app MG4)</string>
+    <string name="officina_common_sub" formatted="false">Ridà le app originali MG e ferma aggiornamenti e avvisi di tutte le app MG4.</string>
+    <string name="officina_common_until">Attiva fino al %1$s alle %2$s</string>
+    <string name="btn_terminate" formatted="false">Termina</string>
+    <string name="officina_common_confirm_title" formatted="false">Attivare la modalità officina?</string>
+    <string name="officina_common_confirm_msg" formatted="false">Per tutte le app MG4: tornano le app originali MG, nessun aggiornamento e nessuna finestra. Alla fine tutto torna com\'era.</string>
+    <string name="officina_open_store" formatted="false">Apri MG4 Store</string>
+    <string name="chart_title" formatted="false">Grafico dei consumi</string>
+    <string name="chart_sub" formatted="false">kWh/100 km dall\'accensione; sotto lo zero il recupero in frenata (idea di rocchellid)</string>
+    <string name="chart_in_car" formatted="false">Nel riquadro dell\'auto</string>
+    <string name="chart_in_media" formatted="false">Nel pannello media</string>
+    <string name="chart_since_on">dall\'accensione · media %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Brani della chiavetta</string>
+    <string name="bar_music" formatted="false">Musica nella barra in basso</string>
+    <string name="bar_music_sub" formatted="false">Con «Solo se non è già nella home» lo spazio va ai comandi del clima</string>
+    <string name="bar_music_always" formatted="false">Sempre</string>
+    <string name="bar_music_not_home" formatted="false">Solo se non è già nella home</string>
+    <string name="news_v103_1" formatted="false">Levetta del volante di nuovo funzionante: avanti, indietro e play/pausa su radio, USB e Bluetooth.</string>
+    <string name="news_v103_2" formatted="false">Collegamento con MG4 Radio: home e app mostrano la stessa stazione, gli stessi loghi e le stesse preferite. Loghi più precisi.</string>
+    <string name="news_v103_3" formatted="false">Grafico dei consumi (di rocchellid): scheda Consumi, nel riquadro dell\'auto o nel pannello Media, a scelta. Elenco dei brani della chiavetta USB.</string>
+    <string name="news_v103_4" formatted="false">Barra in basso: la musica si può togliere quando è già nella home. Una sola modalità officina per tutte le app MG4.</string>
+    <string name="tab_consumption" formatted="false">Consumi</string>
+    <string name="chart_in_tab" formatted="false">Scheda «Consumi»</string>
+    <string name="chart_now" formatted="false">Adesso</string>
 </resources>

@@ -1146,4 +1146,28 @@
     <string name="aa_connect_map" formatted="false">Harita</string>
     <string name="set_single_player" formatted="false">Büyük panel doluyken tek oynatıcı</string>
     <string name="set_single_player_sub" formatted="false">Harita panelinde bir uygulama varken haritanın altındaki müzik şeridi yalnızca oynatıcı zaten alt çubuktaysa gizlenir; yerinde favoriler, uygulamalar veya büyük düğmeler varsa kalır</string>
+    <string name="officina_common_title" formatted="false">Servis modu (tüm MG4 uygulamaları)</string>
+    <string name="officina_common_sub" formatted="false">Orijinal MG uygulamalarını geri getirir, tüm MG4 uygulamalarının güncellemelerini ve uyarılarını durdurur.</string>
+    <string name="officina_common_until">%1$s tarihine kadar, saat %2$s</string>
+    <string name="btn_terminate" formatted="false">Bitir</string>
+    <string name="officina_common_confirm_title" formatted="false">Servis modu açılsın mı?</string>
+    <string name="officina_common_confirm_msg" formatted="false">Tüm MG4 uygulamaları için: orijinal MG uygulamaları geri gelir, güncelleme ve pencere olmaz. Sonunda her şey eski haline döner.</string>
+    <string name="officina_open_store" formatted="false">MG4 Store\'u aç</string>
+    <string name="chart_title" formatted="false">Tüketim grafiği</string>
+    <string name="chart_sub" formatted="false">Açılıştan beri kWh/100 km; sıfırın altı frenle geri kazanım (fikir: rocchellid)</string>
+    <string name="chart_in_car" formatted="false">Araç panelinde</string>
+    <string name="chart_in_media" formatted="false">Medya panelinde</string>
+    <string name="chart_since_on">açılıştan beri · ortalama %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">USB bellekteki parçalar</string>
+    <string name="bar_music" formatted="false">Alt çubukta müzik</string>
+    <string name="bar_music_sub" formatted="false">«Yalnızca ana ekranda değilse» ile alan klima düğmelerine kalır</string>
+    <string name="bar_music_always" formatted="false">Her zaman</string>
+    <string name="bar_music_not_home" formatted="false">Yalnızca ana ekranda değilse</string>
+    <string name="news_v103_1" formatted="false">Direksiyon kolu yeniden çalışıyor: radyo, USB ve Bluetooth\'ta ileri, geri ve oynat/duraklat.</string>
+    <string name="news_v103_2" formatted="false">MG4 Radio bağlantısı: ana ekran ve uygulama aynı istasyonu, logoları ve favorileri gösterir. Daha doğru logolar.</string>
+    <string name="news_v103_3" formatted="false">Tüketim grafiği (rocchellid): Tüketim sekmesi, araç paneli veya medya paneli, seçime göre. USB parça listesi.</string>
+    <string name="news_v103_4" formatted="false">Alt çubuk: müzik zaten ana ekrandaysa gizlenebilir. Tüm MG4 uygulamaları için tek servis modu.</string>
+    <string name="tab_consumption" formatted="false">Tüketim</string>
+    <string name="chart_in_tab" formatted="false">«Tüketim» sekmesi</string>
+    <string name="chart_now" formatted="false">Şimdi</string>
 </resources>

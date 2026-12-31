@@ -695,6 +695,34 @@ public final class Prefs {
         sp.edit().putBoolean("playerUnico", on).apply();
     }
 
+    /**
+     * 1.0.3 (punto 5B, PR #86 di rocchellid, con la correzione della regia): «Grafico dei consumi» in Impostazioni →
+     * Home: Spento (di serie), Scheda «Consumi», Nel riquadro dell'auto (al posto della figura), Nel pannello Media.
+     */
+    public static final int CHART_OFF = 0, CHART_CAR = 1, CHART_MEDIA = 2, CHART_TAB = 3;
+
+    /** 1.0.3 (correzione, punto 1): anche la scheda «Consumi»; i valori già salvati nella build di prova restano uguali. */
+    public int consumptionChart() {
+        int v = sp.getInt("graficoConsumi", CHART_OFF);
+        return v == CHART_CAR || v == CHART_MEDIA || v == CHART_TAB ? v : CHART_OFF;
+    }
+
+    public void setConsumptionChart(int v) {
+        sp.edit().putInt("graficoConsumi", v).apply();
+    }
+
+    /**
+     * 1.0.3 (punto 7, issue SWI69 #25): «Musica nella barra in basso»: Sempre (di serie, come prima) / Solo se non è già
+     * nella home.
+     */
+    public boolean barMusicAlways() {
+        return sp.getBoolean("musicaBarraSempre", true);
+    }
+
+    public void setBarMusicAlways(boolean on) {
+        sp.edit().putBoolean("musicaBarraSempre", on).apply();
+    }
+
     /** 1.0.2 aggiunta F: «Levetta: solo stazioni preferite», spenta di serie (letta anche da MediaClient). */
     public boolean favoritesOnly() {
         return sp.getBoolean("levettaPreferite", false);

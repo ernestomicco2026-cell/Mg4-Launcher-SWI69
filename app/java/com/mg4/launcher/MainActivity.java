@@ -268,27 +268,6 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
 
     // ---- modalità officina: aperto il launcher durante l'officina, si chiede se disattivarla ----------
 
-    private boolean officinaAsked;
-
-    private void askOfficina() {
-        android.content.Context app = getApplicationContext();
-        if (!com.mg4.launcher.svc.HomeMode.officina(app)) {
-            officinaAsked = false;
-            return;
-        }
-        if (officinaAsked) return;
-        officinaAsked = true;
-        root.post(() -> com.mg4.launcher.ui.Confirm.show(root, theme, L.s(R.string.officina_active_title),
-                L.f(R.string.officina_active_msg, com.mg4.launcher.svc.HomeMode.officinaDate(app)),
-                L.s(R.string.btn_keep), L.s(R.string.btn_deactivate), () -> {
-                    com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                    if (settings != null) {
-                        closeSettings();
-                        openSettings();
-                    }
-                }));
-    }
-
     // ---- popup discreto per i nuovi aggiornamenti ----------------------------------------------
 
     private static final long CHECK_EVERY = 6 * 60 * 60 * 1000L;   // ogni 6 ore
@@ -565,6 +544,8 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
     /** Novità di ogni versione (testi in tutte le lingue in strings.xml). */
     private static int[] newsFor(String ver) {
         switch (ver) {
+            case "1.0.3":
+                return new int[]{R.string.news_v103_1, R.string.news_v103_2, R.string.news_v103_3, R.string.news_v103_4};
             case "1.0.2":
                 return new int[]{R.string.news_v102_1, R.string.news_v102_2, R.string.news_v102_3, R.string.news_v102_4, R.string.news_v102_5, R.string.news_v102_6};
             case "1.0.1":
@@ -903,7 +884,7 @@ public final class MainActivity extends Activity implements HomeView.Host, AppsV
             if (com.mg4.launcher.svc.HomeLock.option(app) && com.mg4.launcher.svc.HomeMode.active(app)
                     && !com.mg4.launcher.svc.HomeLock.mgDisabled(app)) com.mg4.launcher.svc.HomeLock.apply(app, "ritorno nel launcher");
         }, "mg4-homelock").start();
-        askOfficina();
+        // 1.0.3 (punto 4, officina comune): nessuna finestra all'apertura durante l'officina (si termina da Sistema)
         hideBarsSoon(0);   // 0.4.7 (punto 7): durante una chiamata le barre non si toccano
         com.mg4.launcher.svc.RetroReturn.noteBroughtBy("launcher ripreso (MainActivity.onResume)");
         // 0.4.3 (punto 6): tornando dall'app Radio l'elenco delle stazioni si rilegge subito

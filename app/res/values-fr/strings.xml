@@ -1146,4 +1146,28 @@
     <string name="aa_connect_map" formatted="false">Carte</string>
     <string name="set_single_player" formatted="false">Un seul lecteur quand le grand panneau est occupé</string>
     <string name="set_single_player_sub" formatted="false">Avec une app dans le panneau carte, la bande musique sous la carte disparaît seulement si le lecteur est déjà dans la barre du bas ; avec favoris, apps ou grandes commandes à sa place, elle reste</string>
+    <string name="officina_common_title" formatted="false">Mode atelier (toutes les apps MG4)</string>
+    <string name="officina_common_sub" formatted="false">Rétablit les apps MG d’origine et arrête mises à jour et avis de toutes les apps MG4.</string>
+    <string name="officina_common_until">Actif jusqu’au %1$s à %2$s</string>
+    <string name="btn_terminate" formatted="false">Terminer</string>
+    <string name="officina_common_confirm_title" formatted="false">Activer le mode atelier ?</string>
+    <string name="officina_common_confirm_msg" formatted="false">Pour toutes les apps MG4 : les apps MG d’origine reviennent, pas de mises à jour ni de fenêtres. À la fin tout redevient comme avant.</string>
+    <string name="officina_open_store" formatted="false">Ouvrir MG4 Store</string>
+    <string name="chart_title" formatted="false">Graphique de consommation</string>
+    <string name="chart_sub" formatted="false">kWh/100 km depuis l’allumage ; sous zéro la récupération au freinage (idée de rocchellid)</string>
+    <string name="chart_in_car" formatted="false">Dans l’encadré voiture</string>
+    <string name="chart_in_media" formatted="false">Dans le panneau média</string>
+    <string name="chart_since_on">depuis l’allumage · moyenne %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Titres de la clé USB</string>
+    <string name="bar_music" formatted="false">Musique dans la barre du bas</string>
+    <string name="bar_music_sub" formatted="false">Avec « Seulement si pas déjà sur l’accueil » la place va aux commandes de clim</string>
+    <string name="bar_music_always" formatted="false">Toujours</string>
+    <string name="bar_music_not_home" formatted="false">Seulement si pas déjà sur l’accueil</string>
+    <string name="news_v103_1" formatted="false">Commodo du volant de nouveau fonctionnel : suivant, précédent et lecture/pause sur radio, USB et Bluetooth.</string>
+    <string name="news_v103_2" formatted="false">Lien avec MG4 Radio : l’accueil et l’app affichent la même station, les mêmes logos et favoris. Logos plus précis.</string>
+    <string name="news_v103_3" formatted="false">Graphique de consommation (de rocchellid) : onglet Consommation, dans l’encadré voiture ou le panneau média, au choix. Liste des titres de la clé USB.</string>
+    <string name="news_v103_4" formatted="false">Barre du bas : la musique peut disparaître quand elle est déjà sur l’accueil. Un seul mode atelier pour toutes les apps MG4.</string>
+    <string name="tab_consumption" formatted="false">Consommation</string>
+    <string name="chart_in_tab" formatted="false">Onglet « Consommation »</string>
+    <string name="chart_now" formatted="false">Maintenant</string>
 </resources>

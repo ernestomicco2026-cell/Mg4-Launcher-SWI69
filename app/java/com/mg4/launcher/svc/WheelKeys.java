@@ -161,7 +161,7 @@ public final class WheelKeys {
      * faceva più niente. Home (3) resta escluso: non cambia mai sorgente né stazione.
      */
     public static boolean isPlayPause(int code) {
-        return code == 301 || code == 85 || code == 79 || code == 126 || code == 127;
+        return LeverRoute.kind(code, learnedNext, learnedPrev) == LeverRoute.PLAY;
     }
 
     private static final java.util.Map<Integer, String> unhandledDay = new java.util.HashMap<>();
@@ -256,7 +256,18 @@ public final class WheelKeys {
         for (java.util.Map.Entry<Integer, Integer> e : perCode.entrySet()) {
             sb.append(sb.length() == 0 ? "" : ", ").append(e.getKey()).append(" ").append(name(e.getKey())).append(" ×").append(e.getValue());
         }
-        Diag.put("media.tastiVolante", "ultimo codice " + code + " (" + name(code) + ") giù " + down + " lungo " + lp
-                + " · sorgente " + MediaClient.currentSourceName() + " · visti " + count + " eventi: " + sb);
+        int kind = LeverRoute.kind(code, learnedNext, learnedPrev);
+        String route = kind == LeverRoute.NONE ? "sistema (non è un tasto della levetta)"
+                : down || lp ? "al rilascio (una pressione lunga è un solo salto)" : "in attesa dell'auto (fino a " + LeverRoute.WAIT_MS + " ms)";
+        lastLine = "ultimo codice " + code + " (" + name(code) + ") giù " + down + " lungo " + lp
+                + " · sorgente " + MediaClient.currentSourceName() + " · visti " + count + " eventi: " + sb;
+        Diag.put("media.tastiVolante", lastLine + " · instradamento " + route);
+    }
+
+    private static volatile String lastLine = "";
+
+    /** 1.0.3 (punto 1): instradamento deciso da MediaClient per l'ultimo tasto della levetta (mai «—»). */
+    static void route(int code, String route) {
+        Diag.put("media.tastiVolante", lastLine + " · instradamento " + route);
     }
 }

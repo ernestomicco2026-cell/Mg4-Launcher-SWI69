@@ -1146,4 +1146,28 @@
     <string name="aa_connect_map" formatted="false">Map</string>
     <string name="set_single_player" formatted="false">Single player when the large panel is busy</string>
     <string name="set_single_player_sub" formatted="false">With an app in the map panel, the music strip under the map is hidden only if the player is already in the bottom bar; with favourites, apps or large controls in its place it stays</string>
+    <string name="officina_common_title" formatted="false">Workshop mode (all MG4 apps)</string>
+    <string name="officina_common_sub" formatted="false">Brings back the original MG apps and stops updates and notices of all MG4 apps.</string>
+    <string name="officina_common_until">Active until %1$s at %2$s</string>
+    <string name="btn_terminate" formatted="false">End</string>
+    <string name="officina_common_confirm_title" formatted="false">Turn on workshop mode?</string>
+    <string name="officina_common_confirm_msg" formatted="false">For all MG4 apps: the original MG apps come back, no updates and no pop-ups. At the end everything goes back as it was.</string>
+    <string name="officina_open_store" formatted="false">Open MG4 Store</string>
+    <string name="chart_title" formatted="false">Consumption chart</string>
+    <string name="chart_sub" formatted="false">kWh/100 km since switch-on; below zero the regeneration while braking (idea by rocchellid)</string>
+    <string name="chart_in_car" formatted="false">In the car panel</string>
+    <string name="chart_in_media" formatted="false">In the media panel</string>
+    <string name="chart_since_on">since switch-on · average %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Tracks on the USB stick</string>
+    <string name="bar_music" formatted="false">Music in the bottom bar</string>
+    <string name="bar_music_sub" formatted="false">With «Only if not already on the home» the space goes to the climate controls</string>
+    <string name="bar_music_always" formatted="false">Always</string>
+    <string name="bar_music_not_home" formatted="false">Only if not already on the home</string>
+    <string name="news_v103_1" formatted="false">Steering-wheel stalk working again: next, previous and play/pause on radio, USB and Bluetooth.</string>
+    <string name="news_v103_2" formatted="false">Link with MG4 Radio: home and app show the same station, logos and favourites. More accurate logos.</string>
+    <string name="news_v103_3" formatted="false">Consumption chart (by rocchellid): Consumption tab, in the car panel or in the Media panel, your choice. List of USB stick tracks.</string>
+    <string name="news_v103_4" formatted="false">Bottom bar: music can be hidden when it is already on the home. One workshop mode for all MG4 apps.</string>
+    <string name="tab_consumption" formatted="false">Consumption</string>
+    <string name="chart_in_tab" formatted="false">«Consumption» tab</string>
+    <string name="chart_now" formatted="false">Now</string>
 </resources>

@@ -94,6 +94,8 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- telecamere: EvsService della home originale -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- 1.0.3 (punto 3): collegamento con MG4 Radio (contratto 1), permesso di firma -->
+    <uses-permission android:name="com.mg4.radio.permission.COLLEGAMENTO" />
 
     <application android:networkSecurityConfig="@xml/network_security_config"
         android:label="@string/app_name"
@@ -108,6 +110,8 @@
         <!-- 0.7.4: versione chiara dell'icona (tema chiaro), per Store e launcher -->
         <!-- 1.0.2 aggiunta G: il launcher segue l'officina comune di MG4 Store (Settings.Global mg4_officina_fino) -->
         <meta-data android:name="mg4.officina_comune" android:value="1" />
+        <!-- 1.0.3 (punto 4, regola comune): il launcher scrive Settings.Global mg4_tema per le altre app MG4 -->
+        <meta-data android:name="mg4.tema_fonte" android:value="1" />
         <meta-data android:name="mg4.icona_giorno" android:resource="@drawable/ic_launcher_giorno" />
 
         <!-- libreria del CarService (presente sull'auto; facoltativa altrove) -->

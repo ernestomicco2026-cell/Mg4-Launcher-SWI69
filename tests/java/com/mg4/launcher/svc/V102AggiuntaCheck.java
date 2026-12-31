@@ -38,7 +38,7 @@ public final class V102AggiuntaCheck {
         eq("G testo = nessuna", OfficinaRule.active("domani", now), false);
         eq("G già passata = nessuna", OfficinaRule.active(String.valueOf(now - 1), now), false);
         eq("G nel futuro = attiva", OfficinaRule.active(" " + (now + 3600_000) + " ", now), true);
-        eq("G launcher OPPURE comune", OfficinaRule.inOfficina(false, true), true);
+        eq("G (1.0.3: solo la comune) vecchia attiva e più lontana → si scrive", OfficinaRule.migrateTo(2000, 1000, 500), 2000L);
 
         // H: R all'avvio confermata solo con due letture a 500 ms o la telecamera
         RetroLogic r = new RetroLogic();

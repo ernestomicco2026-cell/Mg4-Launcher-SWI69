@@ -419,6 +419,7 @@ public final class DayNight {
         String head = "screen_skin_mode " + modeBefore + (modeNow != modeBefore ? " → " + modeNow : "") + " · " + SKIN_KEY + " " + skinBefore;
         Boolean day = "giorno".equals(mode) ? Boolean.TRUE : "notte".equals(mode) ? Boolean.FALSE : applied;
         if (day == null) return;
+        TemaChiave.decided(ctx, day, why);   // 1.0.3 (punto 4): Settings.Global mg4_tema per le altre app MG4
         int want = day ? 1 : 0;
         String res;
         if (skinAbsent()) {

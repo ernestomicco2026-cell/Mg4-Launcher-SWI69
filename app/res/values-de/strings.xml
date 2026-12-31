@@ -1146,4 +1146,28 @@
     <string name="aa_connect_map" formatted="false">Karte</string>
     <string name="set_single_player" formatted="false">Nur ein Player, wenn die große Fläche belegt ist</string>
     <string name="set_single_player_sub" formatted="false">Mit einer App im Kartenfeld verschwindet der Musikstreifen unter der Karte nur, wenn der Player schon in der unteren Leiste ist; mit Favoriten, Apps oder großen Tasten an seiner Stelle bleibt er</string>
+    <string name="officina_common_title" formatted="false">Werkstattmodus (alle MG4-Apps)</string>
+    <string name="officina_common_sub" formatted="false">Stellt die originalen MG-Apps wieder her und stoppt Updates und Hinweise aller MG4-Apps.</string>
+    <string name="officina_common_until">Aktiv bis %1$s um %2$s</string>
+    <string name="btn_terminate" formatted="false">Beenden</string>
+    <string name="officina_common_confirm_title" formatted="false">Werkstattmodus einschalten?</string>
+    <string name="officina_common_confirm_msg" formatted="false">Für alle MG4-Apps: die originalen MG-Apps kommen zurück, keine Updates und keine Fenster. Danach ist alles wie vorher.</string>
+    <string name="officina_open_store" formatted="false">MG4 Store öffnen</string>
+    <string name="chart_title" formatted="false">Verbrauchsdiagramm</string>
+    <string name="chart_sub" formatted="false">kWh/100 km seit dem Einschalten; unter null die Rekuperation beim Bremsen (Idee von rocchellid)</string>
+    <string name="chart_in_car" formatted="false">Im Fahrzeugbereich</string>
+    <string name="chart_in_media" formatted="false">Im Medienbereich</string>
+    <string name="chart_since_on">seit dem Einschalten · Mittel %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Titel auf dem USB-Stick</string>
+    <string name="bar_music" formatted="false">Musik in der unteren Leiste</string>
+    <string name="bar_music_sub" formatted="false">Mit „Nur wenn nicht schon auf der Startseite“ bekommen die Klimatasten den Platz</string>
+    <string name="bar_music_always" formatted="false">Immer</string>
+    <string name="bar_music_not_home" formatted="false">Nur wenn nicht schon auf der Startseite</string>
+    <string name="news_v103_1" formatted="false">Lenkradhebel funktioniert wieder: weiter, zurück und Wiedergabe/Pause bei Radio, USB und Bluetooth.</string>
+    <string name="news_v103_2" formatted="false">Verbindung mit MG4 Radio: Startseite und App zeigen denselben Sender, dieselben Logos und Favoriten. Genauere Logos.</string>
+    <string name="news_v103_3" formatted="false">Verbrauchsdiagramm (von rocchellid): Reiter Verbrauch, im Fahrzeugbereich oder im Medienbereich, nach Wahl. Liste der USB-Titel.</string>
+    <string name="news_v103_4" formatted="false">Untere Leiste: Musik lässt sich ausblenden, wenn sie schon auf der Startseite ist. Ein Werkstattmodus für alle MG4-Apps.</string>
+    <string name="tab_consumption" formatted="false">Verbrauch</string>
+    <string name="chart_in_tab" formatted="false">Reiter „Verbrauch“</string>
+    <string name="chart_now" formatted="false">Jetzt</string>
 </resources>

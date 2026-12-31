@@ -1146,4 +1146,28 @@
     <string name="aa_connect_map" formatted="false">Mapa</string>
     <string name="set_single_player" formatted="false">Un solo reproductor cuando el grande está ocupado</string>
     <string name="set_single_player_sub" formatted="false">Con una app en el panel de mapas, la franja de música bajo el mapa se oculta solo si el reproductor ya está en la barra inferior; con favoritos, apps o mandos grandes en su lugar, se queda</string>
+    <string name="officina_common_title" formatted="false">Modo taller (todas las apps MG4)</string>
+    <string name="officina_common_sub" formatted="false">Devuelve las apps originales de MG y detiene actualizaciones y avisos de todas las apps MG4.</string>
+    <string name="officina_common_until">Activo hasta el %1$s a las %2$s</string>
+    <string name="btn_terminate" formatted="false">Terminar</string>
+    <string name="officina_common_confirm_title" formatted="false">¿Activar el modo taller?</string>
+    <string name="officina_common_confirm_msg" formatted="false">Para todas las apps MG4: vuelven las apps originales de MG, sin actualizaciones ni ventanas. Al terminar todo vuelve a como estaba.</string>
+    <string name="officina_open_store" formatted="false">Abrir MG4 Store</string>
+    <string name="chart_title" formatted="false">Gráfico de consumo</string>
+    <string name="chart_sub" formatted="false">kWh/100 km desde el encendido; bajo cero la recuperación al frenar (idea de rocchellid)</string>
+    <string name="chart_in_car" formatted="false">En el panel del coche</string>
+    <string name="chart_in_media" formatted="false">En el panel multimedia</string>
+    <string name="chart_since_on">desde el encendido · media %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Canciones del USB</string>
+    <string name="bar_music" formatted="false">Música en la barra inferior</string>
+    <string name="bar_music_sub" formatted="false">Con «Solo si no está ya en la home» el espacio es para los mandos del clima</string>
+    <string name="bar_music_always" formatted="false">Siempre</string>
+    <string name="bar_music_not_home" formatted="false">Solo si no está ya en la home</string>
+    <string name="news_v103_1" formatted="false">Palanca del volante de nuevo operativa: siguiente, anterior y reproducir/pausa en radio, USB y Bluetooth.</string>
+    <string name="news_v103_2" formatted="false">Conexión con MG4 Radio: la home y la app muestran la misma emisora, logos y favoritos. Logos más precisos.</string>
+    <string name="news_v103_3" formatted="false">Gráfico de consumo (de rocchellid): pestaña Consumo, en el panel del coche o en el panel multimedia, a elegir. Lista de canciones del USB.</string>
+    <string name="news_v103_4" formatted="false">Barra inferior: la música se puede quitar cuando ya está en la home. Un solo modo taller para todas las apps MG4.</string>
+    <string name="tab_consumption" formatted="false">Consumo</string>
+    <string name="chart_in_tab" formatted="false">Pestaña «Consumo»</string>
+    <string name="chart_now" formatted="false">Ahora</string>
 </resources>

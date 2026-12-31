@@ -179,6 +179,9 @@ public final class BootAccessibility extends AccessibilityService {
         BottomSwipe.start(this);   // 0.5.0 (porting SWI68 1.2.0): la striscia c'è anche prima che si apra il launcher
         Salvavita.avvia(this);
         watchList(this);
+        // 1.0.3 (officina comune, regola «avvio prima dello sblocco»): prima dello sblocco SOLO l'osservatore di
+        // Settings.Global; passaggio dalla vecchia officina e primo controllo allo sblocco (start → OfficinaComune.start)
+        OfficinaComune.connected(this);
         if (!StartGuard.unlocked(this)) {
             Diag.put("avvio.accessibilita", "collegato prima dello sblocco: aspetto lo sblocco");
             try {
@@ -200,11 +203,13 @@ public final class BootAccessibility extends AccessibilityService {
         StartGuard.a11yConnected = true;
         VehicleEvents.start();   // 0.6.9 (come SWI68 1.3.8): marcia e ricarica wireless anche con il launcher in secondo piano
         Studio.start(this);   // 0.6.8 (come SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
+        StudyTrip.start(this);   // 1.0.3 (aggiunta finale, punti 4 e 5): studio.dati4g e studio.fineViaggio, solo letture
         RetroNet.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 6): rete di sicurezza della retromarcia
         Front.start();   // 0.7.1 (come SWI68 1.4.0, punto 1): regola «mai sopra una telecamera» (uscita dalla R anche in secondo piano)
         WirelessCharge.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 4A): icona della ricarica wireless
         MenuRapido.start(this);   // 0.6.9 (punto 4C): il pannello rapido della SystemUI non si richiude per colpa nostra
         Diag.put("avvio.accessibilita", "attivo");
+        OfficinaComune.start(this);   // 1.0.3: a utente sbloccato, una volta sola (verifica.avvioBloccato)
         HomeMode.checkExpiry(this);
         StartGuard.openWindow(this, "accensione");
         // 0.6.4 (SWI68 1.3.4): dock di sistema d'accordo con l'opzione (spenta = valore di prima rimesso, se era rimasto il nostro)

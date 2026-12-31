@@ -40,6 +40,7 @@ public final class SelfUninstall {
         //    home MG, nemmeno se il launcher torna davanti mentre la conferma di sistema è a schermo.
         HomeLock.beginUninstall(app);
         DayNight.restoreSaicMode(app);   // 0.4.6 (punto 14): "tema automatico" SAIC come prima
+        TemaChiave.stop(app, "disinstallazione");   // 1.0.3 (punto 4): le altre app tornano al tema del sistema
         Diag.put("disinstalla", "richiesta · segno disinstallazione in corso");
         new Thread(() -> {
             // 1) home MG riattivata, rimessa come predefinita e VERIFICATA (fino a 3 tentativi)

@@ -93,6 +93,14 @@ public final class MediaClient {
     public static final int DEV_CARPLAY = 1, DEV_AAUTO = 2;
 
     /** Stazione radio (preferiti FM / DAB). Per il DAB servono tutti i campi di RadioDabStation. */
+    /** 1.0.3 (punto 6): un brano della chiavetta (dalla coda della sessione media). */
+    public static final class Track {
+        public long id;
+        public String title = "", artist = "";
+    }
+
+    public static final int USB_QUEUE_MAX = 500;
+
     public static final class Station {
         public int band, khz, eid, index, pty, type, channel;
         public long sid;
@@ -156,6 +164,9 @@ public final class MediaClient {
         /** 0.6.7: ricerche non riuscite da quando il launcher è partito (la home mostra un avviso quando cresce). */
         public int scanFailures;
         public long radioSid;                                 // 1.0.1 (punto 7b): SId DAB in onda (0 = non noto)
+        /** 1.0.3 (punto 6): brani della chiavetta in onda (coda della sessione USB), al massimo 500; vuoto = niente elenco. */
+        public List<Track> usbQueue = new ArrayList<>();
+        public long usbQueueActive = -1;
         public int radioKhz;                                  // frequenza FM in onda (per evidenziarla)
         public int deviceType;             // 0 nessuno, 1 CarPlay, 2 Android Auto
         /** 0.4.8: app che suona (sorgente "App in riproduzione"): pacchetto e nome dell'app, vuoti se nessuna. */
@@ -377,6 +388,8 @@ public final class MediaClient {
         bg.post(loop);
         WheelKeys.start(ctx);
         WheelKeys.setMedia(wheel);
+        RadioLink.start(ctx, bg, this::poll);   // 1.0.3 (punto 3): MG4 Radio come fonte, se c'è col contratto 1
+        registerRadioEsito();
         // 0.4.6 (punto 0b): accensione arrivata prima dei servizi media (dal sistema o dal launcher): si riprende adesso
         String sys = takeSystemPowerOn();
         String pw = pendingPowerOn != null ? pendingPowerOn : sys;
@@ -1022,12 +1035,146 @@ public final class MediaClient {
             }
         }
 
+        if (s.source == SRC_RADIO) applyRadioLink(s);   // 1.0.3 (punto 3)
+        if (s.source != linkSource) {   // 1.0.3 (punto 3): al cambio di sorgente si riprova il collegamento con MG4 Radio
+            linkSource = s.source;
+            RadioLink.check("cambio di sorgente");
+        }
         Studio.audioSource(sourceName(s.source));   // 0.6.8: studio della SystemUI (sorgente audio cambiata, nessuna lettura in più)
         MenuRapido.audioSource(sourceName(s.source));   // 0.6.9 (punto 4C): per dire cosa ha chiuso il pannello rapido
         last = s;
         if (firstListPending && s.source != 0 && s.source != SRC_RADIO) firstDabList("sorgente diversa dalla radio");   // 0.6.5
         main.post(() -> {
             if (listener != null) listener.onMediaState(s);
+        });
+    }
+
+    private int linkSource = -1;
+
+    /**
+     * 1.0.3 (punto 3): con MG4 Radio collegata, stazione, nome già pulito, testo, stato, logo e preferite sono i suoi,
+     * così home e app mostrano la stessa cosa. Frequenza e banda restano quelle lette dal servizio radio se MG4 Radio non
+     * ne dà una.
+     */
+    private void applyRadioLink(State s) {
+        RadioLink.Stato rs = RadioLink.stato();
+        if (rs == null) return;
+        int band = RadioLinkRule.band(rs.banda, BAND_FM, BAND_DAB);
+        if (band >= 0) {
+            s.radioBand = band;
+            if (band == BAND_FM && rs.frequenza > 0) {
+                s.radioKhz = rs.frequenza;
+                s.radioFreq = String.format(java.util.Locale.ITALY, "%.1f", rs.frequenza / 1000f);
+            }
+            if (band == BAND_DAB && rs.sid != 0) s.radioSid = rs.sid;
+        }
+        if (!rs.nome.isEmpty()) s.title = rs.nome;
+        s.subtitle = rs.testo;
+        s.playing = rs.playing;
+        s.stationIsFavorite = rs.preferita;
+        Bitmap lg = RadioLink.logo(rs.logo);
+        if (lg != null) s.logo = lg;
+        List<RadioLink.Preferita> pf = RadioLink.preferite();
+        List<Station> fav = new ArrayList<>();
+        for (RadioLink.Preferita f : pf) {
+            Station st = new Station();
+            st.band = RadioLinkRule.band(f.banda, BAND_FM, BAND_DAB) < 0 ? BAND_FM : RadioLinkRule.band(f.banda, BAND_FM, BAND_DAB);
+            st.khz = f.frequenza;
+            st.sid = f.sid;
+            st.eid = (int) f.eid;
+            st.index = (int) f.indice;
+            st.channel = (int) f.canale;
+            st.name = f.nome;
+            st.key = StationLogos.key(st.band, st.sid, st.khz, st.name);
+            st.logo = RadioLink.logo(f.logo);
+            fav.add(st);
+        }
+        if (!fav.isEmpty() || rs.pronta) s.favorites = fav;
+    }
+
+    private void registerRadioEsito() {
+        try {
+            ctx.getApplicationContext().registerReceiver(new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, android.content.Intent i) {
+                    RadioLink.onEsito(i);
+                }
+            }, new android.content.IntentFilter(RadioLink.ACTION_ESITO), RadioLinkRule.PERMISSION, null);
+        } catch (Throwable e) {
+            Diag.error("radio.collegamento.esito", e.toString());
+        }
+    }
+
+    private String usbQueueLog = "";
+    private List<Track> usbQueueCache = new ArrayList<>();
+    private long usbQueueSig = Long.MIN_VALUE;
+
+    private static long queueSig(List<android.media.session.MediaSession.QueueItem> q) {
+        if (q == null) return -1;
+        long h = q.size();
+        int n = Math.min(q.size(), USB_QUEUE_MAX);
+        for (int i = 0; i < n; i++) {
+            android.media.session.MediaSession.QueueItem it = q.get(i);
+            CharSequence t = it.getDescription() == null ? null : it.getDescription().getTitle();
+            h = h * 31 + it.getQueueId();
+            h = h * 31 + (t == null ? 0 : t.toString().hashCode());
+        }
+        return h;
+    }
+
+    /**
+     * 1.0.3 (punto 6, suggerimento di un utente SWI132): elenco dei brani della chiavetta in onda, dalla coda della
+     * sessione media USB (la stessa fonte del brano in onda): titolo e artista se ci sono, altrimenti il nome del file. Al
+     * massimo 500 voci; nessuna lettura del file system della chiavetta. Se la sessione non dà la coda: niente elenco.
+     */
+    private void fillUsbQueue(State s, MediaController c, String from) {
+        List<android.media.session.MediaSession.QueueItem> q;
+        try {
+            q = c.getQueue();
+        } catch (Throwable e) {
+            q = null;
+        }
+        long sig = queueSig(q);
+        if (sig != usbQueueSig) {   // la coda si ricostruisce solo quando cambia davvero (la sessione ne manda sempre una copia)
+            usbQueueSig = sig;
+            List<Track> out = new ArrayList<>();
+            if (q != null) for (android.media.session.MediaSession.QueueItem it : q) {
+                if (out.size() >= USB_QUEUE_MAX) break;
+                android.media.MediaDescription d = it.getDescription();
+                Track tr = new Track();
+                tr.id = it.getQueueId();
+                tr.title = nz(d == null || d.getTitle() == null ? null : d.getTitle().toString());
+                tr.artist = nz(d == null || d.getSubtitle() == null ? null : d.getSubtitle().toString());
+                if (tr.title.isEmpty() && d != null && d.getMediaUri() != null) tr.title = nz(d.getMediaUri().getLastPathSegment());
+                if (tr.title.isEmpty() && d != null && d.getMediaId() != null) {
+                    String id = d.getMediaId();
+                    tr.title = id.substring(id.lastIndexOf('/') + 1);
+                }
+                out.add(tr);
+            }
+            usbQueueCache = out;
+        }
+        s.usbQueue = usbQueueCache;
+        PlaybackState ps = c.getPlaybackState();
+        s.usbQueueActive = ps == null ? -1 : ps.getActiveQueueItemId();
+        String line = s.usbQueue.size() + " voci" + (q != null && q.size() > USB_QUEUE_MAX ? " (prime " + USB_QUEUE_MAX + " di " + q.size() + ")" : "")
+                + " · fonte coda della sessione " + from + (q == null ? " (la sessione non manda la coda: niente elenco)" : "");
+        if (!line.equals(usbQueueLog)) {
+            usbQueueLog = line;
+            Diag.put("media.usbElenco", line);
+        }
+    }
+
+    /** 1.0.3 (punto 6): tocco su un brano dell'elenco = suona quel brano. */
+    public void playUsbTrack(long id) {
+        post(() -> {
+            State s = last;
+            Browser b = browserFor(s.source == SRC_USB2 || usb2.isPlaying() ? SRC_USB2 : SRC_USB);
+            MediaController.TransportControls tc = b == null ? null : b.controls();
+            if (tc == null) return;
+            tc.skipToQueueItem(id);
+            Diag.put("media.usbElenco.tocco", "brano " + id + " chiesto alla sessione " + b.name);
+            poll();
         });
     }
 
@@ -1089,6 +1236,7 @@ public final class MediaClient {
         } else if (b != null) {
             Diag.put("media." + b.name + ".stato", "non collegato");
         }
+        if ((src == SRC_USB || src == SRC_USB2) && c != null) fillUsbQueue(s, c, b.name);   // 1.0.3 (punto 6)
         switch (src) {
             case SRC_USB:
             case SRC_USB2:
@@ -1199,7 +1347,7 @@ public final class MediaClient {
             s.subtitle = !artist.isEmpty() ? artist : nz(dabText);
             s.stationKey = StationLogos.key(BAND_DAB, d != null ? d.sid : 0, 0, name);
             s.radioSid = d != null ? d.sid : 0;
-            if (art != null) logos.put(s.stationKey, name, art);   // 0.6.3: anche in MG4/loghi/_stazioni se il pacchetto non ce l'ha
+            if (art != null) dabLogo(s.stationKey, name, s.radioSid, art);   // 1.0.3 (punto 2): salvato solo se sicuro
             s.logo = art != null ? art : logos.get(s.stationKey, name);
         } else {
             Station f = fmCurrent;
@@ -1255,8 +1403,8 @@ public final class MediaClient {
         }
         s.favorites = fav;
         if (!favLine.startsWith("✓")) {   // 1.0.2 aggiunta F: stato prima del primo passaggio, solo quando cambia
-            boolean av = wheelToLauncher(ctx);
-            String fl = "— opzione disponibile " + (av ? "sì (tasti al launcher: home MG assente)" : "no (tasti all'auto: home MG o sistema, voce nascosta)")
+            // 1.0.3 (punto 1): sempre disponibile, la levetta la esegue il launcher quando l'auto non lo fa entro 500 ms
+            String fl = "— opzione disponibile (levetta eseguita dal launcher se l'auto non cambia stazione entro 500 ms)"
                     + " · " + (favoritesOnly() ? "accesa" : "spenta") + " · preferite " + favorites.size() + " · nessun passaggio ancora";
             if (!fl.equals(favLine)) {
                 favLine = fl;
@@ -1264,6 +1412,43 @@ public final class MediaClient {
             }
         }
         if (s.title.isEmpty()) s.title = s.radioFreq.isEmpty() ? com.mg4.launcher.L.s(R.string.src_radio) : s.radioFreq + " " + s.radioUnit;
+    }
+
+    private String dabPrevKey;
+    private long dabPrevHash, dabPrevAt = -1;
+    private String dabLogoLine = "";
+
+    /**
+     * 1.0.3 (punto 2, DabLogoRule): un logo trasmesso in DAB si salva (cache e cartella comune MG4/loghi/_stazioni)
+     * solo con SId noto, stazione non appena cambiata e la stessa immagine letta due volte di fila; altrimenti si mostra
+     * soltanto.
+     */
+    private void dabLogo(String key, String name, long sid, Bitmap art) {
+        long now = SystemClock.uptimeMillis();
+        long h = imageHash(art);
+        int d = DabLogoRule.decide(sid, tuneAt > 0 ? now - tuneAt : -1, key, h, dabPrevKey, dabPrevHash, dabPrevAt < 0 ? -1 : now - dabPrevAt);
+        if (d != DabLogoRule.FIRST_READ || !key.equals(dabPrevKey)) {
+            dabPrevKey = key;
+            dabPrevHash = h;
+            dabPrevAt = now;
+        }
+        if (d == DabLogoRule.SAVE) logos.put(key, name, art);
+        String line = (name.isEmpty() ? key : name) + ": " + DabLogoRule.text(d);
+        if (!line.equals(dabLogoLine) && d != DabLogoRule.FIRST_READ) {
+            dabLogoLine = line;
+            Diag.put("radio.logoDab", line);
+        }
+    }
+
+    /** Impronta leggera di un'immagine: misure e una griglia di 8×8 punti. */
+    static long imageHash(Bitmap b) {
+        long h = 1125899906842597L;
+        int w = b.getWidth(), ht = b.getHeight();
+        h = 31 * h + w;
+        h = 31 * h + ht;
+        for (int y = 0; y < 8; y++)
+            for (int x = 0; x < 8; x++) h = 31 * h + b.getPixel(Math.min(w - 1, x * w / 8 + w / 16), Math.min(ht - 1, y * ht / 8 + ht / 16));
+        return h;
     }
 
     /** Stazione DAB in onda: dal callback, oppure cercata per nome nell'elenco DAB. */
@@ -2447,36 +2632,6 @@ public final class MediaClient {
     }
 
     /**
-     * Avanti/indietro al volante con la USB 2 in riproduzione (anche avviata dall'app Media originale): il sistema li
-     * manda alla sessione che suona; se dopo 0,9 s il brano non è cambiato, li manda il launcher alla sessione USB 2.
-     * Così non si salta mai due volte.
-     */
-    private volatile long lastStdSkipAt = -1;
-
-    /**
-     * 1.0.2 aggiunta E: pressione della levetta = play/pausa. Il sistema (85/126/127) o la home MG (301) potrebbero
-     * averlo già eseguito: dopo 1,2 s, se lo stato «in riproduzione» della stessa sorgente non è cambiato, play/pausa lo
-     * fa il launcher. Così non si mette mai in pausa e si riparte subito. CarPlay/AA: lo gestisce AllGo.
-     */
-    private void wheelPlayPause(int code) {
-        Handler h = bg;
-        State st0 = last;
-        if (h == null || st0.source == SRC_CARPLAY || st0.source == SRC_AAUTO) return;
-        // regia: 85/79/126/127 sono tasti di Android, li esegue il sistema; 301 lo esegue la home MG se è in vita.
-        // Il launcher fa play/pausa solo quando i tasti sono suoi (301 senza home MG), come per avanti/indietro
-        if (code != 301 || mgHomeAlive()) return;
-        boolean was = st0.playing;
-        int src = st0.source;
-        h.postDelayed(() -> {
-            State st = last;
-            if (st.source != src || st.playing != was) return;   // già eseguito dal sistema o dalla home MG
-            playPause();
-            Diag.put("verifica.tastoPlay", "✓ pressione = play/pausa · codice " + code + " · eseguito dal launcher ("
-                    + sourceName(src) + ", " + (was ? "pausa" : "play") + ")");
-        }, 1200);
-    }
-
-    /**
      * 1.0.2 aggiunta F: «Levetta: solo stazioni preferite» (spenta di serie). Con la radio e almeno una preferita, la
      * levetta passa alla preferita successiva/precedente (FavCycle), FM e DAB. La stazione di partenza è quella in onda
      * al momento della pressione; si sintonizza dopo 0,6 s, così se il servizio radio ha già cambiato stazione da solo
@@ -2491,8 +2646,8 @@ public final class MediaClient {
     private boolean wheelFavorite(int code, boolean fwd) {
         State st0 = last;
         List<Station> fav = favorites;
-        // chiamata solo dal ramo in cui il salto lo fa il launcher (home MG assente, codice non di Android): mai una
-        // «correzione» dopo un salto già fatto dall'auto
+        // chiamata solo quando il salto lo fa il launcher (LeverRoute: l'auto non ha cambiato stazione entro 500 ms):
+        // mai una «correzione» dopo un salto già fatto dall'auto
         if (!favoritesOnly() || st0.source != SRC_RADIO || fav.isEmpty()) return false;
         boolean dab0 = st0.radioBand == BAND_DAB;
         int cur = -1;
@@ -2504,20 +2659,12 @@ public final class MediaClient {
         Station target = fav.get(to);
         tune(target);
         favLine = "✓";
-        Diag.put("verifica.levettaPreferite", "✓ opzione disponibile (tasti al launcher) e accesa · preferite " + fav.size() + " · ultimo passaggio "
+        Diag.put("verifica.levettaPreferite", "✓ opzione accesa · preferite " + fav.size() + " · ultimo passaggio "
                 + (fwd ? "avanti" : "indietro") + " (codice " + code + "): " + (cur < 0 ? "stazione non tra le preferite" : "preferita " + (cur + 1))
                 + " → preferita " + (to + 1) + " (" + (target.name.isEmpty() ? target.label() : target.name) + ")");
         Diag.put("tasti.volante", (fwd ? "avanti" : "indietro") + " (codice " + code + "): eseguito dal launcher, preferita " + (to + 1));
         return true;
     }
-
-    /** Processo della home MG in vita (il suo SwcManager esegue 297–300 da solo). */
-    private boolean mgHomeAlive() {
-        return mgHomeAlive(ctx);
-    }
-
-    /** Ultimo avanti/indietro con un codice di Android (87/88): quello lo esegue il sistema / il servizio radio. */
-    private static volatile boolean lastSkipStandard;
 
     /**
      * 1.0.2 (regia, punti E ed F): chi esegue i tasti della levetta su questa auto. Sulla SWI69 arrivano al launcher come
@@ -2525,80 +2672,133 @@ public final class MediaClient {
      * sistema. Il launcher li esegue solo se la home MG non c'è e il codice non è di Android: solo allora «tasti al launcher».
      */
     public static boolean wheelToLauncher(Context c) {
-        return !lastSkipStandard && !mgHomeAlive(c);
+        // 1.0.3 (punto 1): la levetta la esegue il launcher ogni volta che l'auto non lo fa entro 500 ms (LeverRoute):
+        // l'opzione delle preferite vale sempre con la radio, anche con la home MG in vita
+        return true;
     }
 
-    private static boolean mgHomeAlive(Context ctx) {
-        try {
-            android.app.ActivityManager am = (android.app.ActivityManager) ctx.getSystemService(Context.ACTIVITY_SERVICE);
-            for (android.app.ActivityManager.RunningAppProcessInfo p : am.getRunningAppProcesses()) {
-                if (BootWatcher.MG_HOME.equals(p.processName)) return true;
-            }
-        } catch (Throwable ignored) {
-        }
-        return false;
-    }
+    /**
+     * 1.0.3 (punto 1, regola comune LeverRoute): levetta destra. Al rilascio del tasto si ricorda sorgente e stato, si
+     * guarda ogni 100 ms per {@link LeverRoute#WAIT_MS}: se l'auto (home MG, servizio radio, sistema) ha già cambiato
+     * stazione/brano o stato, il launcher non fa niente; altrimenti esegue il comando sulla sorgente in onda (radio:
+     * come i tasti della home, oppure MG4 Radio col collegamento attivo; USB, USB 2, Bluetooth, app: la sessione media).
+     * Mai durante una chiamata, in R, con Android Auto / CarPlay. La pressione lunga fa un solo salto (si agisce solo al
+     * rilascio). Prima (1.0.2) avanti/indietro li lasciava alla home MG quando era in vita, ma non sempre li eseguiva.
+     */
+    private volatile int leverLastKind = LeverRoute.NONE;
+    private volatile long leverLastAt = -1;
+    private volatile String leverLine = "";
+    private volatile int leverMissed;
+
+    public static volatile String leverRouteText = "";
 
     private final WheelKeys.Listener wheel = (code, down, lp) -> {
-        if (!down && !lp && WheelKeys.isPlayPause(code)) {
-            wheelPlayPause(code);
-            return;
-        }
-        if (down || lp || !WheelKeys.isSkip(code)) return;
+        if (down || lp) return;   // solo al rilascio: una pressione lunga è un solo salto
+        if (!StartGuard.unlocked(MediaClient.this.ctx)) return;   // 1.0.3: le scelte della levetta sono nelle preferenze
+        int[] learned = WheelKeys.learnedCodes();
+        int kind = LeverRoute.kind(code, learned[0], learned[1]);
+        if (kind == LeverRoute.NONE) return;
         Handler h = bg;
         if (h == null) return;
-        boolean fwd = WheelKeys.direction(code) > 0;
-        lastSkipStandard = WheelKeys.standard(code);
-        if (WheelKeys.standard(code)) lastStdSkipAt = SystemClock.uptimeMillis();
-        // 0.4.6 (punto 15): codici non di Android (297/298 imparati, 299/300 della home EH32): il sistema potrebbe non
-        // eseguirli; dopo 1,5 s, se il brano/la stazione non è cambiato, avanti/indietro li fa il launcher
-        if (!WheelKeys.standard(code) && !MediaClient.this.usb2.isPlaying()) {
-            State st0 = last;
-            String what0 = (fwd ? "avanti" : "indietro") + " (codice " + code + ")";
-            // CarPlay/AA: i tasti li gestisce l'app AllGo; 299/300 non imparati: li gestisce la home MG se è in vita
-            if (st0.source == SRC_CARPLAY || st0.source == SRC_AAUTO) {
-                Diag.put("tasti.volante", what0 + ": sorgente CarPlay/AA, lo gestisce AllGo");
-                return;
-            }
-            if (!WheelKeys.learned(code) && mgHomeAlive()) {
-                Diag.put("tasti.volante", what0 + ": codice della home MG, attiva: lo esegue lei");
-                return;
-            }
-            String before0 = st0.title + "|" + st0.radioKhz + "|" + st0.source;
-            long pressAt = SystemClock.uptimeMillis();
-            h.postDelayed(() -> {
-                State st = last;
-                String what = (fwd ? "avanti" : "indietro") + " (codice " + code + ")";
-                if (lastStdSkipAt >= pressAt - 300) {
-                    Diag.put("tasti.volante", what + ": arrivato anche il codice di Android (87/88), lo esegue il sistema");
-                    return;
-                }
-                if (!before0.equals(st.title + "|" + st.radioKhz + "|" + st.source)) {
-                    Diag.put("tasti.volante", what + ": già eseguito dal sistema");
-                    return;
-                }
-                if (wheelFavorite(code, fwd)) return;   // 1.0.2 aggiunta F: solo quando il salto lo fa il launcher
-                skip(fwd);
-                Diag.put("tasti.volante", what + ": eseguito dal launcher sulla sorgente " + sourceName(st.source));
-            }, 1500);   // la ricerca della radio può durare più di 1 s: si aspetta di più per non saltare due volte
+        long at = SystemClock.uptimeMillis();
+        String what = LeverRoute.name(kind) + " (codice " + code + ")";
+        if (LeverRoute.samePress(kind, at, leverLastKind, leverLastAt)) {
+            leverRoute(code, what, "stessa pressione di un altro codice dello stesso tasto: niente doppio comando");
             return;
         }
-        if (!MediaClient.this.usb2.isPlaying()) return;
-        String before = trackKey(MediaClient.this.usb2);
+        leverLastKind = kind;
+        leverLastAt = at;
+        State st0 = last;
+        boolean usb2Now = MediaClient.this.usb2.isPlaying();
+        int src0 = usb2Now ? SRC_USB2 : st0.source;
+        boolean linked = src0 == SRC_RADIO && RadioLink.active();
+        int target = LeverRoute.target(AaConnect.inCall(MediaClient.this.ctx), RetroNet.reverseNow(), src0, linked, src0 != 0);
+        if (LeverRoute.ignored(target)) {
+            leverRoute(code, what, LeverRoute.text(target, null, -1));
+            return;
+        }
+        String key0 = leverKey(src0);
+        boolean play0 = leverPlaying(src0);
+        leverWatch(h, code, kind, what, target, src0, key0, play0, at, 100);
+    };
+
+    private void leverWatch(Handler h, int code, int kind, String what, int target, int src0, String key0, boolean play0, long at, long step) {
         h.postDelayed(() -> {
-            String what = fwd ? "avanti" : "indietro";
-            if (!MediaClient.this.usb2.isPlaying()) return;
-            if (!before.equals(trackKey(MediaClient.this.usb2))) {
-                Diag.put("media.tastiVolante.usb2", what + ": già eseguito dal sistema");
+            long ms = SystemClock.uptimeMillis() - at;
+            int srcNow = usb2.isPlaying() ? SRC_USB2 : last.source;
+            // sorgente cambiata durante l'attesa = l'ha fatto l'auto: il launcher non tocca niente
+            if (srcNow != src0 || LeverRoute.carDid(key0, play0, leverKey(src0), leverPlaying(src0))) {
+                leverRoute(code, what, LeverRoute.text(target, null, ms));
                 return;
             }
-            MediaController.TransportControls tc = MediaClient.this.usb2.controls();
-            if (tc == null) return;
-            if (fwd) tc.skipToNext();
-            else tc.skipToPrevious();
-            Diag.put("media.tastiVolante.usb2", what + ": inviato alla sessione USB 2");
-        }, 900);
-    };
+            if (ms + 1 < LeverRoute.WAIT_MS) {
+                leverWatch(h, code, kind, what, target, src0, key0, play0, at, step);
+                return;
+            }
+            leverRun(code, kind, what, target, src0);
+        }, step);
+    }
+
+    /** Esegue il tasto sulla sorgente in onda e dopo 2 s controlla che qualcosa sia cambiato (verifica.levetta). */
+    private void leverRun(int code, int kind, String what, int target, int src) {
+        String key0 = leverKey(src);
+        boolean play0 = leverPlaying(src);
+        String session = "";
+        if (target == LeverRoute.T_MG4RADIO) {
+            String cmd = LeverRoute.mg4RadioCmd(kind, last.playing);
+            if (kind != LeverRoute.PLAY && favoritesOnly()) cmd = kind == LeverRoute.NEXT ? "preferita_succ" : "preferita_prec";
+            if (!RadioLink.command(ctx, cmd)) target = LeverRoute.T_RADIO;   // contratto non risponde: fa il launcher
+        }
+        if (target == LeverRoute.T_RADIO) {
+            if (kind == LeverRoute.PLAY) playPause();
+            else if (!wheelFavorite(code, kind == LeverRoute.NEXT)) skip(kind == LeverRoute.NEXT);
+        } else if (target == LeverRoute.T_SESSION) {
+            if (src == SRC_USB2) {
+                MediaController.TransportControls tc = usb2.controls();
+                session = "USB 2";
+                if (tc != null) {
+                    if (kind == LeverRoute.NEXT) tc.skipToNext();
+                    else if (kind == LeverRoute.PREV) tc.skipToPrevious();
+                    else if (usb2.isPlaying()) tc.pause();
+                    else tc.play();
+                }
+            } else {
+                session = src == SRC_APP ? last.appPkg : sourceName(src);
+                if (kind == LeverRoute.PLAY) playPause();
+                else skip(kind == LeverRoute.NEXT);
+            }
+        }
+        String route = LeverRoute.text(target, session, -1);
+        leverRoute(code, what, route);
+        Handler h = bg;
+        if (h == null) return;
+        final int tg = target;
+        h.postDelayed(() -> {
+            boolean ok = LeverRoute.carDid(key0, play0, leverKey(src), leverPlaying(src));
+            if (!ok) leverMissed++;
+            Diag.put("verifica.levetta", (ok ? "✓ " : "✗ tasto senza risposta · ") + what + " → " + route
+                    + (ok ? " · sorgente " + sourceName(src) + " cambiata" : " · " + sourceName(src) + " invariata dopo 2 s")
+                    + " · tasti senza risposta oggi " + leverMissed
+                    + (tg == LeverRoute.T_RADIO && favoritesOnly() ? " · levetta sulle preferite" : ""));
+        }, 2000);
+    }
+
+    private void leverRoute(int code, String what, String route) {
+        leverRouteText = route;
+        leverLine = what + " → " + route;
+        WheelKeys.route(code, route);
+        Diag.put("tasti.volante", what + ": " + route);
+    }
+
+    private String leverKey(int src) {
+        if (src == SRC_USB2) return "usb2|" + trackKey(usb2);
+        State s = last;
+        return s.source + "|" + s.title + "|" + s.radioKhz + "|" + s.radioSid + "|" + s.subtitle;
+    }
+
+    private boolean leverPlaying(int src) {
+        return src == SRC_USB2 ? usb2.isPlaying() : last.playing;
+    }
 
     private static String trackKey(Browser b) {
         MediaController c = b.controller;
@@ -2776,6 +2976,11 @@ public final class MediaClient {
         tuneAt = SystemClock.uptimeMillis();
         chosen = SRC_RADIO;
         markRadioByUser();
+        // 1.0.3 (punto 3): con MG4 Radio collegata la sintonia la fa lei (FM per frequenza, DAB per sid nei suoi elenchi)
+        if (RadioLink.command(ctx, "sintonizza", st.band == BAND_DAB ? "DAB" : "FM", st.khz, st.sid)) {
+            post(this::poll);
+            return;
+        }
         post(() -> radioRetry("sintonia", 0, () -> {
             {
                 IBinder b = radio.binder();
@@ -3491,6 +3696,10 @@ public final class MediaClient {
 
     public void playPause() {
         if (last.source == SRC_RADIO) markRadioByUser();
+        if (last.source == SRC_RADIO && RadioLink.command(ctx, last.playing ? "pausa" : "play")) {   // 1.0.3 (punto 3)
+            post(this::poll);
+            return;
+        }
         post(() -> {
             State s = last;
             try {
@@ -3526,6 +3735,10 @@ public final class MediaClient {
 
     public void skip(boolean forward) {
         if (last.source == SRC_RADIO) markRadioByUser();
+        if (last.source == SRC_RADIO && RadioLink.command(ctx, forward ? "avanti" : "indietro")) {   // 1.0.3 (punto 3)
+            post(this::poll);
+            return;
+        }
         post(() -> {
             State s = last;
             try {

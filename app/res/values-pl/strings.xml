@@ -1146,4 +1146,28 @@
     <string name="aa_connect_map" formatted="false">Mapa</string>
     <string name="set_single_player" formatted="false">Jeden odtwarzacz, gdy duży panel jest zajęty</string>
     <string name="set_single_player_sub" formatted="false">Gdy w panelu mapy jest aplikacja, pasek muzyki pod mapą znika tylko wtedy, gdy odtwarzacz jest już na dolnym pasku; gdy w jego miejscu są ulubione, aplikacje lub duże przyciski, zostaje</string>
+    <string name="officina_common_title" formatted="false">Tryb serwisowy (wszystkie aplikacje MG4)</string>
+    <string name="officina_common_sub" formatted="false">Przywraca oryginalne aplikacje MG i wstrzymuje aktualizacje oraz powiadomienia wszystkich aplikacji MG4.</string>
+    <string name="officina_common_until">Aktywny do %1$s, godz. %2$s</string>
+    <string name="btn_terminate" formatted="false">Zakończ</string>
+    <string name="officina_common_confirm_title" formatted="false">Włączyć tryb serwisowy?</string>
+    <string name="officina_common_confirm_msg" formatted="false">Dla wszystkich aplikacji MG4: wracają oryginalne aplikacje MG, bez aktualizacji i okienek. Na końcu wszystko wraca do poprzedniego stanu.</string>
+    <string name="officina_open_store" formatted="false">Otwórz MG4 Store</string>
+    <string name="chart_title" formatted="false">Wykres zużycia</string>
+    <string name="chart_sub" formatted="false">kWh/100 km od włączenia; poniżej zera odzysk przy hamowaniu (pomysł rocchellid)</string>
+    <string name="chart_in_car" formatted="false">W panelu auta</string>
+    <string name="chart_in_media" formatted="false">W panelu multimediów</string>
+    <string name="chart_since_on">od włączenia · średnio %1$s kWh/100 km</string>
+    <string name="usb_tracks_title" formatted="false">Utwory z pendrive’a</string>
+    <string name="bar_music" formatted="false">Muzyka na dolnym pasku</string>
+    <string name="bar_music_sub" formatted="false">Przy „Tylko gdy nie ma jej już na ekranie głównym” miejsce dostają przyciski klimatyzacji</string>
+    <string name="bar_music_always" formatted="false">Zawsze</string>
+    <string name="bar_music_not_home" formatted="false">Tylko gdy nie ma jej już na ekranie głównym</string>
+    <string name="news_v103_1" formatted="false">Dźwignia przy kierownicy znów działa: następny, poprzedni i odtwarzaj/pauza w radiu, USB i Bluetooth.</string>
+    <string name="news_v103_2" formatted="false">Połączenie z MG4 Radio: ekran główny i aplikacja pokazują tę samą stację, loga i ulubione. Dokładniejsze loga.</string>
+    <string name="news_v103_3" formatted="false">Wykres zużycia (od rocchellid): karta Zużycie, w panelu auta lub w panelu multimediów, do wyboru. Lista utworów z pendrive’a.</string>
+    <string name="news_v103_4" formatted="false">Dolny pasek: muzykę można ukryć, gdy jest już na ekranie głównym. Jeden tryb serwisowy dla wszystkich aplikacji MG4.</string>
+    <string name="tab_consumption" formatted="false">Zużycie</string>
+    <string name="chart_in_tab" formatted="false">Karta „Zużycie”</string>
+    <string name="chart_now" formatted="false">Teraz</string>
 </resources>

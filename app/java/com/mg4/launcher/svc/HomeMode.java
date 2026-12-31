@@ -15,9 +15,9 @@ import java.util.Locale;
  * <ul>
  *   <li>Interruttore spento (permanente): home predefinita = home MG, niente avvio all'accensione, niente
  *       riconferma della home. Il launcher resta usabile come app normale.</li>
- *   <li>Officina (1/3/7 giorni): salva lo stato dell'interruttore, lo spegne, sospende aggiornamenti e popup.
- *       Finisce alla scadenza (controllata all'accensione e periodicamente), se l'utente la annulla aprendo il
- *       launcher, o se riaccende l'interruttore; alla fine l'interruttore torna com'era.</li>
+ *   <li>Officina (1.0.3: solo quella comune a tutte le app MG4, Settings.Global mg4_officina_fino): torna la home MG,
+ *       il launcher non viene davanti da solo, niente aggiornamenti né popup. Alla fine l'interruttore torna com'era
+ *       e il launcher si riapre se lo era.</li>
  * </ul>
  */
 public final class HomeMode {
@@ -31,63 +31,78 @@ public final class HomeMode {
 
     /** Valore dell'interruttore (spento anche durante l'officina). */
     public static boolean enabled(Context c) {
+        // 1.0.3 (avvio prima dello sblocco): valore di serie (acceso) salvo officina comune; nessuna preferenza CE
+        if (!StartGuard.unlocked(c)) return !OfficinaComune.active(c);
         return sp(c).getBoolean(K_ENABLED, true) && !inOfficina(c);
     }
 
-    /** 1.0.2 aggiunta G: in officina se è attiva quella del launcher OPPURE quella comune (MG4 Store). */
+    /**
+     * 1.0.3 (punto 4, regola comune «officina comune»): c'è una sola officina, quella comune a tutte le app MG4
+     * (Settings.Global mg4_officina_fino). L'officina propria del launcher (1/3/7 giorni) non esiste più: se era attiva
+     * all'aggiornamento si passa nella chiave comune (vedi {@link #migrate}).
+     */
     public static boolean inOfficina(Context c) {
-        return OfficinaRule.inOfficina(officina(c), OfficinaComune.active(c));
+        if (StartGuard.unlocked(c)) migrate(c);   // il passaggio dalla vecchia officina solo dopo lo sblocco
+        return OfficinaComune.active(c);
     }
 
-    /** verifica.officina con la fonte (launcher, comune, nessuna). */
+    /** verifica.officina: chiave letta, permesso di scrivere, osservatore, stato, cosa ha fatto il launcher. */
     public static void verify(Context c) {
-        boolean own = officina(c), common = OfficinaComune.active(c);
-        String src = own && common ? "launcher e comune" : own ? "launcher" : common ? "comune (MG4 Store)" : "nessuna";
-        Diag.put("verifica.officina", "✓ officina " + (own || common ? "attiva" : "non attiva") + " · fonte " + src
-                + (own ? " · launcher fino al " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(officinaUntil(c))) : "")
-                + (common ? " · comune fino al " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(OfficinaComune.until(c))) : "")
-                + " · la chiave comune la scrive solo lo Store");
+        long u = OfficinaComune.until(c);
+        if (!StartGuard.unlocked(c)) {   // 1.0.3: riga ridotta, senza preferenze
+            Diag.put("verifica.officina", "— prima dello sblocco: chiave mg4_officina_fino " + (u > System.currentTimeMillis() ? "accesa" : "spenta")
+                    + " · osservatore " + (OfficinaComune.observing() ? "registrato" : "non registrato") + " · controllo completo allo sblocco");
+            return;
+        }
+        boolean act = u > System.currentTimeMillis();
+        String da = OfficinaComune.by(c);
+        Diag.put("verifica.officina", "✓ chiave mg4_officina_fino letta (" + (u > 0 ? String.valueOf(u) : "vuota/0") + ")"
+                + " · permesso di scrivere " + (OfficinaComune.canWrite(c) ? "sì" : "no (si accende da MG4 Store)")
+                + " · osservatore " + (OfficinaComune.observing() ? "registrato" : "non registrato")
+                + " · stato " + (act ? "attiva fino al " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(u))
+                + (da.isEmpty() ? "" : " (accesa da " + da + ")") : "spenta")
+                + " · launcher: " + (act ? "home MG ridata, niente aggiornamenti né finestre" : "come sempre (home " + (sp(c).getBoolean(K_ENABLED, true) ? "nostra" : "MG per scelta") + ")"));
     }
 
-    /** 1.0.2 aggiunta G: inizio/fine dell'officina comune: stesso effetto dell'officina del launcher. */
+    /** Inizio/fine dell'officina comune: torna la home MG; alla fine tutto com'era (interruttore e launcher davanti). */
     static void commonChanged(Context c, boolean active) {
+        if (!StartGuard.unlocked(c)) return;   // 1.0.3: lo rifà il controllo completo allo sblocco
+        SharedPreferences s = sp(c);
         if (active) {
-            if (officina(c)) return;   // già in officina con la nostra: niente da cambiare
+            boolean on = s.getBoolean(K_ENABLED, true);
+            s.edit().putBoolean(K_PREV, on).apply();
             apply(c, false);
-            if (sp(c).getBoolean(K_ENABLED, true)) openMg(c);
+            TemaChiave.stop(c, "officina");   // 1.0.3 (punto 4): le altre app seguono di nuovo il sistema
+            if (on) openMg(c);
         } else {
-            if (officina(c)) return;   // resta la nostra officina
-            boolean on = sp(c).getBoolean(K_ENABLED, true);
+            boolean on = s.getBoolean(K_PREV, s.getBoolean(K_ENABLED, true));
+            s.edit().remove(K_PREV).putBoolean(K_ENABLED, on).apply();
             apply(c, on);
+            TemaChiave.resume(c, "fine dell'officina");
             if (on) openOurs(c);
         }
     }
 
     /** Logica di avvio e riconferma della home attive? */
     public static boolean active(Context c) {
+        if (!StartGuard.unlocked(c)) return enabled(c);   // 1.0.3: HomeLock legge le preferenze, prima dello sblocco no
         return enabled(c) && !HomeLock.uninstalling(c);   // 1.0.4: durante la disinstallazione comanda la home MG
     }
 
     public static String reason(Context c) {
+        if (!StartGuard.unlocked(c)) return OfficinaComune.active(c) ? "officina (tutte le app MG4)" : "attiva (prima dello sblocco: valore di serie)";
         if (HomeLock.uninstalling(c)) return "disinstallazione in corso";
-        if (officina(c)) return "officina";
-        if (OfficinaComune.active(c)) return "officina comune (MG4 Store)";
+        if (OfficinaComune.active(c)) return "officina (tutte le app MG4)";
         return sp(c).getBoolean(K_ENABLED, true) ? "attiva" : "interruttore spento";
     }
 
-    /** Officina attiva (la scadenza la chiude da sola). */
+    /** Officina attiva (comune). */
     public static boolean officina(Context c) {
-        long until = sp(c).getLong(K_UNTIL, 0);
-        if (until <= 0) return false;
-        if (System.currentTimeMillis() >= until) {
-            end(c, "scadenza");
-            return false;
-        }
-        return true;
+        return inOfficina(c);
     }
 
     public static long officinaUntil(Context c) {
-        return sp(c).getLong(K_UNTIL, 0);
+        return OfficinaComune.until(c);
     }
 
     public static String officinaDate(Context c) {
@@ -96,48 +111,68 @@ public final class HomeMode {
 
     /** Controllo della scadenza (all'accensione e periodicamente). */
     public static void checkExpiry(Context c) {
-        officina(c);
+        if (!StartGuard.unlocked(c)) return;   // 1.0.3: allo sblocco
+        migrate(c);
         OfficinaComune.check(c, "controllo periodico");
     }
 
-    /** Interruttore "Usa come home predefinita". Riaccenderlo durante l'officina la annulla. */
+    /** Interruttore "Usa come home predefinita". Durante l'officina comune resta solo salvato per la fine. */
     public static void setEnabled(Context c, boolean on) {
         if (on) HomeDefault.request(c);   // 1.0.0: solo un gesto dell'utente toglie la home a un altro launcher
-        if (on && sp(c).getLong(K_UNTIL, 0) > 0) {
-            sp(c).edit().putBoolean(K_PREV, true).apply();
-            end(c, "interruttore");
+        if (OfficinaComune.active(c)) {
+            sp(c).edit().putBoolean(K_PREV, on).putBoolean(K_ENABLED, on).apply();
+            Diag.put("officina.stato", "interruttore della home " + (on ? "acceso" : "spento") + " durante l'officina: vale alla fine");
             return;
         }
         sp(c).edit().putBoolean(K_ENABLED, on).apply();
         apply(c, on);
+        if (on) TemaChiave.resume(c, "home predefinita riaccesa");
+        else TemaChiave.stop(c, "home MG predefinita");
         if (on) openOurs(c);
         else openMg(c);
     }
 
-    /** Attiva l'officina per alcuni giorni. */
-    public static void startOfficina(Context c, int days) {
-        boolean prev = sp(c).getBoolean(K_ENABLED, true);
+    /** «Attiva» in Impostazioni → Sistema: accende l'officina per tutte le app MG4. false = chiave non scrivibile. */
+    public static boolean startOfficina(Context c, int days) {
         long until = System.currentTimeMillis() + days * 24L * 60 * 60 * 1000;
-        sp(c).edit().putBoolean(K_PREV, prev).putBoolean(K_ENABLED, false).putLong(K_UNTIL, until).apply();
-        Diag.put("officina", "attiva fino al " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(until)));
-        apply(c, false);
-        openMg(c);
+        boolean ok = OfficinaComune.write(c, until);
+        if (ok) OfficinaComune.check(c, "Attiva dal launcher");
+        return ok;
     }
 
-    /** Fine dell'officina: interruttore com'era, aggiornamenti di nuovo attivi, launcher riaperto se serve. */
-    public static void end(Context c, String why) {
-        SharedPreferences s = sp(c);
-        if (s.getLong(K_UNTIL, 0) <= 0) return;
-        boolean prev = s.getBoolean(K_PREV, true);
-        s.edit().remove(K_UNTIL).remove(K_PREV).putBoolean(K_ENABLED, prev).apply();
-        Diag.put("officina", "disattiva (motivo: " + why + ")");
-        if (OfficinaComune.active(c)) {   // 1.0.2 aggiunta G: resta l'officina comune dello Store
-            Diag.put("officina", "disattiva la nostra, resta quella comune fino al "
-                    + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(OfficinaComune.until(c))));
+    /** «Termina»: spegne l'officina per tutte le app MG4 (scrive «0»). */
+    public static boolean end(Context c, String why) {
+        boolean ok = OfficinaComune.write(c, 0);
+        if (ok) OfficinaComune.check(c, why);
+        return ok;
+    }
+
+    /**
+     * Passaggio dalla vecchia officina del launcher: se all'aggiornamento era attiva, la sua fine va nella chiave comune
+     * (solo se più lontana di quella già scritta), poi il vecchio stato si cancella. Una volta sola.
+     */
+    static void migrate(Context c) {
+        if (!StartGuard.unlocked(c)) {   // 1.0.3: mai prima dello sblocco
+            OfficinaComune.BOOT.defer("passaggio dalla vecchia officina");
             return;
         }
-        apply(c, prev);
-        if (prev) openOurs(c);
+        SharedPreferences s = sp(c);
+        long own = s.getLong(K_UNTIL, 0);
+        if (own <= 0) return;
+        // l'interruttore torna quello di prima della vecchia officina: se la chiave comune è attiva, commonChanged lo
+        // salva di nuovo e lo rimette alla fine
+        s.edit().remove(K_UNTIL).putBoolean(K_ENABLED, s.getBoolean(K_PREV, true)).remove(K_PREV).apply();
+        long now = System.currentTimeMillis();
+        long common = OfficinaComune.until(c);
+        String what;
+        if (OfficinaRule.migrateTo(own, common, now) > 0) {
+            boolean ok = OfficinaComune.write(c, own);
+            what = ok ? "scritta nella chiave comune fino al " + new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(own))
+                    : "chiave comune non scrivibile: officina finita";
+        } else {
+            what = own <= now ? "era già scaduta" : "la chiave comune finisce più tardi: resta quella";
+        }
+        Diag.put("officina.stato", "passaggio dalla vecchia officina del launcher: " + what);
     }
 
     /** Effetto dell'interruttore sulla home predefinita. */
@@ -154,6 +189,10 @@ public final class HomeMode {
     }
 
     public static void diag(Context c) {
+        if (!StartGuard.unlocked(c)) {   // 1.0.3: riga ridotta prima dello sblocco
+            Diag.put("home.impostazione", "prima dello sblocco: " + reason(c));
+            return;
+        }
         String v = active(c) ? "nostra" : "MG (" + reason(c) + ")";
         Diag.put("home.impostazione", v);
     }

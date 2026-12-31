@@ -32,6 +32,9 @@ public final class MediaStrip extends FrameLayout {
 
         void showMedia();
 
+        /** 1.0.3: scheda «Consumi» (solo se scelta nelle impostazioni). */
+        void showChart();
+
         void openFull();
     }
 
@@ -46,7 +49,7 @@ public final class MediaStrip extends FrameLayout {
     private final LinearLayout tabs;
     private int sizedFor = -1;
 
-    public MediaStrip(Context c, Theme t, boolean fullButton, Actions a) {
+    public MediaStrip(Context c, Theme t, boolean fullButton, boolean chartTab, Actions a) {
         super(c);
         this.t = t;
         setBackgroundColor(t.panel);
@@ -88,6 +91,11 @@ public final class MediaStrip extends FrameLayout {
         tabMedia.setOnClickListener(v -> a.showMedia());
         tabs.addView(tabMap);
         tabs.addView(tabMedia, Ui.margins(new LinearLayout.LayoutParams(-2, -1), Ui.dp(c, 4), 0, 0, 0));
+        if (chartTab) {   // 1.0.3: Mappa · Media · Consumi anche qui, come la riga delle schede della home
+            TextView tabChart = tab(c, com.mg4.launcher.L.s(com.mg4.launcher.R.string.tab_consumption), false);
+            tabChart.setOnClickListener(v -> a.showChart());
+            tabs.addView(tabChart, Ui.margins(new LinearLayout.LayoutParams(-2, -1), Ui.dp(c, 4), 0, 0, 0));
+        }
         row.addView(tabs, new LinearLayout.LayoutParams(-2, 1));
 
         full = Ui.iconButton(c, t, R.drawable.ic_open, t.text, t.overlay, 52, 24, 14, L.s(R.string.pip_full), v -> a.openFull());

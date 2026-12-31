@@ -3,8 +3,8 @@
 package com.mg4.launcher.svc;
 
 /**
- * 1.0.2 aggiunta (punto G): lettura della chiave comune «mg4_officina_fino» (ora di fine in ms UTC, come testo). Vuota,
- * 0, testo non numerico o già passata = nessuna officina comune. Senza Android, provata in tests.
+ * Lettura della chiave comune «mg4_officina_fino» (ora di fine in ms UTC, come testo). Vuota, 0, testo non numerico o
+ * già passata = officina spenta. 1.0.3: c'è solo l'officina comune (regola dei 4 launcher). Senza Android, provata in tests.
  */
 public final class OfficinaRule {
     private OfficinaRule() {}
@@ -23,8 +23,12 @@ public final class OfficinaRule {
         return parse(v) > nowMs;
     }
 
-    /** In officina se è attiva quella del launcher OPPURE quella comune. */
-    public static boolean inOfficina(boolean own, boolean common) {
-        return own || common;
+    /**
+     * 1.0.3 (punto 4): passaggio dalla vecchia officina del launcher. Ritorna la fine da scrivere nella chiave comune, 0
+     * se non va scritta (vecchia già scaduta, oppure la comune finisce più tardi).
+     */
+    public static long migrateTo(long ownUntil, long commonUntil, long nowMs) {
+        if (ownUntil <= nowMs) return 0;
+        return ownUntil > commonUntil ? ownUntil : 0;
     }
 }

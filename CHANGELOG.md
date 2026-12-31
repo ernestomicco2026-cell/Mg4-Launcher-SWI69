@@ -4,6 +4,34 @@
 
 ## Italiano
 
+#### 1.0.2
+Novità
+- Menu Guida e profili: due tasti nuovi, Abbaglianti automatici e Riconoscimento cartelli, che si possono usare anche in marcia come nell'app originale
+- Radio FM: tocco breve su ‹/› = stazione precedente/successiva come prima; pressione lunga = ricerca con il servizio radio dell'auto (il tasto Cerca separato non c'è più)
+- Figura dell'auto: luce di stop quando si recupera oltre 2 kW (solo con le luci della figura accese)
+- Media e navigazione: nuova voce «Un solo player quando il grande è occupato» (spenta di serie). Con Android Auto nel riquadro mappe, se il player è già nella barra in basso, la striscia della musica sotto la mappa sparisce e la mappa usa tutto il riquadro
+- Media e navigazione: nuova voce «Levetta: solo stazioni preferite» (spenta di serie), solo dove i tasti del volante li esegue il launcher: con la radio avanti e indietro passano solo tra le preferite
+- Menu Clima: «Solo parabrezza» nel giro del tasto Direzione dell'aria; nuove icone del ricircolo disegnate da rocchellid
+- Modalità officina comune con MG4 Store: se lo Store la attiva per tutte le app, anche il launcher entra ed esce da solo
+- Media e navigazione: con MG4 Link, nuova voce per mostrare la mappa nel pannello di destra al collegamento di Android Auto (spenta di serie, idea di rocchellid)
+
+Correzioni
+- Loghi delle radio: abbinamenti sbagliati tolti in molti paesi; in Portogallo aggiunte le sigle RDS più trasmesse (Observador, Comercial, RUM, Renascença, TSF e altre). Con la sola frequenza, senza nome RDS, la stazione non si può riconoscere e resta senza logo
+- Luci sulla figura dell'auto: si vedono solo con l'opzione accesa (prima sembrava invertita)
+- Festa del Paese: il paese è lo stesso dei loghi radio, non più la regione di sistema (sulle auto «it-CH» usciva la Svizzera)
+- Frecce della temperatura sempre colorate: arancione per alzare, blu per abbassare
+- Home: il riquadro delle stazioni non resta più tagliato all'avvio
+- Riquadro radio grande: il nome della stazione si vede anche lì, come nella barra in basso, con tutte le dimensioni dei comandi
+- Levetta destra: la pressione torna play/pausa (il tasto Home continua a non cambiare mai sorgente né stazione)
+- Barra del consumo con «Entrambe»: compare subito all'accensione, anche prima del primo valore
+- Retrocamera all'accensione: una R letta per un attimo all'avvio non conta più se non è confermata; il tasto Home riporta sempre il launcher, tranne in R con la telecamera davanti
+- Temperature delle gomme: in marcia restano gli ultimi valori validi (al massimo 10 minuti) invece di sparire
+- Loghi: l'inizio del nome vale solo su un confine di parola e con un solo candidato; tolti altri abbinamenti tra canali diversi della stessa rete; «Aggiorna» svuota anche la cache dei loghi
+- Ripresa dell'audio all'accensione: se la sorgente era in pausa allo spegnimento resta in pausa
+- App nel riquadro mappe (ABRP, Waze, Maps): se l'immagine resta ferma in marcia l'app viene rianimata senza riaprirla
+- Home: se Android tiene attiva la schermata della prima configurazione a configurazione finita, il launcher torna home predefinita
+- Voce Licenza: la riga del copyright riporta il nome dell'app
+
 #### 1.0.1
 Novità
 - Icone col tema: le app MG4 mostrano di giorno la loro icona chiara e di notte quella scura, e cambiano subito al cambio di tema. Le icone delle app di altri autori restano come sono
@@ -731,6 +759,34 @@ il pannello Mappa mostra le indicazioni del telefono e apre CarPlay / Android Au
 </details>
 
 ## English
+
+#### 1.0.2
+New
+- Driving menu and profiles: two new buttons, Automatic high beam and Traffic sign recognition, usable while driving as in the original app
+- FM radio: a short tap on ‹/› is previous/next station as before; a long press searches with the car's radio service (no separate Search button any more)
+- Car figure: brake light while regenerating more than 2 kW (only with the figure lights on)
+- Media and navigation: new option «Single player when the large panel is busy» (off by default). With Android Auto in the map panel, if the player is already in the bottom bar, the music strip under the map is hidden and the map uses the whole panel
+- Media and navigation: new option «Stalk: favourite stations only» (off by default), only where the launcher itself runs the steering-wheel keys: with the radio, next and previous move only between favourites
+- Climate menu: «Windscreen only» in the Airflow direction button; new recirculation icons designed by rocchellid
+- Workshop mode shared with MG4 Store: when the Store turns it on for all apps, the launcher enters and leaves it by itself
+- Media and navigation: with MG4 Link, new option to show the map in the right panel when Android Auto connects (off by default, idea by rocchellid)
+
+Fixes
+- Radio logos: wrong matches removed in many countries; in Portugal the most broadcast RDS names were added (Observador, Comercial, RUM, Renascença, TSF and others). With only the frequency and no RDS name a station cannot be recognised and stays without a logo
+- Lights on the car picture: shown only with the option on (before it looked inverted)
+- National Day theme: the country is the same as the radio logos, no longer the system region (cars set to «it-CH» showed Switzerland)
+- Temperature arrows always coloured: orange to raise, blue to lower
+- Home: the station panel is no longer cut at start-up
+- Large radio tile: the station name now shows there too, as in the bottom bar, with every control size
+- Right stalk: pressing it is play/pause again (the Home key still never changes source or station)
+- Consumption bar with «Both»: shown right at start-up, even before the first value
+- Rear camera at start-up: an R read for a moment at boot no longer counts unless confirmed; the Home key always brings the launcher back, except in R with the camera on screen
+- Tyre temperatures: while driving the last valid values stay (up to 10 minutes) instead of disappearing
+- Logos: a name start counts only at a word boundary and with a single candidate; more matches between different channels of the same network removed; «Update» also clears the logo cache
+- Audio resume at start-up: a source that was paused at switch-off stays paused
+- App in the map panel (ABRP, Waze, Maps): if the picture freezes while driving the app is revived without reopening it
+- Home: if Android keeps the first-setup screen active after setup is finished, the launcher becomes the default home again
+- License entry: the copyright line shows the app name
 
 #### 1.0.1
 New

@@ -266,7 +266,7 @@ public final class VehicleClient {
         // 1.0.2 aggiunta D (segnalazione SWI132 R25): se la home ha messo l'ascoltatore del consumo prima dell'avvio
         // (bg ancora nullo), il giro della potenza non partiva mai: resume() esce perché running è già vero. Partiva solo
         // spegnendo e riaccendendo «Entrambe» (home ricostruita). Ora parte anche qui.
-        if (powerListener != null) restartPower();
+        if (powerListener != null || powerWanted) restartPower();
     }
 
     public void stop() {
@@ -315,8 +315,28 @@ public final class VehicleClient {
         h.post(() -> {
             h.removeCallbacks(powerLoop);
             powerSmooth = Float.NaN;
-            if (powerListener != null) h.post(powerLoop);
+            if (powerListener != null || powerWanted) h.post(powerLoop);
         });
+    }
+
+    private volatile boolean powerWanted;
+    private volatile float powerShown = Float.NaN;
+
+    /** 1.0.3 (punto 5B, PR #86 di rocchellid): ultima potenza letta (kW, smussata; NaN = non letta). */
+    public float powerNow() {
+        return powerShown;
+    }
+
+    /**
+     * 1.0.3 (punto 5B): lettura continua della potenza per il grafico dei consumi, anche con la home non visibile.
+     * Parte SOLO col grafico acceso e si ferma quando lo si spegne o si spegne l'auto: col grafico spento si legge
+     * come prima (solo per la barra del consumo o la luce di stop, home visibile).
+     */
+    public void keepPower(boolean on) {
+        if (powerWanted == on) return;
+        powerWanted = on;
+        if (!on) powerShown = Float.NaN;
+        restartPower();
     }
 
     /** Toglie l'ascoltatore solo se è ancora quello dato (una home ricostruita ha già messo il suo). */
@@ -328,7 +348,7 @@ public final class VehicleClient {
         @Override
         public void run() {
             PowerListener l = powerListener;
-            if (l == null || !running) return;
+            if ((l == null && !powerWanted) || !running) return;
             float kw = Float.NaN;
             try {
                 if (last.connected && bms.isReady()) {
@@ -348,6 +368,7 @@ public final class VehicleClient {
             if (Float.isNaN(kw)) powerSmooth = Float.NaN;
             else powerSmooth = Float.isNaN(powerSmooth) ? kw : powerSmooth + 0.3f * (kw - powerSmooth);
             final float out = powerSmooth;
+            powerShown = out;
             main.post(() -> {
                 PowerListener cur = powerListener;
                 if (cur != null) cur.onPower(out);
@@ -365,7 +386,7 @@ public final class VehicleClient {
         if (bg == null || running) return;
         running = true;
         bg.post(loop);
-        if (powerListener != null) restartPower();
+        if (powerListener != null || powerWanted) restartPower();
     }
 
     private final Runnable loop = new Runnable() {

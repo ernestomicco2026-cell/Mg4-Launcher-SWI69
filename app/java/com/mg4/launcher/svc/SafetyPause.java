@@ -39,6 +39,7 @@ public final class SafetyPause {
                     + " · READY " + ready + " · accensione " + ignition);
         }
         Studio.vehicle(gear, speed, ready, ignition);   // 0.6.8 (come SWI68 1.3.7): studi (solo letture)
+        StudyTrip.vehicle(ready);   // 1.0.3 (aggiunta finale, punto 5): studio.fineViaggio, solo letture
         lastSpeedRaw = speed;
         lastGear = gear;
         lastReady = ready;

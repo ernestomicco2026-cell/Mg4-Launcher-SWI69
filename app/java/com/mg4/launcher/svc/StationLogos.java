@@ -102,7 +102,7 @@ public final class StationLogos {
     }
 
     private static String clean(String s) {
-        return s == null ? "" : s.replaceAll("\\s+", " ").trim();
+        return LogoMatch.stripDab(s);   // 1.0.3 (punto 2): anche senza «#» davanti (DAB «#RTL 102.5»)
     }
 
     // ---- cartella dell'utente --------------------------------------------------------------
@@ -196,7 +196,7 @@ public final class StationLogos {
     /**
      * 1.0.2 aggiunta J (issue SWI68 #81): «Aggiorna» dei loghi = cache svuotata: loghi in memoria, abbinamenti
      * stazione → logo già fatti, loghi presi online e salvati (file &lt;chiave&gt;.png / .none). I pacchetti si
-     * riscaricano a parte. La cartella comune di MG4 Radio non si tocca (non è nostra).
+     * riscaricano a parte. Dalla 1.0.3 si svuota anche la cartella comune MG4/loghi/_stazioni (loghi trasmessi in DAB).
      */
     public void clearCache() {
         synchronized (this) {
@@ -215,7 +215,25 @@ public final class StationLogos {
                 String nm = f.getName();
                 if ((nm.endsWith(".png") || nm.endsWith(".none")) && f.delete()) n++;
             }
-            Diag.put("loghi.cache", "svuotata dall'utente (Aggiorna): " + n + " file tolti (loghi online e abbinamenti salvati)");
+            // 1.0.3 (punto 2, SWI68 #81): anche la cartella comune dei loghi trasmessi in DAB, condivisa con MG4 Radio
+            // (li riscarica lei): un logo sbagliato salvato lì restava per sempre
+            int sh = 0;
+            File sd = SharedMg4.stationLogos();
+            File[] ss = sd == null ? null : sd.listFiles();
+            if (ss != null) {
+                try {
+                    sh = SharedMg4.locked(() -> {
+                        int k = 0;
+                        for (File f : ss) if (f.getName().endsWith(".png") && f.delete()) k++;
+                        return k;
+                    });
+                } catch (Exception e) {
+                    Diag.put("loghi.cache.comune", "cartella comune non svuotata: " + e.getClass().getSimpleName());
+                }
+            }
+            RadioLink.clearLogos();
+            Diag.put("loghi.cache", "svuotata dall'utente (Aggiorna): " + n + " file tolti (loghi online e abbinamenti salvati) · "
+                    + sh + " loghi DAB tolti dalla cartella comune MG4/loghi/_stazioni");
             Runnable r = onUpdate;
             if (r != null) r.run();
         });

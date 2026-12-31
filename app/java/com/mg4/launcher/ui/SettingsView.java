@@ -1228,6 +1228,27 @@ public final class SettingsView extends FrameLayout {
                     prefs.setCarPanel(i == 0);
                     host.settingsChanged(true);
                 }), false));
+        // 1.0.3 (punto 5B, PR #86 di rocchellid): grafico dei consumi. «Nel riquadro dell'auto» solo col riquadro visibile
+        {
+            java.util.List<Integer> cv = new java.util.ArrayList<>(java.util.Arrays.asList(Prefs.CHART_OFF, Prefs.CHART_TAB));
+            java.util.List<String> cn = new java.util.ArrayList<>(java.util.Arrays.asList(L.s(R.string.off), L.s(R.string.chart_in_tab)));
+            if (prefs.carPanel()) {
+                cv.add(Prefs.CHART_CAR);
+                cn.add(L.s(R.string.chart_in_car));
+            }
+            cv.add(Prefs.CHART_MEDIA);
+            cn.add(L.s(R.string.chart_in_media));
+            int cur = prefs.consumptionChart();
+            card.addView(rowBelow(c, L.s(R.string.chart_title), L.s(R.string.chart_sub),
+                    choices(c, cn.toArray(new String[0]), Math.max(0, cv.indexOf(cur)), i -> {
+                        int v = cv.get(i);
+                        if (v == prefs.consumptionChart()) return;
+                        prefs.setConsumptionChart(v);
+                        Diag.put("impostazioni.grafico", v == Prefs.CHART_OFF ? "spento" : v == Prefs.CHART_TAB ? "scheda Consumi"
+                                : v == Prefs.CHART_CAR ? "nel riquadro dell'auto" : "nel pannello Media");
+                        host.settingsChanged(true);
+                    }), false));
+        }
         if (prefs.carPanel() && IndicatorCam.bridgeInstalled(c)) {
             // 1.2.2 (PR #56 di lukeet332): telecamera degli indicatori nel riquadro auto; senza l'app 360 la voce non c'è
             card.addView(row(c, L.s(R.string.set_ind_cam), L.f(R.string.set_ind_cam_sub, IndicatorCam.bridgeLabel(c)),
@@ -1482,6 +1503,17 @@ public final class SettingsView extends FrameLayout {
         }
         // 1.2.3: tre pulsanti sotto il testo (in tedesco la riga diventava troppo alta)
         card.addView(rowBelow(c, L.s(R.string.set_tile), L.s(R.string.set_tile_sub), tileRow, false));
+        // 1.0.3 (punto 7, issue SWI69 #25): musica nella barra Sempre (di serie) / Solo se non è già nella home
+        if (Prefs.TILE_MEDIA.equals(tile)) {
+            card.addView(row(c, L.s(R.string.bar_music), L.s(R.string.bar_music_sub),
+                    choices(c, new String[]{L.s(R.string.bar_music_always), L.s(R.string.bar_music_not_home)}, prefs.barMusicAlways() ? 0 : 1, i -> {
+                        boolean always = i == 0;
+                        if (always == prefs.barMusicAlways()) return;
+                        prefs.setBarMusicAlways(always);
+                        Diag.put("impostazioni.barraMusica", always ? "Sempre" : "Solo se non è già nella home");
+                        host.settingsChanged(true);
+                    }), false));
+        }
         // 0.7.3 (come SWI68 1.4.2, punto 1b): la scelta del tasto 360 è diventata «Telecamera» in Impostazioni → Auto (buildCamera)
         // SWI69 (0.4.2 punto 9): riscaldamento sedili e volante Automatico / Mostra / Nascondi
         String[] heatVals = {Prefs.SHOW_AUTO, Prefs.SHOW_ON, Prefs.SHOW_OFF};
@@ -2520,39 +2552,9 @@ public final class SettingsView extends FrameLayout {
             hc.addView(row(c, L.s(R.string.set_other_launchers), L.f(R.string.set_other_launchers_sub, android.text.TextUtils.join(", ", others)),
                     warn, false));
         }
-        LinearLayout oc = Ui.row(c);
-        if (officina) {
-            oc.addView(button(c, L.s(R.string.btn_deactivate), v -> {
-                com.mg4.launcher.svc.HomeMode.end(app, "annullata");
-                reshow();
-            }));
-        } else {
-            int[] days = {1, 3, 7};
-            int[] names = {R.string.days_1, R.string.days_3, R.string.days_7};
-            for (int i = 0; i < 3; i++) {
-                final int d = days[i];
-                TextView ch = choice(c, L.s(names[i]), officinaDays == d, v -> {
-                    officinaDays = d;
-                    reshow();
-                });
-                // sulla scheda (sfondo chip) le scelte non selezionate hanno lo sfondo del pannello
-                if (officinaDays != d) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
-                oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
-            }
-            TextView act = button(c, L.s(R.string.btn_activate), v -> {
-                String until = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US)
-                        .format(new java.util.Date(System.currentTimeMillis() + officinaDays * 24L * 3600_000L));
-                Confirm.show(this, t, L.s(R.string.confirm_officina_title), L.f(R.string.confirm_officina_msg, until),
-                        L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays));
-            });
-            act.setTextColor(t.panel);
-            act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
-            oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
-        }
-        hc.addView(rowBelow(c, L.s(R.string.officina_title), officina   // 1.2.3: scelte e pulsante sotto il testo
-                ? L.f(R.string.officina_until_sub, com.mg4.launcher.svc.HomeMode.officinaDate(app)) : L.s(R.string.officina_sub), oc, false));
         hc.addView(subRow(c, L.s(R.string.set_launch_more), L.s(R.string.set_launch_more_sub), SUB_LAUNCH_MORE, true));
         col.addView(hc, topFull(14));
+        col.addView(officinaCard(c, app, officina), topFull(14));
 
         LinearLayout tc = card(c);
         tc.addView(subRow(c, L.s(R.string.set_tests), L.s(R.string.set_tests_sub), SUB_TESTS, true));
@@ -2893,6 +2895,64 @@ public final class SettingsView extends FrameLayout {
 
     /** Salva il log completo (in background) e mostra dove è finito. */
     /** Conferma e disinstallazione del launcher; se non riesce lo si dice. */
+    /**
+     * 1.0.3 (punto 4, ALLEGATO 1): riquadro «Modalità officina (tutte le app MG4)», uguale in tutte le app MG4. Spenta:
+     * spiegazione, 1 / 3 / 7 giorni affiancati e «Attiva» con la conferma; attiva: «Attiva fino al … alle …» e «Termina».
+     * Se la chiave non si può scrivere: solo lo stato e «Apri MG4 Store», mai un errore in rosso.
+     */
+    private LinearLayout officinaCard(Context c, Context app, boolean officina) {
+        LinearLayout oc0 = card(c);
+        LinearLayout oc = Ui.row(c);
+        boolean canWrite = com.mg4.launcher.svc.OfficinaComune.canWrite(app);
+        String sub;
+        if (officina) {
+            long u = com.mg4.launcher.svc.OfficinaComune.until(app);
+            java.util.Date d = new java.util.Date(u);
+            sub = L.f(R.string.officina_common_until, new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US).format(d),
+                    new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(d));
+            if (canWrite) {
+                oc.addView(button(c, L.s(R.string.btn_terminate), v -> {
+                    com.mg4.launcher.svc.HomeMode.end(app, "Termina dal launcher");
+                    reshow();
+                }));
+            }
+        } else {
+            sub = L.s(R.string.officina_common_sub);
+            if (canWrite) {
+                int[] days = {1, 3, 7};
+                int[] names = {R.string.days_1, R.string.days_3, R.string.days_7};
+                for (int i = 0; i < 3; i++) {
+                    final int d = days[i];
+                    TextView ch = choice(c, L.s(names[i]), officinaDays == d, v -> {
+                        officinaDays = d;
+                        reshow();
+                    });
+                    if (officinaDays != d) ch.setBackground(Ui.pressable(c, t.panel, 16 * Ui.K, t));
+                    oc.addView(ch, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), 0, 0, dp(10), 0));
+                }
+                TextView act = button(c, L.s(R.string.btn_activate), v -> Confirm.show(this, t, L.s(R.string.officina_common_confirm_title),
+                        L.s(R.string.officina_common_confirm_msg), L.s(R.string.btn_cancel), L.s(R.string.btn_activate), () -> {
+                            com.mg4.launcher.svc.HomeMode.startOfficina(app, officinaDays);
+                            reshow();
+                        }));
+                act.setTextColor(t.panel);
+                act.setBackground(Ui.pressable(c, t.text, 16 * Ui.K, t));
+                oc.addView(act, Ui.margins(new LinearLayout.LayoutParams(-2, tp(60)), dp(6), 0, 0, 0));
+            }
+        }
+        if (!canWrite) {
+            oc.addView(button(c, L.s(R.string.officina_open_store), v -> {
+                try {
+                    android.content.Intent i = app.getPackageManager().getLaunchIntentForPackage("com.mg4.store");
+                    if (i != null) app.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Throwable ignored) {
+                }
+            }));
+        }
+        oc0.addView(rowBelow(c, L.s(R.string.officina_common_title), sub, oc, false));
+        return oc0;
+    }
+
     private void askUninstall() {
         Confirm.show(this, t, L.s(R.string.uninstall_title), L.s(R.string.uninstall_confirm),
                 L.s(R.string.btn_cancel), L.s(R.string.btn_uninstall),

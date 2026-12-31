@@ -150,7 +150,10 @@ public final class Festive {
         String txt = "data " + d + " · paese " + (cc.isEmpty() ? "vuoto" : cc) + " · scelta " + p.holidayTheme() + " · previsto "
                 + KEY_OR(want) + " · attivo " + KEY_OR(on) + (previewing() ? " (prova)" : "") + " · home " + KEY_OR(shown)
                 + " · animazione " + (on != NONE && p.holidaySnow() ? "sì" : "no");
-        boolean ok = (previewing() || want == on) && (!HomeView.homeBuilt() || shown == on || previewing());
+        // 1.0.3 (aggiunta finale, punto 1): prova, giri saltati per misure non valide, errori del disegno
+        txt += " · prova " + (previewing() ? "sì" : "no") + " · giri saltati per misure non valide " + FestiveSafe.skipped()
+                + " · errori " + FestiveSafe.errors() + (FestiveSafe.disabled() ? " (decorazioni spente fino al prossimo avvio: " + FestiveSafe.lastError() + ")" : "");
+        boolean ok = (previewing() || want == on) && (!HomeView.homeBuilt() || shown == on || previewing()) && FestiveSafe.errors() == 0;
         return new Object[]{ok, txt};
     }
 
@@ -633,6 +636,10 @@ public final class Festive {
                     case HALLOWEEN: {
                         int hc = col;
                         float hr = 4.2f * d * (day ? 2.2f : 3f);
+                        if (!FestiveSafe.okRadius(hr) || !FestiveSafe.finite(x, y)) {   // 1.0.3: mai un raggio 0 o NaN
+                            FestiveSafe.skip();
+                            break;
+                        }
                         halo.setShader(new RadialGradient(x, y + 6 * d, hr, ((day ? 0x33 : 0x55) << 24) | (hc & 0xFFFFFF), hc & 0xFFFFFF, Shader.TileMode.CLAMP));
                         cv.drawCircle(x, y + 6 * d, hr, halo);
                         bulb.setColor(hc);
@@ -662,6 +669,10 @@ public final class Festive {
     private static void bulbAt(Canvas cv, float x, float y, float d, boolean day, int col) {
         float br = 4.2f * d, hr = br * (day ? 2.4f : 3.2f);
         int ha = day ? 0x40 : 0x66;
+        if (!FestiveSafe.okRadius(hr) || !FestiveSafe.finite(x, y)) {   // 1.0.3: mai un raggio 0 o NaN
+            FestiveSafe.skip();
+            return;
+        }
         halo.setShader(new RadialGradient(x, y, hr, (ha << 24) | (col & 0xFFFFFF), col & 0xFFFFFF, Shader.TileMode.CLAMP));
         cv.drawCircle(x, y, hr, halo);
         bulb.setColor(day ? 0xFF8A9099 : 0xFF6B7078);
@@ -973,12 +984,18 @@ public final class Festive {
         }
 
         void draw(Canvas cv, float d, float rad, boolean day, Rect[] skip) {
+            // 1.0.3 (aggiunta finale, punto 1): raggio o densità non validi (0, negativi, NaN) = questo giro non si disegna.
+            // Nella SWI68 2.0.2 il raggio 0 nel RadialGradient ha chiuso il launcher
+            if (!FestiveSafe.okRadius(rad) || !FestiveSafe.okRadius(d)) {
+                FestiveSafe.skip();
+                return;
+            }
             long t0 = System.nanoTime();
             for (int i = 0; i < n; i++) {
                 if (until[i] < 0 || (ax[i] == 0 && ay[i] == 0)) continue;
                 float x = ax[i] + (float) Math.cos(ph[i]) * rad * 0.45f, y = ay[i] + (float) Math.sin(ph[i] * 1.3f) * rad * 0.25f;
                 if (inside(skip, x, y, rad)) continue;   // mai sopra la telecamera o l'app nel riquadro
-                if (i < 2) {   // leggero alone viola
+                if (i < 2 && FestiveSafe.finite(x, y)) {   // leggero alone viola
                     glow.setShader(new RadialGradient(x, y, rad * 2.2f, ((day ? 0x14 : 0x26) << 24) | (VIOLET & 0xFFFFFF), VIOLET & 0xFFFFFF, Shader.TileMode.CLAMP));
                     cv.drawCircle(x, y, rad * 2.2f, glow);
                 }
@@ -1056,6 +1073,10 @@ public final class Festive {
         }
 
         void draw(Canvas cv, float d, float rad, long now, Rect[] skip) {
+            if (!FestiveSafe.okRadius(rad) || !FestiveSafe.okRadius(d)) {   // 1.0.3: come i pipistrelli
+                FestiveSafe.skip();
+                return;
+            }
             long t0 = System.nanoTime();
             p.setStrokeWidth(Math.max(1, 1.6f * d));
             for (int i = 0; i < n; i++) {

@@ -209,9 +209,34 @@ public final class Diag {
      * 0.5.4 (porting della SWI68 1.2.3): per tempo, da 10 minuti prima dell'avvio di Android, al massimo 150 kB (inizio
      * e fine), non più le ultime 300 righe: dopo un riavvio con tanti crash il primo, quello che conta, restava fuori.
      */
-    private static String crashes() {
+    private static String crashes(Context c) {
         String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
-        return t.isEmpty() ? "nessuno\n" : t;
+        if (t.isEmpty()) {
+            put("verifica.crashRecenti", "✓ nessun arresto");
+            return "nessuno\n";
+        }
+        // 1.0.3 (aggiunta, come la SWI68 2.0.3): arresti di prima dell'ultimo aggiornamento in fondo, contati
+        long upd = 0;
+        String ver = "?";
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            upd = pi.lastUpdateTime;
+            ver = pi.versionName;
+        } catch (Throwable ignored) {
+        }
+        List<String> tx = new ArrayList<>();
+        List<Long> at = new ArrayList<>();
+        long last = 0;
+        for (String l : t.split("\n")) {
+            long a = CrashLog.parse(l);
+            if (a == 0) a = last;
+            else last = a;
+            tx.add(l);
+            at.add(a);
+        }
+        List<CrashSplit.Block> bs = CrashSplit.blocks(tx, at);
+        put("verifica.crashRecenti", CrashSplit.verify(bs, upd, ver));
+        return CrashSplit.format(bs, upd, ver);
     }
 
     /**
@@ -275,7 +300,7 @@ public final class Diag {
                 .append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(" · ").append(Build.DISPLAY).append("\n\n");
         sb.append("===== VALORI ATTUALI =====\n").append(dump()).append('\n');
         sb.append("===== EVENTI RECENTI =====\n").append(events()).append('\n');
-        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes()).append('\n');
+        sb.append("===== CRASH RECENTI (tutte le app) =====\n").append(crashes(c)).append('\n');
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());

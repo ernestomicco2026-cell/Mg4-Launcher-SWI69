@@ -481,6 +481,19 @@ public final class CarProps {
         return false;
     }
 
+    /** 1.0.3 (studio.fineViaggio): booleano su un'area esatta: 1 vero, 0 falso, -1 non leggibile. Nessun errore nel log. */
+    public int getBoolAreaQuiet(int prop, int area) {
+        if (unsupported.contains(prop) || denied.contains(prop)) return -1;
+        try {
+            Object p = pm();
+            if (p == null) return -1;
+            Method m = p.getClass().getMethod("getBooleanProperty", int.class, int.class);
+            return (Boolean) m.invoke(p, prop, area) ? 1 : 0;
+        } catch (Throwable e) {
+            return -1;
+        }
+    }
+
     /** Intero su un'area esatta, senza rumore nei log (Integer.MIN_VALUE se non leggibile). */
     public int getIntAreaQuiet(int prop, int area) {
         if (unsupported.contains(prop) || denied.contains(prop)) return Integer.MIN_VALUE;

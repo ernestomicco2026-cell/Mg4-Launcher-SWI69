@@ -11,8 +11,8 @@ import java.util.Map;
  *   <li>nome esatto normalizzato (minuscole, solo lettere e cifre), anche con o senza «radio» davanti
  *   («Radio Comercial» = radiocomercial = comercial);</li>
  *   <li>alias del pacchetto (alias.txt, scritto a mano: sigla RDS o nome trasmesso = file);</li>
- *   <li>inizio del nome: un file di almeno 7 caratteri con cui il nome comincia («RTL 102.5 Traffic» → rtl1025),
- *   mai tagliando un numero («radio10» non vale per «radio101»). Solo nei paesi scelti.</li>
+ *   <li>inizio del nome: un file di almeno 4 caratteri con cui il nome comincia («RTL 102.5 Traffic» → rtl1025), su
+ *   un confine di parola, un solo candidato, mai una parola generica («radio», «fm», «die»…). Solo nei paesi scelti.</li>
  * </ol>
  * Con la sola frequenza («FM 92.60») non c'è niente da abbinare: la stazione resta senza logo.
  */
@@ -56,9 +56,35 @@ public final class LogoMatch {
         for (String k : keys) {
             if (k.length() < MIN_PREFIX || k.length() >= norm.length() || !norm.startsWith(k)) continue;
             if (!ends.contains(k.length())) continue;   // deve finire dove finisce una parola del nome
+            if (generic(k)) continue;   // 1.0.3 (punto 2): «radio», «fm», «die»… da soli non riconoscono una stazione
             if (!out.contains(k)) out.add(k);
         }
         return out;
+    }
+
+    /**
+     * 1.0.3 (punto 2, regola comune, SWI68 #81): parole generiche che per l'inizio del nome non contano mai, da sole o
+     * attaccate fra loro («radiofm»). Prima «RADIO UNERHÖRT» e «Radio TEDDY» prendevano il logo «radio».
+     */
+    static final String[] GENERIC = {"radio", "radios", "fm", "am", "dab", "dabplus", "das", "die", "der", "den", "the", "la", "le",
+            "il", "lo", "el", "de", "het", "rete", "network", "hits", "hit", "music", "musica", "musik", "musique", "station", "sender",
+            "web", "online", "plus", "live", "news", "info"};
+
+    public static boolean generic(String key) {
+        if (key == null || key.isEmpty()) return true;
+        boolean[] ok = new boolean[key.length() + 1];
+        ok[0] = true;
+        for (int i = 0; i < key.length(); i++) {
+            if (!ok[i]) continue;
+            for (String g : GENERIC) if (key.startsWith(g, i)) ok[i + g.length()] = true;
+        }
+        return ok[key.length()];
+    }
+
+    /** 1.0.3 (punto 2): nome DAB senza i segni davanti («#RTL 102.5» → «RTL 102.5»), prima di ogni abbinamento. */
+    public static String stripDab(String raw) {
+        if (raw == null) return "";
+        return raw.replaceAll("\\s+", " ").trim().replaceFirst("^[#*+~•·.\\-_\\s]+", "").trim();
     }
 
     /** Lunghezze (nel nome normalizzato) alle quali finisce una parola del nome trasmesso. */
