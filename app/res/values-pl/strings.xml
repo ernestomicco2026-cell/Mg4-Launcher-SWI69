@@ -500,10 +500,10 @@
     <string name="chk_lights" formatted="false">Światła</string>
     <string name="chk_charge_anim" formatted="false">Animacja ładowania</string>
     <string name="check_lights_on">Włącz światła pozycyjne (%s s)</string>
-    <string name="news_v104_1" formatted="false">Motyw dzień/noc ustala teraz launcher i stosuje go w całym systemie (Klimatyzacja, aplikacje MG, panel)</string>
-    <string name="news_v104_2" formatted="false">Nowy ekran: Mapa/Media na dole, FM/DAB pod Radiem, większe przyciski źródeł</string>
-    <string name="news_v104_3" formatted="false">Animacja ładowania po podłączeniu kabla i MG4 Store w launcherze</string>
-    <string name="news_v104_4" formatted="false">Wybór źródeł dźwięku i aplikacji nawigacji; światła odczytywane z auta; radio pewniejsze przy starcie</string>
+    <string name="news_v104_1" formatted="false">Włączone reflektory znów widać na rysunku auta, gdy opcja «Światła i opony» jest włączona.</string>
+    <string name="news_v104_2" formatted="false">Temperatura opon, jeśli jest włączona, aktualizuje się także w czasie jazdy.</string>
+    <string name="news_v104_3" formatted="false">Wykres zużycia nie urywa się już przy małej prędkości.</string>
+    <string name="news_v104_4" formatted="false">Muzyka z USB: okładki utworów, gdy auto je podaje, i poprawione tureckie tytuły.</string>
     <string name="news_v104_5" formatted="false">Bezpieczniejsze odinstalowanie: oryginalny ekran główny MG zawsze wraca, nawet gdy launcher zostanie usunięty z menu Aplikacje</string>
     <string name="news_v104_6" formatted="false">Ustawienia: po zmianie opcji strona zostaje w tym samym miejscu · Aplikacje: przytrzymaj zainstalowaną przez siebie aplikację, aby ją odinstalować</string>
     <string name="anim_preparing" formatted="false">Przygotowuję animację ładowania: tylko za pierwszym razem, 2–3 minuty. Uruchomi się sama, gdy będzie gotowa.</string>

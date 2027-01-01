@@ -807,6 +807,7 @@ public final class HomeView extends LinearLayout {
         // 0.6.5 (issue #10): luci e gomme sulla figura (spenta di serie); il servizio auto legge solo se accesa
         figure = prefs.carFigure();
         com.mg4.launcher.svc.VehicleClient.figureWanted = figure;
+        com.mg4.launcher.svc.VehicleClient.tyreTempWanted = prefs.tyreTemp();   // 1.0.4 (punto 5): spenta = nessuna lettura
         p.addView(tpmsRow, Ui.margins(new LayoutParams(-1, -2), 0, 0, 0, dp(10)));
 
         // pulsanti di ricarica (opzione): limite, corrente AC, avvia/ferma; spenti = più spazio all'auto
@@ -1380,8 +1381,8 @@ public final class HomeView extends LinearLayout {
         showTpms(s.tireBar, s.tyreUnitCluster);
         // 1.0.2 (punto 3a, SWI68 #78): luci, frecce e gomme sulla figura SOLO con l'interruttore acceso (FigureRule).
         // Prima i fari del disegno 0.4.2 restavano anche a interruttore spento.
-        boolean known = s.lowBeam >= 0 || s.sideLight >= 0;
-        int beamRead = !known && s.highBeam < 0 ? -1 : s.highBeam == 1 ? 3 : s.lowBeam == 1 || s.lightSwitch == 1 ? 2 : s.sideLight == 3 ? 1 : 0;
+        // 1.0.4 (punto 6, SWI68 #92): posizione 3 = fari accesi (livello 2), vedi FigureRule.level
+        int beamRead = FigureRule.level(s.highBeam, s.lowBeam, s.lightSwitch, s.sideLight);
         FigureRule.Draw fd = FigureRule.draw(figure, beamRead, s.lever, prefs.tyreTemp());
         car.setLights(false);
         car.setFigure(fd.beam, fd.lever);
@@ -1390,7 +1391,7 @@ public final class HomeView extends LinearLayout {
             setTyreTemp(tpmsFront, Float.NaN, Float.NaN);
             setTyreTemp(tpmsRear, Float.NaN, Float.NaN);
         }
-        logLights(fd);
+        logLights(fd, beamRead, s);
         // 0.4.4 (dalla SWI68 1.0.4): animazione di ricarica sull'auto disegnata
         lastOutside = outOk ? s.outsideTemp : Float.NaN;   // 0.6.0 (SWI68 1.3.0): meteo
         updateWeather();
@@ -1429,8 +1430,11 @@ public final class HomeView extends LinearLayout {
     private static String lastLightsLog = "";
 
     /** 1.0.2 (punto 3c): verifica.luci quando cambia (stato dell'interruttore e cosa si disegna). */
-    private void logLights(FigureRule.Draw fd) {
-        String line = (figure == (fd.beam >= 0) ? "✓ " : "✗ ") + fd.describe(figure);
+    private void logLights(FigureRule.Draw fd, int beamRead, VehicleClient.State s) {
+        // 1.0.4 (punto 6): anche i valori letti (posizione, anabbaglianti, abbaglianti, leva) e il livello disegnato
+        String line = (FigureRule.ok(figure, beamRead, fd) ? "✓ " : "✗ fari accesi ma non disegnati · ") + fd.describe(figure)
+                + " · letti: posizione " + s.sideLight + ", anabbaglianti " + s.lowBeam + ", abbaglianti " + s.highBeam
+                + ", leva luci " + s.lightSwitch + " · livello disegnato " + fd.beam;
         if (line.equals(lastLightsLog)) return;
         lastLightsLog = line;
         com.mg4.launcher.svc.Diag.put("verifica.luci", line);
@@ -2817,15 +2821,18 @@ public final class HomeView extends LinearLayout {
         row.setPadding(dp(10), 0, dp(12), 0);
         row.setBackground(current ? Ui.round(t.chip, dp(14)) : Ui.pressable(c, 0, 14, t));
         row.setClickable(true);
-        row.setContentDescription(tr.title);
+        // 1.0.4 (punto 3): si corregge solo quello che si mostra; il brano si avvia col suo id (mai dal titolo)
+        String lang = L.locale().getLanguage();
+        String shownT = com.mg4.launcher.svc.TitleFix.shown(tr.title, lang, true), shownA = com.mg4.launcher.svc.TitleFix.shown(tr.artist, lang, true);
+        row.setContentDescription(shownT);
         row.setOnClickListener(v -> media.playUsbTrack(tr.id));
         TextView num = Ui.text(c, String.valueOf(index + 1), ts(15), current ? t.text : t.sub, Ui.MEDIUM);
         num.setGravity(Gravity.CENTER);
         num.setBackground(Ui.round(current ? t.overlay : t.chip, dp(10)));
         row.addView(num, new LayoutParams(tp(48), tp(48)));
         LinearLayout tx = Ui.column(c);
-        tx.addView(Ui.oneLine(Ui.text(c, tr.title, ts(20), t.text, current ? Ui.MEDIUM : Ui.REGULAR)));
-        if (!tr.artist.isEmpty()) tx.addView(Ui.oneLine(Ui.text(c, tr.artist, ts(15.5f), t.sub, Ui.REGULAR)));
+        tx.addView(Ui.oneLine(Ui.text(c, shownT, ts(20), t.text, current ? Ui.MEDIUM : Ui.REGULAR)));
+        if (!tr.artist.isEmpty()) tx.addView(Ui.oneLine(Ui.text(c, shownA, ts(15.5f), t.sub, Ui.REGULAR)));
         row.addView(tx, Ui.margins(Ui.lpWeight(0, -2, 1), dp(12), 0, 0, 0));
         if (current) row.addView(Ui.icon(c, R.drawable.ic_wave, t.text, 20), new LayoutParams(tp(22), tp(22)));
         return row;
@@ -3090,6 +3097,20 @@ public final class HomeView extends LinearLayout {
 
     private boolean radioNameGiveUpPosted;
 
+    /** 1.0.4 (punto 3): testo da mostrare per la musica USB (titoli turchi), l'originale resta per il resto. */
+    private String tt(MediaClient.State m, String txt) {
+        return com.mg4.launcher.svc.TitleFix.shown(txt, L.locale().getLanguage(), usbSource(m.source));
+    }
+
+    private static boolean usbSource(int src) {
+        return src == MediaClient.SRC_USB || src == MediaClient.SRC_USB2;
+    }
+
+    private void titoliUsbCheck(MediaClient.State m) {
+        String line = com.mg4.launcher.svc.TitleFix.verifyLine(L.locale().getLanguage(), usbSource(m.source));
+        if (line != null) com.mg4.launcher.svc.Diag.put("verifica.titoliUsb", line);
+    }
+
     /** Contenuto della striscia: come il pannello Media (radio: logo e banda · frequenza; altro: copertina e artista). */
     private void updateStrip(MediaClient.State m) {
         if (m == null || aaStrip == null && tileStrip == null) return;
@@ -3100,9 +3121,9 @@ public final class HomeView extends LinearLayout {
             String band = dab ? "DAB+" : m.radioBand == MediaClient.BAND_AM ? "AM" : "FM";
             sub = dab ? band + (m.radioUnit.isEmpty() ? "" : " · " + m.radioUnit) : band + (m.radioFreq.isEmpty() ? "" : " · " + m.radioFreq + " " + m.radioUnit);
         } else {
-            sub = m.subtitle.isEmpty() ? sourceLabel(m.source) : m.subtitle;
+            sub = m.subtitle.isEmpty() ? sourceLabel(m.source) : tt(m, m.subtitle);
         }
-        String title = m.title.isEmpty() ? sourceLabel(m.source) : m.title;
+        String title = m.title.isEmpty() ? sourceLabel(m.source) : tt(m, m.title);
         android.graphics.Bitmap img = radio ? m.logo : m.art;
         for (MediaStrip s : new MediaStrip[]{aaStrip, tileStrip}) if (s != null) s.set(title, sub, img, sourceIcon(m.source), m.playing);
     }
@@ -3227,7 +3248,9 @@ public final class HomeView extends LinearLayout {
      */
     private void radioShownUpdate() {
         // 1.0.3 (correzione, punto 1): lettura della potenza del grafico ferma quando davanti c'è un'altra app
-        com.mg4.launcher.svc.ConsumptionLog.setVisible(isAttachedToWindow() && getWindowVisibility() == VISIBLE && hasWindowFocus());
+        boolean shown = isAttachedToWindow() && getWindowVisibility() == VISIBLE && hasWindowFocus();
+        com.mg4.launcher.svc.ConsumptionLog.setVisible(shown);
+        com.mg4.launcher.svc.VehicleClient.homeShown = shown;   // 1.0.4 (punto 5): temperature gomme in marcia solo con la home davanti
         boolean radio = media != null && media.last().source == MediaClient.SRC_RADIO;
         com.mg4.launcher.svc.RadioLink.setRadioShown(radio && isAttachedToWindow() && getWindowVisibility() == VISIBLE && hasWindowFocus());
     }
@@ -3251,13 +3274,15 @@ public final class HomeView extends LinearLayout {
         // 1.4.1 (punto 7): studio in sola lettura del quadro, una volta per avvio con il telefono collegato
         if (m.deviceType == MediaClient.DEV_AAUTO || m.deviceType == MediaClient.DEV_CARPLAY) com.mg4.launcher.svc.ClusterStudy.maybeRun(getContext());
         showSources(m);
-        if (!m.title.contentEquals(mTitle.getText())) {
+        titoliUsbCheck(m);   // 1.0.4 (punto 3)
+        String shownTitle = tt(m, m.title);
+        if (!shownTitle.contentEquals(mTitle.getText())) {
             // titolo nuovo: si riparte dalla misura grande (2 righe), poi si stringe solo se i comandi non ci stanno
             mTitle.setMaxLines(2);
             mTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 48 * Math.min(Ui.K, 1.15f));
-            mTitle.setText(m.title);
+            mTitle.setText(shownTitle);
         }
-        mSub.setText(m.subtitle);
+        mSub.setText(tt(m, m.subtitle));
         // 1.0.2 (issue SWI69 #20): con la radio la seconda riga (nome o testo RDS, come nella barra in basso) resta sempre
         // visibile: prima con i comandi grandi o la barra grande spariva e, se l'auto manda come titolo solo la frequenza
         // («FM 99.20»), il nome della stazione si vedeva solo in basso. Con poco spazio la riga è più piccola; i comandi
@@ -3343,8 +3368,8 @@ public final class HomeView extends LinearLayout {
         playIcon.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
         miniPlayIcon.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
         if (sideMediaTitle != null) {
-            sideMediaTitle.setText(m.title.isEmpty() ? sourceLabel(m.source) : m.title);
-            sideMediaSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + m.subtitle));
+            sideMediaTitle.setText(m.title.isEmpty() ? sourceLabel(m.source) : tt(m, m.title));
+            sideMediaSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + tt(m, m.subtitle)));
             sideMediaPlay.setImageResource(m.playing ? R.drawable.ic_pause : R.drawable.ic_play);
             if (radio && m.logo != null || !radio && m.art != null) {
                 sideMediaArt.clearColorFilter();
@@ -3360,8 +3385,8 @@ public final class HomeView extends LinearLayout {
                 sideMediaArt.setImageResource(sourceIcon(m.source));
             }
         }
-        miniTitle.setText(m.title);
-        miniSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + m.subtitle));
+        miniTitle.setText(tt(m, m.title));
+        miniSub.setText(sourceLabel(m.source) + (m.subtitle.isEmpty() ? "" : " · " + tt(m, m.subtitle)));
         android.graphics.drawable.Drawable mpi;
         if (radio && m.logo != null || !radio && m.art != null) {
             miniArt.clearColorFilter();

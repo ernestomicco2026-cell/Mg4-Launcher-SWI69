@@ -500,10 +500,10 @@
     <string name="chk_lights" formatted="false">Farlar</string>
     <string name="chk_charge_anim" formatted="false">Şarj animasyonu</string>
     <string name="check_lights_on">Park lambalarını yak (%s sn)</string>
-    <string name="news_v104_1" formatted="false">Gündüz/gece temasına artık başlatıcı karar veriyor ve tüm sisteme uyguluyor (Klima, MG uygulamaları, panel)</string>
-    <string name="news_v104_2" formatted="false">Yeni ana ekran: Harita/Medya altta, FM/DAB Radyo altında, daha büyük kaynak düğmeleri</string>
-    <string name="news_v104_3" formatted="false">Kablo takılınca şarj animasyonu ve başlatıcıda MG4 Store</string>
-    <string name="news_v104_4" formatted="false">Seçilebilir ses kaynakları ve navigasyon uygulaması; farlar araçtan okunuyor; açılışta daha güvenilir radyo</string>
+    <string name="news_v104_1" formatted="false">«Işıklar ve lastikler» açıkken yanan farlar araç resminde yeniden görünüyor.</string>
+    <string name="news_v104_2" formatted="false">Lastik sıcaklığı açıksa artık sürüş sırasında da güncelleniyor.</string>
+    <string name="news_v104_3" formatted="false">Tüketim grafiği düşük hızda artık kesilmiyor.</string>
+    <string name="news_v104_4" formatted="false">USB müzik: araç sağladığında parça kapakları ve düzeltilmiş Türkçe başlıklar.</string>
     <string name="news_v104_5" formatted="false">Daha güvenli kaldırma: başlatıcı Uygulamalar menüsünden kaldırılsa bile orijinal MG ana ekranı her zaman geri gelir</string>
     <string name="news_v104_6" formatted="false">Ayarlar: bir seçeneği değiştirince sayfa olduğu yerde kalır · Uygulamalar: yüklediğiniz bir uygulamayı kaldırmak için uzun basın</string>
     <string name="anim_preparing" formatted="false">Şarj animasyonu hazırlanıyor: yalnızca ilk sefer, 2–3 dakika. Hazır olunca kendiliğinden başlar.</string>

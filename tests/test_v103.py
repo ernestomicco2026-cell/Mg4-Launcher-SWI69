@@ -26,5 +26,16 @@ class V103Test(unittest.TestCase):
         self.assertIn("TUTTE OK", out)
 
 
+    def test_v104(self):
+        """1.0.4 correttiva: levetta, grafico, titoli turchi, gomme in marcia, fari, copertine USB."""
+        code, out = run(["com/mg4/launcher/svc/LeverRoute.java", "com/mg4/launcher/svc/ConsumptionMath.java",
+                         "com/mg4/launcher/svc/TitleFix.java", "com/mg4/launcher/svc/TyreTempRule.java",
+                         "com/mg4/launcher/svc/UsbArtRule.java", "com/mg4/launcher/ui/FigureRule.java",
+                         "com/mg4/launcher/svc/V104Check.java"], "com.mg4.launcher.svc.V104Check")
+        print(out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("TUTTE OK", out)
+
+
 if __name__ == "__main__":
     unittest.main()

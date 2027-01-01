@@ -500,10 +500,10 @@
     <string name="chk_lights" formatted="false">Headlights</string>
     <string name="chk_charge_anim" formatted="false">Charging animation</string>
     <string name="check_lights_on">Turn on the side lights (%s s)</string>
-    <string name="news_v104_1" formatted="false">The launcher now decides the day/night theme and applies it to the whole system (Climate, MG apps, panel)</string>
-    <string name="news_v104_2" formatted="false">New home: Map/Media at the bottom, FM/DAB under Radio, bigger source buttons</string>
-    <string name="news_v104_3" formatted="false">Charging animation when you plug in the cable, and MG4 Store included in the launcher</string>
-    <string name="news_v104_4" formatted="false">Choose audio sources and navigation app; headlights read from the car; radio more reliable at start-up</string>
+    <string name="news_v104_1" formatted="false">Headlights that are on show again on the car picture, with the «Lights and tyres» option on.</string>
+    <string name="news_v104_2" formatted="false">Tyre temperature, if turned on, now updates while driving too.</string>
+    <string name="news_v104_3" formatted="false">The consumption chart no longer breaks off at low speed.</string>
+    <string name="news_v104_4" formatted="false">USB music: track covers, when the car provides them, and Turkish titles fixed.</string>
     <string name="news_v104_5" formatted="false">Safer uninstall: the original MG home always comes back, even if the launcher is removed from the Apps menu</string>
     <string name="news_v104_6" formatted="false">Settings: changing an option keeps the page where it was · Apps: long-press an app you installed to uninstall it</string>
     <string name="anim_preparing" formatted="false">Preparing the charging animation: first time only, 2–3 minutes. It starts by itself when ready.</string>

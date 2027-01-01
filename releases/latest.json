@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
-  "apk": "releases/MG4Launcher-SWI69-1.0.3.apk",
-  "size": 3642647,
-  "notes": "Levetta del volante di nuovo funzionante, collegamento con MG4 Radio, grafico dei consumi (scheda, riquadro dell'auto o pannello Media), elenco dei brani della chiavetta USB, barra in basso senza musica doppia, modalità officina comune a tutte le app MG4 e tema giorno/notte condiviso. Corretti i loghi DAB, i tocchi vicini nel menu Clima e un arresto con la prova del tema di Halloween.",
-  "sha256": "218de6c083f177f58cee3dc2f8af0a1dcbf885556484a128c075f29092564105"
+  "version": "1.0.4",
+  "apk": "releases/MG4Launcher-SWI69-1.0.4.apk",
+  "size": 3646743,
+  "notes": "Fari accesi di nuovo visibili sulla figura dell'auto (con «Luci e gomme» attiva), temperatura delle gomme aggiornata anche in marcia, grafico dei consumi senza interruzioni a bassa velocità, copertine della musica USB quando l'auto le fornisce e titoli in turco corretti.",
+  "sha256": "03d48e560550a67cb7ad241356e2ef7d330d058609926de7734e3805f55a9271"
 }

@@ -15,7 +15,8 @@ import android.content.IntentFilter;
  * passano alla sessione USB 2 solo se il sistema non l'ha già fatto, vedi MediaClient.onWheelSkip).
  * <p>
  * 0.4.6 (punto 15): nel Controllo funzioni compaiono anche i codici 297 e 298. Nella home originale EH32 (SwcManager →
- * ModeManager) 297/298 sono volume + / volume − (rotella: CarAudio volumeUp/volumeDown), 299/300 indietro/avanti
+ * ModeManager) 297/298 sono volume + / volume − (rotella: CarAudio volumeUp/volumeDown; dalla 1.0.4 esclusi, non si
+ * imparano più), 299/300 indietro/avanti
  * (skipToPrevious/skipToNext alla sessione media), 301 play/pausa. Le auto possono essere diverse, quindi c'è un passo
  * guidato ("premi AVANTI", "premi INDIETRO") che registra il codice di ciascun tasto: i codici imparati diversi da
  * 87/88 diventano avanti/indietro anche per il launcher. Log tasti.volante.
@@ -61,6 +62,10 @@ public final class WheelKeys {
         EXCLUDED.put(223, "Spegni schermo");     // KEYCODE_SLEEP
         EXCLUDED.put(224, "Accendi schermo");    // KEYCODE_WAKEUP
         EXCLUDED.put(231, "Assistente vocale");  // KEYCODE_VOICE_ASSIST
+        // 1.0.4 (punto 1b, tabella comune dei 4 launcher): rotella del volume dell'avviso SAIC, mai avanti/indietro.
+        // Se erano stati imparati, repair() li cancella al primo avvio dopo lo sblocco (riga tasti.volante.riparati)
+        EXCLUDED.put(LeverRoute.VOL_UP, "Volume + (rotella)");
+        EXCLUDED.put(LeverRoute.VOL_DOWN, "Volume − (rotella)");
     }
 
     /** 0.6.6: nome del tasto escluso (Home, Indietro, …) oppure null se il codice può essere avanti/indietro. */
@@ -112,6 +117,7 @@ public final class WheelKeys {
      * codice non c'è più, quindi una volta).
      */
     private static void repair(android.content.SharedPreferences sp) {
+        // 1.0.4: 297/298 (volume) sono in EXCLUDED: se salvati come avanti/indietro si cancellano qui, gli altri restano
         StringBuilder sb = new StringBuilder();
         android.content.SharedPreferences.Editor e = sp.edit();
         String n = excluded(learnedNext), p = excluded(learnedPrev);
@@ -234,8 +240,8 @@ public final class WheelKeys {
             case 85: return "play/pausa";
             case PREV: return "indietro";
             case NEXT: return "avanti";
-            case 297: return code == learnedNext ? "avanti (imparato)" : code == learnedPrev ? "indietro (imparato)" : "volume + (home EH32)";
-            case 298: return code == learnedNext ? "avanti (imparato)" : code == learnedPrev ? "indietro (imparato)" : "volume − (home EH32)";
+            case 297: return "volume +";   // 1.0.4: mai della levetta, neanche se imparato in passato
+            case 298: return "volume −";
             case EH32_PREV: return "indietro (home EH32)";
             case EH32_NEXT: return "avanti (home EH32)";
             case 301: return "play/pausa (home EH32)";

@@ -500,10 +500,10 @@
     <string name="chk_lights" formatted="false">Phares</string>
     <string name="chk_charge_anim" formatted="false">Animation de recharge</string>
     <string name="check_lights_on">Allume les feux de position (%s s)</string>
-    <string name="news_v104_1" formatted="false">Le launcher décide maintenant le thème jour/nuit et l\'applique à tout le système (Clim, applis MG, volet)</string>
-    <string name="news_v104_2" formatted="false">Nouvel accueil : Carte/Médias en bas, FM/DAB sous Radio, boutons de source plus grands</string>
-    <string name="news_v104_3" formatted="false">Animation de recharge au branchement du câble, et MG4 Store inclus dans le launcher</string>
-    <string name="news_v104_4" formatted="false">Sources audio et appli de navigation au choix ; phares lus depuis la voiture ; radio plus fiable au démarrage</string>
+    <string name="news_v104_1" formatted="false">Les phares allumés se voient de nouveau sur le dessin de la voiture, avec l’option «Feux et pneus» activée.</string>
+    <string name="news_v104_2" formatted="false">La température des pneus, si elle est activée, se met aussi à jour en roulant.</string>
+    <string name="news_v104_3" formatted="false">Le graphique de consommation ne s’interrompt plus à basse vitesse.</string>
+    <string name="news_v104_4" formatted="false">Musique USB : pochettes des morceaux, quand la voiture les fournit, et titres en turc corrigés.</string>
     <string name="news_v104_5" formatted="false">Désinstallation plus sûre : l\'accueil MG d\'origine revient toujours, même si le launcher est supprimé depuis le menu Applis</string>
     <string name="news_v104_6" formatted="false">Réglages : en changeant une option, la page reste où elle était · Applis : appui long sur une appli que vous avez installée pour la désinstaller</string>
     <string name="anim_preparing" formatted="false">Préparation de l\'animation de recharge : la première fois seulement, 2 à 3 minutes. Elle démarre seule dès qu\'elle est prête.</string>

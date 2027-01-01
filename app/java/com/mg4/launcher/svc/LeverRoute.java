@@ -5,10 +5,11 @@ package com.mg4.launcher.svc;
 /**
  * 1.0.3 (punto 1, regola comune dei 4 launcher): chi esegue i tasti della levetta destra del volante.
  *
- * <p>Sulla SWI69 R45 la levetta arriva al launcher come avviso SAIC (com.saic.keyevent.hardkey.report): 300 avanti,
- * 299 indietro, 301 pressione; alcune auto mandano anche i tasti di Android 87/88 e 85/79/126/127. 297/298 qui sono il
- * volume (lo fa l'auto: nei log dopo un 297 compare la finestra del volume), quindi non sono mai della levetta: è la sola
- * differenza di firmware rispetto alla SWI132, dove 297/298 sono avanti/indietro.</p>
+ * <p>Tabella comune dei 4 launcher (1.0.4, issue SWI132 #6). Avviso SAIC (com.saic.keyevent.hardkey.report) e codice
+ * KEY_CODE della SystemUI: 297 / 1 = volume +, 298 / 2 = volume − (rotella: mai della levetta), 299 / 4 = indietro,
+ * 300 / 5 = avanti, 301 / 3 = pressione. Alcune auto mandano anche i tasti di Android 87/88 e 85/79/126/127. Sulla SWI69
+ * la tabella era già giusta dalla 1.0.3 (WheelKeys, home EH32 SwcManager); dalla 1.0.4 297 e 298 non si possono
+ * neanche più imparare come avanti/indietro (WheelKeys.EXCLUDED).</p>
  *
  * <p>Regola: si ricorda sorgente e stato, si aspetta fino a {@link #WAIT_MS}; se nel frattempo l'auto ha cambiato
  * stazione/brano o stato da sola il launcher non fa niente, altrimenti esegue il comando sulla sorgente in onda. Mai in
@@ -29,9 +30,19 @@ public final class LeverRoute {
 
     public static final int T_CALL = 1, T_REVERSE = 2, T_PROJECTION = 3, T_RADIO = 4, T_MG4RADIO = 5, T_SESSION = 6, T_NOTHING = 7;
 
-    /** Tasto della levetta per questo codice (codici imparati nel Controllo funzioni compresi). 297/298 = volume. */
+    /** Codici dell'avviso SAIC della rotella del volume. */
+    public static final int VOL_UP = 297, VOL_DOWN = 298;
+    /** Codici in uso per la levetta (per verifica.levetta). */
+    public static final String CODES = "avanti 300, indietro 299, pressione 301";
+
+    /** 297 / 298: rotella del volume, mai della levetta. */
+    public static boolean isVolume(int code) {
+        return code == VOL_UP || code == VOL_DOWN;
+    }
+
+    /** Tasto della levetta per questo codice (codici imparati nel Controllo funzioni compresi). 297/298 = volume, sempre NONE. */
     public static int kind(int code, int learnedNext, int learnedPrev) {
-        if (code <= 0) return NONE;
+        if (code <= 0 || isVolume(code)) return NONE;   // 1.0.4: anche se imparati in passato
         if (code == learnedNext) return NEXT;
         if (code == learnedPrev) return PREV;
         switch (code) {

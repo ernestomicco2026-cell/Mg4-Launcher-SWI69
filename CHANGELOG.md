@@ -4,6 +4,22 @@
 
 ## Italiano
 
+#### 1.0.3
+Novità
+- Levetta destra del volante di nuovo funzionante: se l'auto non esegue il tasto entro mezzo secondo, avanti, indietro e play/pausa li esegue il launcher sulla sorgente in onda (radio, USB anche «USB 2», Bluetooth, app); mai durante una chiamata, in retromarcia o con Android Auto / CarPlay. La pressione lunga fa un solo salto
+- Collegamento con MG4 Radio: se è installata, home e app mostrano la stessa stazione, lo stesso nome, gli stessi loghi e le stesse preferite, e i comandi della home vanno a MG4 Radio; senza MG4 Radio il launcher fa da solo come prima
+- Grafico dei consumi (idea e codice di rocchellid), in Impostazioni → Home: scheda «Consumi», nel riquadro dell'auto o nel pannello Media, a scelta (spento di serie). Scala fissa da −10 a 30 kWh/100 km, il recupero in frenata sotto lo zero in verde, riparte da zero a ogni accensione; la potenza si legge solo col grafico acceso e con la home davanti
+- Con la chiavetta USB, a destra l'elenco dei brani (titolo e artista o nome del file), con il brano in onda evidenziato: un tocco lo fa suonare
+- Barra in basso: nuova voce «Musica nella barra in basso: Sempre / Solo se non è già nella home» (di serie Sempre). Con la seconda, i tasti del clima si distribuiscono su tutta la barra
+- Modalità officina comune a tutte le app MG4, in Impostazioni → Sistema: si accende e si spegne da qualsiasi app MG4 o dallo Store e vale per tutte. L'officina del launcher di prima, se era attiva, passa in quella comune
+- Il tema giorno/notte deciso dal launcher vale anche per le altre app MG4 (chiave comune «mg4_tema»)
+
+Correzioni
+- Loghi: «Aggiorna» svuota anche i loghi trasmessi in DAB salvati nella cartella comune; un logo DAB si salva solo se arriva uguale due volte per la stessa stazione; parole come «radio», «fm», «die» non bastano più per prendere un logo («Radio TEDDY» non prende il logo «radio»); il «#» davanti ai nomi DAB non impedisce più l'abbinamento
+- Controllo funzioni: nome della stazione e misure dei tasti non segnano più ✗ appena accesa l'auto (si controllano quando la radio suona e l'orologio è giusto, altrimenti «non controllato»)
+- Menu Clima e barra: un tocco su volante o sedili riscaldati arrivato subito dopo un tocco su un altro di questi tasti non viene più eseguito per sbaglio
+- Corretto un arresto del launcher con la prova del tema di Halloween.
+
 #### 1.0.2
 Novità
 - Menu Guida e profili: due tasti nuovi, Abbaglianti automatici e Riconoscimento cartelli, che si possono usare anche in marcia come nell'app originale
@@ -759,6 +775,22 @@ il pannello Mappa mostra le indicazioni del telefono e apre CarPlay / Android Au
 </details>
 
 ## English
+
+#### 1.0.3
+New
+- Right steering-wheel stalk working again: if the car does not run the key within half a second, the launcher runs next, previous and play/pause on the playing source (radio, USB including «USB 2», Bluetooth, apps); never during a call, in reverse or with Android Auto / CarPlay. A long press makes a single jump
+- Link with MG4 Radio: when it is installed, home and app show the same station, name, logos and favourites, and the home controls go to MG4 Radio; without MG4 Radio the launcher works on its own as before
+- Consumption chart (idea and code by rocchellid), in Settings → Home: «Consumption» tab, in the car panel or in the Media panel, your choice (off by default). Fixed scale from −10 to 30 kWh/100 km, regeneration while braking below zero in green, it restarts from zero at every switch-on; power is read only with the chart on and the home in front
+- With a USB stick, the list of tracks on the right (title and artist or file name), with the playing track highlighted: a tap plays it
+- Bottom bar: new option «Music in the bottom bar: Always / Only if not already on the home» (Always by default). With the second one the climate buttons spread over the whole bar
+- Workshop mode shared by all MG4 apps, in Settings → System: any MG4 app or the Store turns it on and off for all of them. The launcher's old workshop mode, if active, moves into the shared one
+- The day/night theme chosen by the launcher also applies to the other MG4 apps (shared key «mg4_tema»)
+
+Fixes
+- Logos: «Update» also clears the DAB logos saved in the shared folder; a DAB logo is saved only if it arrives the same twice for the same station; words like «radio», «fm», «die» are no longer enough to take a logo («Radio TEDDY» no longer gets the «radio» logo); a «#» in front of DAB names no longer blocks the match
+- Function check: station name and button sizes no longer show ✗ right after switch-on (checked once the radio plays and the clock is right, otherwise «not checked»)
+- Climate menu and bar: a tap on the heated steering wheel or seats right after a tap on another of these buttons is no longer run by mistake
+- Fixed a launcher crash when previewing the Halloween theme.
 
 #### 1.0.2
 New

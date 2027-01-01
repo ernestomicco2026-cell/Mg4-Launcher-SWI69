@@ -500,10 +500,10 @@
     <string name="chk_lights" formatted="false">Faros</string>
     <string name="chk_charge_anim" formatted="false">Animación de carga</string>
     <string name="check_lights_on">Enciende las luces de posición (%s s)</string>
-    <string name="news_v104_1" formatted="false">El launcher decide ahora el tema día/noche y lo aplica a todo el sistema (Clima, apps MG, panel)</string>
-    <string name="news_v104_2" formatted="false">Nueva pantalla: Mapa/Multimedia abajo, FM/DAB bajo Radio, botones de fuente más grandes</string>
-    <string name="news_v104_3" formatted="false">Animación de carga al conectar el cable, y MG4 Store incluido en el launcher</string>
-    <string name="news_v104_4" formatted="false">Fuentes de audio y app de navegación a elegir; faros leídos del coche; radio más fiable al arrancar</string>
+    <string name="news_v104_1" formatted="false">Los faros encendidos vuelven a verse en la figura del coche, con la opción «Luces y neumáticos» activada.</string>
+    <string name="news_v104_2" formatted="false">La temperatura de los neumáticos, si está activada, se actualiza también en marcha.</string>
+    <string name="news_v104_3" formatted="false">El gráfico de consumo ya no se interrumpe a baja velocidad.</string>
+    <string name="news_v104_4" formatted="false">Música USB: carátulas de las canciones, cuando el coche las proporciona, y títulos en turco corregidos.</string>
     <string name="news_v104_5" formatted="false">Desinstalación más segura: la pantalla de inicio MG original siempre vuelve, aunque el launcher se quite desde el menú Apps</string>
     <string name="news_v104_6" formatted="false">Ajustes: al cambiar una opción la página se queda donde estaba · Apps: mantén pulsada una app que instalaste para desinstalarla</string>
     <string name="anim_preparing" formatted="false">Preparando la animación de carga: solo la primera vez, 2–3 minutos. Empieza sola cuando esté lista.</string>

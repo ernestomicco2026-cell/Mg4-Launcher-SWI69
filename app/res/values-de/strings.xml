@@ -500,10 +500,10 @@
     <string name="chk_lights" formatted="false">Scheinwerfer</string>
     <string name="chk_charge_anim" formatted="false">Lade-Animation</string>
     <string name="check_lights_on">Standlicht einschalten (%s s)</string>
-    <string name="news_v104_1" formatted="false">Der Launcher bestimmt jetzt den Tag-/Nachtmodus und wendet ihn auf das ganze System an (Klima, MG-Apps, Leiste)</string>
-    <string name="news_v104_2" formatted="false">Neuer Startbildschirm: Karte/Medien unten, FM/DAB unter Radio, größere Quellentasten</string>
-    <string name="news_v104_3" formatted="false">Lade-Animation beim Einstecken des Kabels und MG4 Store im Launcher enthalten</string>
-    <string name="news_v104_4" formatted="false">Audioquellen und Navigations-App wählbar; Scheinwerfer vom Auto gelesen; Radio zuverlässiger beim Start</string>
+    <string name="news_v104_1" formatted="false">Eingeschaltete Scheinwerfer sind wieder am Autobild zu sehen, wenn «Licht und Reifen» aktiv ist.</string>
+    <string name="news_v104_2" formatted="false">Die Reifentemperatur wird, wenn eingeschaltet, auch während der Fahrt aktualisiert.</string>
+    <string name="news_v104_3" formatted="false">Das Verbrauchsdiagramm bricht bei niedriger Geschwindigkeit nicht mehr ab.</string>
+    <string name="news_v104_4" formatted="false">USB-Musik: Titelcover, wenn das Auto sie liefert, und korrigierte türkische Titel.</string>
     <string name="news_v104_5" formatted="false">Sichereres Deinstallieren: der originale MG-Startbildschirm kommt immer zurück, auch wenn der Launcher über das App-Menü entfernt wird</string>
     <string name="news_v104_6" formatted="false">Einstellungen: beim Ändern einer Option bleibt die Seite, wo sie war · Apps: eine selbst installierte App lange drücken, um sie zu deinstallieren</string>
     <string name="anim_preparing" formatted="false">Ladeanimation wird vorbereitet: nur beim ersten Mal, 2–3 Minuten. Sie startet von selbst, sobald sie fertig ist.</string>

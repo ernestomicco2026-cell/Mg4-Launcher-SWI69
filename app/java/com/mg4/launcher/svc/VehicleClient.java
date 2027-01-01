@@ -663,6 +663,21 @@ public final class VehicleClient {
     private final long[] tempLastAt = {-1, -1, -1, -1};
     private boolean tempFreshNow;
     private int tempState = -1;
+    /** 1.0.4 (punto 5): home davanti (la imposta la home), letture in marcia riuscite/fallite, giri falliti di fila, pausa. */
+    public static volatile boolean homeShown = true;
+    /** 1.0.4 (punto 5): interruttore «Temperatura delle gomme» (spento di serie: nessuna lettura delle temperature). */
+    public static volatile boolean tyreTempWanted;
+    private int tempMovingOk, tempMovingFail, tempFails, tempVerifiedAt = -1;
+    private long tempPauseUntil;
+
+    private void tempVerify(String line) {
+        boolean broken = TyreTempRule.movingBroken(tempMovingOk, tempMovingFail);
+        Diag.put("verifica.gomme", (broken ? "✗ in marcia nessuna lettura riuscita su " + tempMovingFail + " giri · " : "✓ ")
+                + "temperature " + line + " · in marcia letture riuscite " + tempMovingOk + ", fallite " + tempMovingFail
+                + " in questo avvio (ogni " + (TyreTempRule.MOVING_EVERY_MS / 1000) + " s con la home davanti, in P ogni "
+                + (TyreTempRule.PARKED_EVERY_MS / 1000) + " s) · ultimo valido al più " + (TyreTempRule.MAX_AGE_MS / 60000)
+                + " min · solo con l'interruttore acceso");
+    }
 
     private static long newest(long[] a) {
         long m = -1;
@@ -687,38 +702,63 @@ public final class VehicleClient {
             return;
         }
         boolean stopped = SafetyPause.parked() == 1;
-        if (stopped && props != null && props.ready()) {
+        long now = android.os.SystemClock.uptimeMillis();
+        boolean ready = props != null && props.ready();
+        if (stopped && ready) {
             figureHigh = props.getBoolQuiet(MAIN_BEAM_LGHT);
             s.lever = TurnSignal.read();
-            long now = android.os.SystemClock.uptimeMillis();
-            if (now - figureTempAt > 5000) {
-                figureTempAt = now;
-                StringBuilder raw = new StringBuilder();
-                boolean allZero = true;
-                int[] v = new int[4];
-                for (int i = 0; i < 4; i++) {
-                    v[i] = props.getIntQuiet(TIRE_TEMP[i]);
-                    if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
-                    raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
-                }
-                // valore in °C come le altre temperature del CarService; fuori da -30..110 o tutti 0 (sensore che
-                // non risponde, come il CarAdapter R45 che restituisce sempre 0) = non mostrata
-                for (int i = 0; i < 4; i++) figureTemp[i] = allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
-                figureTempRaw = raw.toString();
-                boolean anyFresh = false;
-                for (int i = 0; i < 4; i++) if (!Float.isNaN(figureTemp[i])) {
-                    tempLast[i] = figureTemp[i];
+        } else {
+            figureHigh = -1;
+            s.lever = com.mg4.launcher.ui.IndicatorCam.lastLever();
+        }
+        // 1.0.4 (punto 5): temperature lette anche in marcia (ogni 10 s, home davanti), in P ogni 5 s come prima; mai in R
+        // o con una telecamera davanti. Stesso filo delle pressioni (questo), mai quello della schermata
+        boolean revCam = !stopped && (RetroNet.reverseNow() || RetroNet.cameraAnnouncedNow());
+        if (ready && TyreTempRule.plan(tyreTempWanted, stopped, homeShown, revCam, now, figureTempAt, tempPauseUntil) == TyreTempRule.READ) {
+            figureTempAt = now;
+            StringBuilder raw = new StringBuilder();
+            boolean allZero = true, anyAnswer = false;
+            int[] v = new int[4];
+            long t0 = android.os.SystemClock.uptimeMillis();
+            for (int i = 0; i < 4; i++) {
+                v[i] = props.getIntQuiet(TIRE_TEMP[i]);
+                if (v[i] != Integer.MIN_VALUE) anyAnswer = true;
+                if (v[i] != 0 && v[i] != Integer.MIN_VALUE) allZero = false;
+                raw.append(i == 0 ? "" : " / ").append(v[i] == Integer.MIN_VALUE ? "?" : String.valueOf(v[i]));
+            }
+            boolean slow = android.os.SystemClock.uptimeMillis() - t0 > TyreTempRule.SLOW_MS;
+            // valore in °C come le altre temperature del CarService; fuori da -30..110 o tutti 0 (sensore che
+            // non risponde, come il CarAdapter R45 che restituisce sempre 0) = non mostrata
+            float[] fresh = new float[4];
+            for (int i = 0; i < 4; i++) fresh[i] = slow || allZero || v[i] == Integer.MIN_VALUE || v[i] < -30 || v[i] > 110 ? Float.NaN : v[i];
+            figureTempRaw = raw.toString() + (slow ? " (lenta: giro saltato)" : "");
+            boolean anyFresh = false;
+            for (int i = 0; i < 4; i++) {
+                figureTemp[i] = fresh[i];
+                if (!Float.isNaN(fresh[i])) {
+                    tempLast[i] = fresh[i];
                     tempLastAt[i] = now;
                     anyFresh = true;
                 }
-                tempFreshNow = anyFresh;
             }
-        } else {
-            figureHigh = -1;
-            // 1.0.2 aggiunta I: in marcia niente letture nuove, ma le temperature restano (ultimo valido, max 10 min)
+            tempFreshNow = anyFresh;
+            if (!stopped) {
+                boolean ok = anyFresh && anyAnswer;
+                if (ok) tempMovingOk++;
+                else tempMovingFail++;
+                tempFails = TyreTempRule.fails(ok, tempFails);
+                long pu = TyreTempRule.pauseAfter(tempFails, now, tempPauseUntil);
+                if (pu != tempPauseUntil) {
+                    tempPauseUntil = pu;
+                    tempFails = 0;
+                    Diag.put("gomme.temp", "in marcia: " + TyreTempRule.MAX_FAILS + " letture fallite di fila, pausa di "
+                            + (TyreTempRule.PAUSE_MS / 1000) + " s");
+                }
+            }
+        } else if (!stopped && now - figureTempAt >= TyreTempRule.MOVING_EVERY_MS) {
+            // nessuna lettura in questo giro (R, telecamera, home non davanti, pausa): resta l'ultimo valido (max 10 min)
             java.util.Arrays.fill(figureTemp, Float.NaN);
             tempFreshNow = false;
-            s.lever = com.mg4.launcher.ui.IndicatorCam.lastLever();
         }
         s.highBeam = figureHigh;
         long tnow = android.os.SystemClock.uptimeMillis();
@@ -728,15 +768,20 @@ public final class VehicleClient {
             if (!Float.isNaN(s.tireTemp[i])) anyShown = true;
         }
         int tst = TyreTempRule.state(tempFreshNow, anyShown);
-        if (tst != tempState) {
-            tempState = tst;
-            String line = TyreTempRule.stateText(tst) + (stopped ? " (in P)" : " (in marcia: niente letture nuove)")
-                    + (tst == TyreTempRule.LAST_VALID ? " · ultimo valido di " + Math.round((tnow - newest(tempLastAt)) / 1000f) + " s fa" : "");
+        int key = tst * 2 + (stopped ? 0 : 1);
+        if (key != tempState) {
+            tempState = key;
+            long age = Math.round((tnow - newest(tempLastAt)) / 1000f);
+            String line = stopped ? TyreTempRule.stateText(tst) + " (in P)"
+                    + (tst == TyreTempRule.LAST_VALID ? " · ultimo valido di " + age + " s fa" : "")
+                    : TyreTempRule.movingText(tst, age);
             Diag.put("gomme.temp", line);
-            Diag.put("verifica.gomme", "✓ temperature " + line + " · in marcia restano gli ultimi valori validi per "
-                    + (TyreTempRule.MAX_AGE_MS / 60000) + " min · solo con l'interruttore acceso");
+            tempVerify(line);
+        } else if (!stopped && (tempMovingOk + tempMovingFail) % 10 == 0 && tempMovingOk + tempMovingFail != tempVerifiedAt) {
+            tempVerifiedAt = tempMovingOk + tempMovingFail;   // ogni 10 giri in marcia si aggiornano i conteggi
+            tempVerify(TyreTempRule.stateText(tst));
         }
-        String desc = (stopped ? "in P" : "in marcia: niente letture nuove") + " · anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight
+        String desc = (stopped ? "in P" : "in marcia") + " · anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight
                 + " · abbaglianti " + s.highBeam + " · leva " + s.lever + (stopped ? " (" + TurnSignal.source() + ")" : " (telecamera frecce)")
                 + " · gomme °C grezzo " + (figureTempRaw.isEmpty() ? "—" : figureTempRaw);
         Diag.putQuiet("home.figura", desc);

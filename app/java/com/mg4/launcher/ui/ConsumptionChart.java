@@ -138,8 +138,9 @@ final class ConsumptionChart extends View {
         }
         if (!logged) {
             logged = true;
-            Diag.put("verifica.grafico", "✓ grafico disegnato " + (tab ? "nella scheda Consumi" : compact ? "nel pannello Media" : "nel riquadro dell'auto")
-                    + " · scala fissa −10…30 kWh/100 km · punti " + n + " · media " + avgTxt);
+            ConsumptionLog.drawn = "grafico disegnato " + (tab ? "nella scheda Consumi" : compact ? "nel pannello Media" : "nel riquadro dell'auto")
+                    + " · scala fissa −10…30 kWh/100 km · punti " + n + " · media " + avgTxt;
+            ConsumptionLog.verify();   // 1.0.4: con i punti vuoti in marcia
         }
         if (isShown()) postInvalidateDelayed(500);   // al più 2 volte al secondo
     }

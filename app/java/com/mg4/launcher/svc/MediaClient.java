@@ -757,6 +757,110 @@ public final class MediaClient {
         return found;
     }
 
+    // ---- 1.0.4 (punto 7, issue SWI132 #7): copertina della musica USB ------------------------------------------------------
+    private String usbArtKey = "", usbArtLog = "", usbArtFrom = "";
+    private Bitmap usbArtBmp;
+    private static final UsbArtRule.Tally USB_ART = new UsbArtRule.Tally();
+
+    /**
+     * Copertina della USB (UsbArtRule): immagini della sessione, icona della descrizione, indirizzi locali, poi la voce in
+     * onda della coda. Sul filo del servizio media (mai quello della schermata). Si rifà solo quando cambia il brano o
+     * quello che la sessione manda; si tiene solo l'immagine del brano in onda, ridotta. I file della chiavetta non si
+     * aprono. Log media.copertina (solo quando cambia l'esito) e verifica.copertinaUsb; mai titoli, file o percorsi.
+     */
+    private Bitmap usbArt(MediaController c, MediaMetadata m, PlaybackState ps, int src, String title, long dur) {
+        long active = ps == null ? -1 : ps.getActiveQueueItemId();
+        StringBuilder seen = new StringBuilder();
+        java.util.List<Object[]> cands = new ArrayList<>();   // {fonte, Bitmap o String(indirizzo)}
+        try {
+            if (m != null) {
+                for (String[] k : ART_KEYS) {
+                    Bitmap b = m.getBitmap(k[0]);
+                    if (b == null) continue;
+                    seen.append(' ').append(k[1]).append(' ').append(b.getWidth()).append('×').append(b.getHeight());
+                    cands.add(new Object[]{k[1], b});
+                }
+                android.media.MediaDescription d = m.getDescription();
+                if (d != null && d.getIconBitmap() != null) {
+                    Bitmap b = d.getIconBitmap();
+                    seen.append(" icona ").append(b.getWidth()).append('×').append(b.getHeight());
+                    cands.add(new Object[]{"icona della descrizione", b});
+                }
+                for (String[] k : ART_URI_KEYS) {
+                    String u = m.getString(k[0]);
+                    if (u == null || u.isEmpty()) continue;
+                    seen.append(' ').append(k[1]).append('(').append(UsbArtRule.kind(u)).append(')');
+                    cands.add(new Object[]{k[1], u});
+                }
+                if (d != null && d.getIconUri() != null) {
+                    String u = d.getIconUri().toString();
+                    seen.append(" iconaUri(").append(UsbArtRule.kind(u)).append(')');
+                    cands.add(new Object[]{"indirizzo dell'icona", u});
+                }
+            }
+            java.util.List<android.media.session.MediaSession.QueueItem> q = c == null ? null : c.getQueue();
+            if (q != null) for (android.media.session.MediaSession.QueueItem it : q) {
+                if (it.getQueueId() != active) continue;
+                android.media.MediaDescription qd = it.getDescription();
+                if (qd.getIconBitmap() != null) {
+                    seen.append(" coda ").append(qd.getIconBitmap().getWidth()).append('×').append(qd.getIconBitmap().getHeight());
+                    cands.add(new Object[]{"coda", qd.getIconBitmap()});
+                } else if (qd.getIconUri() != null) {
+                    seen.append(" codaUri(").append(UsbArtRule.kind(qd.getIconUri().toString())).append(')');
+                    cands.add(new Object[]{"coda", qd.getIconUri().toString()});
+                }
+                break;
+            }
+        } catch (Throwable e) {
+            seen.append(" errore ").append(e.getClass().getSimpleName());
+        }
+        String key = src + "|" + title + "|" + dur + "|" + active + "|" + seen;
+        if (key.equals(usbArtKey)) return usbArtBmp;
+        // brano (o dati) nuovi: la copertina vecchia non si mostra più, si cerca quella del brano in onda
+        usbArtKey = key;
+        usbArtBmp = null;
+        usbArtFrom = "";
+        for (Object[] cand : cands) {
+            Bitmap b;
+            if (cand[1] instanceof Bitmap) b = (Bitmap) cand[1];
+            else {
+                String u = (String) cand[1];
+                if (!UsbArtRule.local(u)) continue;   // internet: ignorato
+                b = loadLocalArt(u);
+            }
+            Bitmap small = shrink(b);
+            if (small != null) {
+                usbArtBmp = small;
+                usbArtFrom = (String) cand[0];
+                break;
+            }
+        }
+        String name = src == SRC_USB2 ? "USB 2" : "USB";
+        if (!title.isEmpty() || usbArtBmp != null) USB_ART.note((src + "|" + title + "|" + dur).hashCode(), usbArtFrom);   // niente brano: non si conta
+        String log = name + " · chiavi:" + (seen.length() == 0 ? " nessuna" : seen.toString()) + " · esito "
+                + (usbArtBmp != null ? "copertina da " + usbArtFrom + " " + usbArtBmp.getWidth() + "×" + usbArtBmp.getHeight()
+                : "nessuna copertina (icona di serie; i file della chiavetta non si aprono)");
+        String sig = log.replaceAll(" \\d+×\\d+", "");   // solo quando cambia l'esito, non a ogni misura diversa
+        if (!sig.equals(usbArtLog)) {
+            usbArtLog = sig;
+            Diag.put("media.copertina", log);
+        }
+        Diag.put("verifica.copertinaUsb", "✓ brani con copertina " + USB_ART.with() + ", senza " + USB_ART.without()
+                + " in questo avvio · fonti: " + USB_ART.sources());
+        return usbArtBmp;
+    }
+
+    /** Immagine ridotta a UsbArtRule.MAX_PX; null se rotta, vuota o enorme. */
+    private static Bitmap shrink(Bitmap b) {
+        try {
+            if (b == null || b.isRecycled() || !UsbArtRule.usable(b.getWidth(), b.getHeight())) return null;
+            int[] sz = UsbArtRule.scaled(b.getWidth(), b.getHeight());
+            return sz[0] == b.getWidth() && sz[1] == b.getHeight() ? b : Bitmap.createScaledBitmap(b, sz[0], sz[1], true);
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     private static String scheme(String u) {
         int i = u.indexOf(':');
         return i > 0 && i < 20 ? u.substring(0, i) : "?";
@@ -1214,6 +1318,8 @@ public final class MediaClient {
                 if (art == null) art = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
                 s.art = art;
             }
+            // 1.0.4 (punto 7): USB e USB 2, stessa ricerca di CarPlay/AA sulla sola sessione della USB (anche la coda)
+            if (src == SRC_USB || src == SRC_USB2) s.art = usbArt(c, m, ps, src, s.title, s.durationMs);
             if (src == SRC_BT) {
                 // 0.4.2 (punto 11e): cosa manda il telefono via AVRCP
                 btMetaSource = m == null ? "nessun dato dal telefono" : "sessione A2DP del Bluetooth (AVRCP)";
@@ -2689,12 +2795,18 @@ public final class MediaClient {
     private volatile long leverLastAt = -1;
     private volatile String leverLine = "";
     private volatile int leverMissed;
+    /** 1.0.4 (punto 1): 297/298 (rotella del volume) visti e ignorati in questo avvio. */
+    private volatile int leverVolume;
 
     public static volatile String leverRouteText = "";
 
     private final WheelKeys.Listener wheel = (code, down, lp) -> {
         if (down || lp) return;   // solo al rilascio: una pressione lunga è un solo salto
         if (!StartGuard.unlocked(MediaClient.this.ctx)) return;   // 1.0.3: le scelte della levetta sono nelle preferenze
+        if (LeverRoute.isVolume(code)) {   // 1.0.4 (punto 1): rotella del volume, il launcher non fa niente
+            leverVolume++;
+            return;
+        }
         int[] learned = WheelKeys.learnedCodes();
         int kind = LeverRoute.kind(code, learned[0], learned[1]);
         if (kind == LeverRoute.NONE) return;
@@ -2775,10 +2887,14 @@ public final class MediaClient {
         final int tg = target;
         h.postDelayed(() -> {
             boolean ok = LeverRoute.carDid(key0, play0, leverKey(src), leverPlaying(src));
+            boolean fromVolume = LeverRoute.isVolume(code);   // 1.0.4: non deve succedere mai
             if (!ok) leverMissed++;
-            Diag.put("verifica.levetta", (ok ? "✓ " : "✗ tasto senza risposta · ") + what + " → " + route
+            // 1.0.4 (punto 4): qui il launcher ESEGUE il tasto, quindi ✗ solo se il suo comando non ha avuto effetto
+            Diag.put("verifica.levetta", (fromVolume ? "✗ comando partito da un codice del volume (" + code + ") · "
+                    : ok ? "✓ " : "✗ comando del launcher senza effetto · ") + what + " → " + route
                     + (ok ? " · sorgente " + sourceName(src) + " cambiata" : " · " + sourceName(src) + " invariata dopo 2 s")
-                    + " · tasti senza risposta oggi " + leverMissed
+                    + " · tasti senza risposta oggi " + leverMissed + " · volume ignorati " + leverVolume
+                    + " · codici in uso: " + LeverRoute.CODES
                     + (tg == LeverRoute.T_RADIO && favoritesOnly() ? " · levetta sulle preferite" : ""));
         }, 2000);
     }

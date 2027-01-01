@@ -21,6 +21,18 @@ public final class ConsumptionLog {
     private static int wasReady = -1;
     private static long lastLog;
     private static boolean visible = true;
+    /** 1.0.4 (punto 2): prima parte di verifica.grafico (dove è disegnato), scritta dal grafico. */
+    public static volatile String drawn = "grafico non ancora disegnato";
+    private static int lastEmpty = -1;
+    private static long lastVerify;
+
+    /** verifica.grafico: ✗ se c'è anche un solo punto vuoto sopra i 3 km/h con potenza e velocità lette. */
+    public static void verify() {
+        int empty = DATA.emptyMoving(), bad = DATA.emptyAbove3();
+        Diag.put("verifica.grafico", (bad > 0 ? "✗ " : "✓ ") + drawn + " · punti vuoti in marcia " + empty
+                + " (sopra i 3 km/h " + bad + ", sotto circa 1,8 km/h sono normali) · soglia di un punto 0,001 km");
+    }
+
     /** Ultimo campione (per il consumo di adesso nella scheda «Consumi»). */
     public static volatile float nowKw = Float.NaN, nowKmh = Float.NaN;
 
@@ -57,6 +69,12 @@ public final class ConsumptionLog {
             nowKmh = kmh;
             DATA.sample(kw, kmh);
             long now = System.currentTimeMillis();
+            int empty = DATA.emptyMoving();
+            if (empty != lastEmpty && now - lastVerify > 60_000L) {   // al più una riga al minuto, solo se cambia
+                lastEmpty = empty;
+                lastVerify = now;
+                verify();
+            }
             if (now - lastLog > 10 * 60_000L) {
                 lastLog = now;
                 Diag.put("consumi.grafico", where + " · fonte potenza BMS (corrente × tensione) " + (Float.isNaN(kw) ? "non letta" : "ok")
