@@ -4,14 +4,6 @@
 
 ## Italiano
 
-#### 1.0.4
-Correzioni
-- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme sulla figura dell'auto» attiva: l'auto segnala solo la luce di posizione, ora basta quella per disegnare i fari
-- La temperatura delle gomme, se attivata, si aggiorna anche in marcia (ogni 10 secondi con la home davanti)
-- Il grafico dei consumi non si interrompe più a bassa velocità: un punto si disegna da circa 2 km/h (prima solo sopra i 18 km/h). Corretto da rocchellid
-- Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti («Çakıl Taşları» invece di «Çakýl Taþlarý», con il launcher in turco)
-- Levetta del volante: i codici della rotella del volume non si possono più imparare come avanti o indietro; se erano stati imparati si tolgono da soli
-
 #### 1.0.3
 Novità
 - Levetta destra del volante di nuovo funzionante: se l'auto non esegue il tasto entro mezzo secondo, avanti, indietro e play/pausa li esegue il launcher sulla sorgente in onda (radio, USB anche «USB 2», Bluetooth, app); mai durante una chiamata, in retromarcia o con Android Auto / CarPlay. La pressione lunga fa un solo salto
@@ -783,14 +775,6 @@ il pannello Mappa mostra le indicazioni del telefono e apre CarPlay / Android Au
 </details>
 
 ## English
-
-#### 1.0.4
-Fixes
-- Headlights that are on show again on the car picture, with the «Lights and tyres on the car picture» option on: the car only reports the position light, now that is enough to draw the headlights
-- Tyre temperature, if turned on, now updates while driving too (every 10 seconds with the home in front)
-- The consumption chart no longer breaks off at low speed: a point is drawn from about 2 km/h (before only above 18 km/h). Fixed by rocchellid
-- USB music: track covers, when the car provides them, and Turkish titles fixed («Çakıl Taşları» instead of «Çakýl Taþlarý», with the launcher in Turkish)
-- Steering-wheel stalk: the volume wheel codes can no longer be learned as next or previous; if they had been learned they are removed automatically
 
 #### 1.0.3
 New

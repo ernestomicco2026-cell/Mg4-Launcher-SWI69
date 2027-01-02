@@ -27,24 +27,6 @@ public final class GuidaChoice {
         return out;
     }
 
-    /**
-     * 1.0.5 (punto 3, SWI68 #92): elenco da salvare dopo una modifica nelle impostazioni. shown = voci che erano
-     * nell'elenco mostrato; quelle salvate che in quel momento l'auto non riportava restano accese e al loro posto.
-     */
-    public static List<String> save(List<String> out, List<String> saved, List<String> shown) {
-        List<String> r = new ArrayList<>(out);
-        for (int i = 0; i < saved.size(); i++) {
-            String id = saved.get(i);
-            if (!shown.contains(id) && !r.contains(id)) r.add(Math.min(i, r.size()), id);
-        }
-        return r;
-    }
-
-    /** Scelta di un tasto con un suo interruttore (riscaldamento): cambia solo se la voce era nell'elenco mostrato. */
-    public static boolean keep(String id, List<String> out, List<String> shown, boolean before) {
-        return shown.contains(id) ? out.contains(id) : before;
-    }
-
     /** Tasti da mostrare: le voci scelte, nel loro ordine, che sono tasti (non righe) e che l'auto ha. */
     public static List<String> tiles(List<String> chosen, List<String> tileIds, List<String> carHas) {
         List<String> out = new ArrayList<>();

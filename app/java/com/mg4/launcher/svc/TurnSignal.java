@@ -53,25 +53,6 @@ public final class TurnSignal {
         return n == LEFT || n == RIGHT || n == HAZARD ? n : OFF;
     }
 
-    /** 1.0.5: la lettura di {@link #read()} è andata a buon fine (spenta davvero, non «non leggibile»). */
-    public static boolean readable() {
-        return !"non leggibile".equals(source);
-    }
-
-    /**
-     * 1.0.5 (punto 2): solo la proprietà di sistema dell'AVM, mai il CarService: 0 spenta, 1 sinistra, 2 destra, 3 quattro
-     * frecce, -1 se la proprietà non c'è.
-     */
-    public static int avm() {
-        String v = value(PROP);
-        if (v.isEmpty()) return -1;
-        try {
-            return FigureLeverRule.clean(Integer.parseInt(v.trim()));
-        } catch (Throwable e) {
-            return -1;
-        }
-    }
-
     /** 0.5.3: da dove arriva la leva (AVM, CarService, non leggibile), per il log. */
     public static String source() {
         return source;

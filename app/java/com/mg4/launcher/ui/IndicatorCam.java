@@ -168,12 +168,6 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
     /** 0.6.5: ultima leva letta e quando (elapsedRealtime), per la figura dell'auto. */
     private static volatile int lastLever = -1;
     private static volatile long lastLeverAt;
-    /** 1.0.5: sempre lo stesso destinatario, così quando la telecamera smette si toglie solo lei (TurnLever). */
-    private final TurnLever.Receiver leverEvents = this::onLampEvent;
-
-    public static long lastLeverAt() {
-        return lastLeverAt;
-    }
 
     /** 0.6.5: leva letta da meno di 2 s dalla telecamera delle frecce, altrimenti -1 (non si sa). */
     public static int lastLever() {
@@ -401,7 +395,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         link.setWanted(true);
         lastEventAt = 0;
         ui.post(poll);
-        TurnLever.listen(app, leverEvents);
+        TurnLever.listen(app, this::onLampEvent);
     }
 
     /** Riquadro non più visibile: si stacca, si chiude il collegamento e si ridà tutto al riquadro. */
@@ -410,7 +404,7 @@ public final class IndicatorCam extends FrameLayout implements TextureView.Surfa
         started = false;
         quietUntil = 0;
         lastEventAt = 0;
-        TurnLever.quit(leverEvents);   // 1.0.5: la figura dell'auto può restare in ascolto
+        TurnLever.quit();
         releaseIndication(true);
         ui.removeCallbacks(poll);
         ui.removeCallbacks(watch);

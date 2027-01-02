@@ -86,12 +86,6 @@ public final class EdgeGestures {
         return null;
     }
 
-    /** 1.0.5 (punto 4): motivo per cui la conferma di «Spegni la vettura» dalla tendina non può stare davanti (null = può). */
-    public static String powerBlocked(Context c) {
-        if (inCall(c)) return "in chiamata";
-        return CameraGuard.cameraInFront(c) ? "telecamera davanti" : null;
-    }
-
     static boolean inCall(Context c) {
         try {
             android.media.AudioManager am = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);

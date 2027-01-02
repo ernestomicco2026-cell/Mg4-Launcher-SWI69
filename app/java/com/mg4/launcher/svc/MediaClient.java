@@ -2744,8 +2744,6 @@ public final class MediaClient {
      * (codici 87/88) si finisce comunque sulla preferita giusta. Spenta o senza preferite: come prima.
      */
     private String favLine = "";
-    /** 1.0.5 (punto 1): ultimo passaggio tra le preferite, solo numeri («2 → 3 di 5»), per verifica.levetta. */
-    private String favHop = "";
 
     public boolean favoritesOnly() {
         return sp.getBoolean("levettaPreferite", false);
@@ -2767,7 +2765,6 @@ public final class MediaClient {
         Station target = fav.get(to);
         tune(target);
         favLine = "✓";
-        favHop = (cur < 0 ? "fuori elenco" : String.valueOf(cur + 1)) + " → " + (to + 1) + " di " + fav.size();
         Diag.put("verifica.levettaPreferite", "✓ opzione accesa · preferite " + fav.size() + " · ultimo passaggio "
                 + (fwd ? "avanti" : "indietro") + " (codice " + code + "): " + (cur < 0 ? "stazione non tra le preferite" : "preferita " + (cur + 1))
                 + " → preferita " + (to + 1) + " (" + (target.name.isEmpty() ? target.label() : target.name) + ")");
@@ -2854,12 +2851,11 @@ public final class MediaClient {
         }, step);
     }
 
-    /** Esegue il tasto sulla sorgente in onda e poi controlla che qualcosa sia cambiato (verifica.levetta). */
+    /** Esegue il tasto sulla sorgente in onda e dopo 2 s controlla che qualcosa sia cambiato (verifica.levetta). */
     private void leverRun(int code, int kind, String what, int target, int src) {
         String key0 = leverKey(src);
         boolean play0 = leverPlaying(src);
         String session = "";
-        favHop = "";
         if (target == LeverRoute.T_MG4RADIO) {
             String cmd = LeverRoute.mg4RadioCmd(kind, last.playing);
             if (kind != LeverRoute.PLAY && favoritesOnly()) cmd = kind == LeverRoute.NEXT ? "preferita_succ" : "preferita_prec";
@@ -2884,33 +2880,23 @@ public final class MediaClient {
                 else skip(kind == LeverRoute.NEXT);
             }
         }
-        String route = LeverRoute.text(target, session, -1)
-                + (target == LeverRoute.T_RADIO && !favHop.isEmpty() ? " (preferite) " + favHop : "");
+        String route = LeverRoute.text(target, session, -1);
         leverRoute(code, what, route);
         Handler h = bg;
         if (h == null) return;
-        leverVerify(h, code, what, route, target, src, key0, play0, SystemClock.uptimeMillis());
-    }
-
-    /** verifica.levetta: ✓ appena si vede il cambio; ✗ dopo LeverRoute.verifyMs (1.0.5: radio 4 s, il DAB può essere lento). */
-    private void leverVerify(Handler h, int code, String what, String route, int tg, int src, String key0, boolean play0, long from) {
+        final int tg = target;
         h.postDelayed(() -> {
             boolean ok = LeverRoute.carDid(key0, play0, leverKey(src), leverPlaying(src));
-            long ms = SystemClock.uptimeMillis() - from;
-            if (!ok && ms + 1 < LeverRoute.verifyMs(tg)) {
-                leverVerify(h, code, what, route, tg, src, key0, play0, from);
-                return;
-            }
             boolean fromVolume = LeverRoute.isVolume(code);   // 1.0.4: non deve succedere mai
             if (!ok) leverMissed++;
             // 1.0.4 (punto 4): qui il launcher ESEGUE il tasto, quindi ✗ solo se il suo comando non ha avuto effetto
             Diag.put("verifica.levetta", (fromVolume ? "✗ comando partito da un codice del volume (" + code + ") · "
                     : ok ? "✓ " : "✗ comando del launcher senza effetto · ") + what + " → " + route
-                    + (ok ? " · sorgente " + sourceName(src) + " cambiata" : " · " + sourceName(src) + " invariata dopo " + ms + " ms")
+                    + (ok ? " · sorgente " + sourceName(src) + " cambiata" : " · " + sourceName(src) + " invariata dopo 2 s")
                     + " · tasti senza risposta oggi " + leverMissed + " · volume ignorati " + leverVolume
                     + " · codici in uso: " + LeverRoute.CODES
                     + (tg == LeverRoute.T_RADIO && favoritesOnly() ? " · levetta sulle preferite" : ""));
-        }, LeverRoute.VERIFY_STEP_MS);
+        }, 2000);
     }
 
     private void leverRoute(int code, String what, String route) {

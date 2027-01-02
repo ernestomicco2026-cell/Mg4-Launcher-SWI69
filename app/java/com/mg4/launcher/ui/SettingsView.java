@@ -834,10 +834,6 @@ public final class SettingsView extends FrameLayout {
         });
     }
 
-    /** 1.0.5 (punto 3): ultima modifica della Guida fatta senza lo stato del riscaldamento (per verifica.guida). */
-    static volatile boolean heatKept;
-    static final String HEAT_KEPT = "riscaldamento: scelta conservata (stato non leggibile)";
-
     /** 1.3.0 (punto 6): voci del gruppo Guida che l'auto ha, con interruttore e ordine trascinabile. */
     private View guidaList(Context c, com.mg4.launcher.svc.VehicleClient.State s) {
         LinearLayout card = card(c);
@@ -862,16 +858,15 @@ public final class SettingsView extends FrameLayout {
         card.addView(orderList(c, order, names, on, Prefs.GD_ALL.length, out -> {
             // si salvano solo le voci accese, nell'ordine scelto; il riscaldamento ha anche la sua impostazione di
             // sempre (pulsante nel gruppo Guida)
-            // 1.0.5 (punto 3): se lo stato del riscaldamento non è leggibile la voce non è nell'elenco: la scelta resta
-            boolean heat = GuidaChoice.keep(Prefs.GD_HEAT, out, avail, prefs.heatGuidaButton());
-            heatKept = !avail.contains(Prefs.GD_HEAT);
+            boolean heat = out.contains(Prefs.GD_HEAT);
             if (heat != prefs.heatGuidaButton()) {
                 prefs.setHeatGuidaButton(heat);
                 com.mg4.launcher.svc.Diag.put("ricarica.riscaldamento", "pulsante nel gruppo Guida: " + (heat ? "acceso" : "spento"));
             }
-            // le voci che l'auto adesso non riporta (es. profili non ancora creati) restano come erano, al loro posto
-            prefs.setGuidaItems(GuidaChoice.save(out, saved, avail));
-            if (heatKept) com.mg4.launcher.svc.Diag.put("verifica.guida", "✓ " + HEAT_KEPT + " · tasto " + (heat ? "acceso" : "spento"));
+            // le voci che l'auto adesso non riporta (es. profili non ancora creati) restano come erano
+            java.util.List<String> keep = new java.util.ArrayList<>(out);
+            for (String id : saved) if (!avail.contains(id) && !keep.contains(id)) keep.add(id);
+            prefs.setGuidaItems(keep);
             com.mg4.launcher.svc.Diag.put("guida.voci", "mostrate: " + (out.isEmpty() ? "nessuna" : android.text.TextUtils.join(", ", out)));
             host.settingsChanged(false);
         }));

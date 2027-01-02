@@ -1167,9 +1167,6 @@
     <string name="news_v103_2" formatted="false">Ligação ao MG4 Radio: home e app mostram a mesma estação, logótipos e favoritos. Logótipos mais precisos.</string>
     <string name="news_v103_3" formatted="false">Gráfico de consumos (de rocchellid): separador Consumos, no painel do carro ou no painel de multimédia, à escolha. Lista das faixas da pen USB.</string>
     <string name="news_v103_4" formatted="false">Barra inferior: a música pode sair quando já está na home. Um só modo oficina para todas as apps MG4.</string>
-    <string name="news_v105_1" formatted="false">Os piscas veem-se na figura do carro também em andamento, com a opção «Luzes e pneus» ativa.</string>
-    <string name="news_v105_2" formatted="false">Novo botão «Desligar o carro» para o painel superior, a escolher nas definições.</string>
-    <string name="news_v105_3" formatted="false">O botão do aquecimento em Condução já não se desativa sozinho.</string>
     <string name="tab_consumption" formatted="false">Consumos</string>
     <string name="chart_in_tab" formatted="false">Separador «Consumos»</string>
     <string name="chart_now" formatted="false">Agora</string>

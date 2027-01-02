@@ -98,13 +98,6 @@ public final class LeverRoute {
         }
     }
 
-    /** 1.0.5 (punto 1, log): quanto si aspetta l'effetto del comando del launcher prima di scrivere ✗. */
-    public static final long VERIFY_STEP_MS = 500;
-
-    public static long verifyMs(int target) {
-        return target == T_RADIO || target == T_MG4RADIO ? 4000 : 1500;
-    }
-
     /** Testo dell'instradamento per media.tastiVolante (mai «—»). */
     public static String text(int target, String session, long carMs) {
         if (carMs >= 0) return "auto (da sola in " + carMs + " ms)";

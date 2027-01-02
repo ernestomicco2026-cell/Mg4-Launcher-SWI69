@@ -24,10 +24,8 @@ import java.lang.reflect.Proxy;
  * destinatario sul thread principale. Se qualcosa manca, {@link #live()} resta falso e l'IndicatorCam continua col
  * controllo a giro della proprietà di sistema.</p>
  *
- * <p>Una sola sessione alla volta, anche con più destinatari (1.0.5, punto 2: telecamera delle frecce e figura
- * dell'auto): il primo {@link #listen} la apre, gli altri si aggiungono; {@link #quit} toglie solo chi smette e il
- * CarService si lascia quando non ascolta più nessuno. Ogni sessione ha il suo numero: un collegamento che arriva tardi,
- * a sessione già chiusa, si scarta da solo.</p>
+ * <p>Una sola sessione alla volta: {@link #listen} ne apre una nuova (chiudendo la vecchia), {@link #quit} la chiude.
+ * Ogni sessione ha il suo numero: un collegamento che arriva tardi, a sessione già chiusa, si scarta da solo.</p>
  */
 public final class TurnLever {
 
@@ -37,10 +35,6 @@ public final class TurnLever {
     /** Chi riceve la posizione della leva, sempre sul thread principale. */
     public interface Receiver {
         void lever(int position);
-
-        /** 1.0.5: avviso agganciato (true) o collegamento perso / non disponibile (false). */
-        default void link(boolean live) {
-        }
     }
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
@@ -51,10 +45,7 @@ public final class TurnLever {
     private static final class Session {
         final int id;
         final Context ctx;
-        final java.util.concurrent.CopyOnWriteArrayList<Receiver> receivers = new java.util.concurrent.CopyOnWriteArrayList<>();
-        /** 1.0.5: ultima posizione arrivata con questo collegamento (-1 nessuna) e quando (elapsedRealtime). */
-        volatile int last = -1;
-        volatile long lastAt;
+        volatile Receiver receiver;
         Object carConn, lampMgr, listener;
         Class<?> listenerType;
         volatile boolean hooked;
@@ -62,12 +53,9 @@ public final class TurnLever {
         Session(int id, Context ctx, Receiver receiver) {
             this.id = id;
             this.ctx = ctx;
-            receivers.add(receiver);
+            this.receiver = receiver;
         }
     }
-
-    /** Classi dell'auto (cambiate solo dalle prove, con un servizio finto). */
-    static String carClass = "android.car.Car", callbackClass = "android.car.hardware.CarLampManager$CarLampEventCallback";
 
     private static Session current;
     private static int lastId;
@@ -75,12 +63,12 @@ public final class TurnLever {
     private TurnLever() {
     }
 
-    /** Apre la sessione, o aggiunge il destinatario a quella già aperta. Il collegamento avviene su un thread a parte. */
+    /** Apre la sessione (o aggiorna il destinatario se è già aperta). Il collegamento avviene su un thread a parte. */
     public static void listen(Context context, Receiver receiver) {
         Session s;
         synchronized (GUARD) {
             if (current != null) {
-                current.receivers.addIfAbsent(receiver);
+                current.receiver = receiver;
                 return;
             }
             s = new Session(++lastId, context.getApplicationContext(), receiver);
@@ -89,16 +77,15 @@ public final class TurnLever {
         background().post(() -> open(s));
     }
 
-    /** Il destinatario non riceve più nulla. Se era l'ultimo si toglie l'ascoltatore e si scollega il CarService. */
-    public static void quit(Receiver receiver) {
+    /** Chiude la sessione: toglie l'ascoltatore e scollega il CarService. Il destinatario non riceve più nulla. */
+    public static void quit() {
         Session s;
         synchronized (GUARD) {
             s = current;
-            if (s == null) return;
-            s.receivers.remove(receiver);
-            if (!s.receivers.isEmpty()) return;
             current = null;
         }
+        if (s == null) return;
+        s.receiver = null;
         s.hooked = false;
         background().post(() -> close(s));
     }
@@ -108,42 +95,6 @@ public final class TurnLever {
         synchronized (GUARD) {
             return current != null && current.hooked;
         }
-    }
-
-    /** 1.0.5: ultima posizione arrivata col collegamento aperto adesso; -1 se non ne è arrivata nessuna. */
-    public static int last() {
-        synchronized (GUARD) {
-            return current != null && current.hooked ? current.last : -1;
-        }
-    }
-
-    public static long lastAt() {
-        synchronized (GUARD) {
-            return current == null ? 0 : current.lastAt;
-        }
-    }
-
-    /** Solo per le prove: quanti ascoltano adesso (0 = nessun collegamento). */
-    static int listeners() {
-        synchronized (GUARD) {
-            return current == null ? 0 : current.receivers.size();
-        }
-    }
-
-    private static String lastEvents = "";
-
-    /** 1.0.5: indicatore.eventi solo quando cambia (il collegamento si riapre a ogni ritorno nella home). */
-    private static synchronized void log(String line) {
-        if (line.equals(lastEvents)) return;
-        lastEvents = line;
-        Diag.put("indicatore.eventi", line);
-    }
-
-    private static void tellLink(Session s, boolean live) {
-        UI.post(() -> {
-            if (!stillCurrent(s) || s.hooked != live) return;
-            for (Receiver r : s.receivers) r.link(live);
-        });
     }
 
     // ---- collegamento -----------------------------------------------------------------------------------------------
@@ -169,7 +120,7 @@ public final class TurnLever {
     private static void open(Session s) {
         if (!stillCurrent(s)) return;
         try {
-            Class<?> car = Class.forName(carClass);
+            Class<?> car = Class.forName("android.car.Car");
             ServiceConnection link = new ServiceConnection() {
                 @Override
                 public void onServiceConnected(ComponentName name, IBinder service) {
@@ -179,9 +130,7 @@ public final class TurnLever {
                 @Override
                 public void onServiceDisconnected(ComponentName name) {
                     s.hooked = false;
-                    s.last = -1;
-                    if (stillCurrent(s)) log("CarService scollegato · si torna al controllo a giro");
-                    tellLink(s, false);
+                    if (stillCurrent(s)) Diag.put("indicatore.eventi", "CarService scollegato · si torna al controllo a giro");
                 }
             };
             Object conn = car.getMethod("createCar", Context.class, ServiceConnection.class).invoke(null, s.ctx, link);
@@ -193,7 +142,7 @@ public final class TurnLever {
             }
             car.getMethod("connect").invoke(conn);
         } catch (Throwable t) {
-            log("non disponibile · " + reason(t) + " · si resta sul controllo a giro");
+            Diag.put("indicatore.eventi", "non disponibile · " + reason(t) + " · si resta sul controllo a giro");
         }
     }
 
@@ -202,7 +151,7 @@ public final class TurnLever {
         try {
             Object mgr = s.carConn.getClass().getMethod("getCarManager", String.class).invoke(s.carConn, "lamp");
             if (mgr == null) throw new IllegalStateException("gestore lamp assente");
-            Class<?> type = Class.forName(callbackClass);
+            Class<?> type = Class.forName("android.car.hardware.CarLampManager$CarLampEventCallback");
             Object listener = Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
                     (self, m, args) -> onCall(s, self, m, args));
             mgr.getClass().getMethod("registerCallback", type).invoke(mgr, listener);
@@ -214,10 +163,9 @@ public final class TurnLever {
                 return;
             }
             s.hooked = true;
-            tellLink(s, true);
-            log("agganciato · CarLampManager 0x" + Integer.toHexString(LEVER_PROPERTY));
+            Diag.put("indicatore.eventi", "agganciato · CarLampManager 0x" + Integer.toHexString(LEVER_PROPERTY));
         } catch (Throwable t) {
-            log("non disponibile · " + reason(t) + " · si resta sul controllo a giro");
+            Diag.put("indicatore.eventi", "non disponibile · " + reason(t) + " · si resta sul controllo a giro");
         }
     }
 
@@ -245,11 +193,10 @@ public final class TurnLever {
 
     /** Porta la posizione sul thread principale, solo se la sessione è ancora quella aperta. */
     private static void hand(Session s, int position) {
-        s.last = position;
-        s.lastAt = android.os.SystemClock.elapsedRealtime();
+        if (s.receiver == null) return;
         UI.post(() -> {
-            if (!stillCurrent(s)) return;
-            for (Receiver r : s.receivers) r.lever(position);
+            Receiver r = s.receiver;
+            if (r != null && stillCurrent(s)) r.lever(position);
         });
     }
 

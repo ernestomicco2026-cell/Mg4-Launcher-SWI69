@@ -1167,9 +1167,6 @@
     <string name="news_v103_2" formatted="false">Collegamento con MG4 Radio: home e app mostrano la stessa stazione, gli stessi loghi e le stesse preferite. Loghi più precisi.</string>
     <string name="news_v103_3" formatted="false">Grafico dei consumi (di rocchellid): scheda Consumi, nel riquadro dell\'auto o nel pannello Media, a scelta. Elenco dei brani della chiavetta USB.</string>
     <string name="news_v103_4" formatted="false">Barra in basso: la musica si può togliere quando è già nella home. Una sola modalità officina per tutte le app MG4.</string>
-    <string name="news_v105_1" formatted="false">Gli indicatori di direzione si vedono sulla figura dell\'auto anche in marcia, con la voce «Luci e gomme» attiva.</string>
-    <string name="news_v105_2" formatted="false">Nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni.</string>
-    <string name="news_v105_3" formatted="false">Il tasto del riscaldamento nella Guida non si disattiva più da solo.</string>
     <string name="tab_consumption" formatted="false">Consumi</string>
     <string name="chart_in_tab" formatted="false">Scheda «Consumi»</string>
     <string name="chart_now" formatted="false">Adesso</string>

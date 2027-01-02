@@ -179,9 +179,6 @@ public final class VehicleClient {
          * telecamera delle frecce).
          */
         public int highBeam = -1, lever = -1;
-        /** 1.0.5 (punto 2): quando è stata letta la leva (elapsedRealtime, 0 = adesso) e se in P e ferma. */
-        public long leverAt;
-        public boolean leverParked;
         public float[] tireTemp = {Float.NaN, Float.NaN, Float.NaN, Float.NaN};
         /** 0.4.2 (punto 7d): limite di ricarica visibile (auto che supporta il comando o scelta Mostra). */
         public boolean chargeLimitShown;
@@ -691,8 +688,8 @@ public final class VehicleClient {
     /**
      * Valori per la figura. Con l'opzione spenta non si legge niente. In P e ferma: abbaglianti e leva a ogni giro,
      * temperatura gomme ogni 5 s (solo proprietà che l'auto elenca: le altre non si chiamano). In marcia (o marcia non
-     * ancora letta) nessuna chiamata nuova per abbaglianti e leva: la leva arriva dall'avviso dell'auto o dall'AVM
-     * (1.0.5, FigureLever) oppure, come prima, dalla telecamera delle frecce se è già accesa.
+     * ancora letta) nessuna chiamata nuova: abbaglianti e temperatura non si mostrano, la leva arriva solo dalla
+     * telecamera delle frecce se è già accesa.
      */
     private void readFigure(State s) {
         if (!figureWanted) {
@@ -709,15 +706,11 @@ public final class VehicleClient {
         boolean ready = props != null && props.ready();
         if (stopped && ready) {
             figureHigh = props.getBoolQuiet(MAIN_BEAM_LGHT);
-            s.leverAt = android.os.SystemClock.elapsedRealtime();   // 1.0.5: vale il più recente tra lettura e avviso
-            int lv = TurnSignal.read();
-            s.lever = TurnSignal.readable() ? lv : -1;
+            s.lever = TurnSignal.read();
         } else {
             figureHigh = -1;
             s.lever = com.mg4.launcher.ui.IndicatorCam.lastLever();
-            s.leverAt = com.mg4.launcher.ui.IndicatorCam.lastLeverAt();
         }
-        s.leverParked = stopped && ready;
         // 1.0.4 (punto 5): temperature lette anche in marcia (ogni 10 s, home davanti), in P ogni 5 s come prima; mai in R
         // o con una telecamera davanti. Stesso filo delle pressioni (questo), mai quello della schermata
         boolean revCam = !stopped && (RetroNet.reverseNow() || RetroNet.cameraAnnouncedNow());
@@ -790,7 +783,6 @@ public final class VehicleClient {
         }
         String desc = (stopped ? "in P" : "in marcia") + " · anabbaglianti " + s.lowBeam + " · posizione " + s.sideLight
                 + " · abbaglianti " + s.highBeam + " · leva " + s.lever + (stopped ? " (" + TurnSignal.source() + ")" : " (telecamera frecce)")
-                + " · frecce sulla figura da " + FigureLever.sourceName()
                 + " · gomme °C grezzo " + (figureTempRaw.isEmpty() ? "—" : figureTempRaw);
         Diag.putQuiet("home.figura", desc);
         // riga nel log solo quando cambia qualcosa (non a ogni giro)
