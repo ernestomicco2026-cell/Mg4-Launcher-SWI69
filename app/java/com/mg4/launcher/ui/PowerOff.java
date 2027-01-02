@@ -20,15 +20,16 @@ public final class PowerOff {
 
     private PowerOff() {}
 
-    public static void ask(FrameLayout root, Theme t, VehicleClient v) {
-        if (v == null) return;
+    /** true = conferma mostrata; false = non in P o non ferma (compare solo l'avviso). */
+    public static boolean ask(FrameLayout root, Theme t, VehicleClient v) {
+        if (v == null) return false;
         VehicleClient.State s = v.last();
         boolean parked = s.gear == VehicleClient.GEAR_P && !Float.isNaN(s.speedKmh) && Math.abs(s.speedKmh) < 1f;
         if (!parked) {
             Diag.put("auto.spegnimento", "richiesto · marcia " + VehicleClient.gearName(s.gear) + " · velocità "
                     + (Float.isNaN(s.speedKmh) ? "non letta" : String.valueOf(Math.round(s.speedKmh))) + " · non in P o non ferma: conferma non mostrata");
             Confirm.bottom(root, t, L.s(R.string.power_off_not_p), "", null, null, NOTICE_MS, null);
-            return;
+            return false;
         }
         Confirm.bottom(root, t, L.s(R.string.power_off_q), L.s(R.string.power_off_msg), L.s(R.string.btn_cancel),
                 L.s(R.string.power_off_btn), CONFIRM_MS, () -> v.powerOff(res -> {
@@ -37,5 +38,6 @@ public final class PowerOff {
                             : "non disponibile".equals(res) ? R.string.power_off_unavailable : R.string.power_off_failed;
                     if (root.isAttachedToWindow()) Confirm.bottom(root, t, L.s(msg), "", null, null, NOTICE_MS, null);
                 }));
+        return true;
     }
 }

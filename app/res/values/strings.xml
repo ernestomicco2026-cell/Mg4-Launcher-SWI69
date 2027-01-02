@@ -1167,6 +1167,9 @@
     <string name="news_v103_2" formatted="false">Link with MG4 Radio: home and app show the same station, logos and favourites. More accurate logos.</string>
     <string name="news_v103_3" formatted="false">Consumption chart (by rocchellid): Consumption tab, in the car panel or in the Media panel, your choice. List of USB stick tracks.</string>
     <string name="news_v103_4" formatted="false">Bottom bar: music can be hidden when it is already on the home. One workshop mode for all MG4 apps.</string>
+    <string name="news_v105_1" formatted="false">The turn signals now show on the car picture while driving too, with the «Lights and tyres» option on.</string>
+    <string name="news_v105_2" formatted="false">New «Turn off the car» tile for the top panel, to be chosen in the settings.</string>
+    <string name="news_v105_3" formatted="false">The battery heating button in the Drive group no longer turns itself off.</string>
     <string name="tab_consumption" formatted="false">Consumption</string>
     <string name="chart_in_tab" formatted="false">«Consumption» tab</string>
     <string name="chart_now" formatted="false">Now</string>

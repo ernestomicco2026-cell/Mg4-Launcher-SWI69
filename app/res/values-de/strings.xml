@@ -1167,6 +1167,9 @@
     <string name="news_v103_2" formatted="false">Verbindung mit MG4 Radio: Startseite und App zeigen denselben Sender, dieselben Logos und Favoriten. Genauere Logos.</string>
     <string name="news_v103_3" formatted="false">Verbrauchsdiagramm (von rocchellid): Reiter Verbrauch, im Fahrzeugbereich oder im Medienbereich, nach Wahl. Liste der USB-Titel.</string>
     <string name="news_v103_4" formatted="false">Untere Leiste: Musik lässt sich ausblenden, wenn sie schon auf der Startseite ist. Ein Werkstattmodus für alle MG4-Apps.</string>
+    <string name="news_v105_1" formatted="false">Die Blinker sind am Autobild auch während der Fahrt zu sehen, wenn «Licht und Reifen» aktiv ist.</string>
+    <string name="news_v105_2" formatted="false">Neue Kachel «Fahrzeug ausschalten» für die obere Leiste, in den Einstellungen wählbar.</string>
+    <string name="news_v105_3" formatted="false">Die Heiztaste im Bereich Fahren schaltet sich nicht mehr von selbst ab.</string>
     <string name="tab_consumption" formatted="false">Verbrauch</string>
     <string name="chart_in_tab" formatted="false">Reiter „Verbrauch“</string>
     <string name="chart_now" formatted="false">Jetzt</string>

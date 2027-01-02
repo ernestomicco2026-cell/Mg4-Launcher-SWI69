@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Launcher-SWI69-1.0.4.apk"><img alt="Scarica / Download 1.0.4" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.4-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Launcher-SWI69-1.0.5.apk"><img alt="Scarica / Download 1.0.5" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.5-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 </p>
 
@@ -73,6 +73,12 @@
 <sub><b>Fari accesi sulla figura</b> · <i>Headlights on the car picture</i></sub></td>
 <td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-1.0.4-copertina-giorno.png" alt="Copertina della musica USB · USB music cover" width="100%"><br>
 <sub><b>Copertina della musica USB</b> · <i>USB music cover</i></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-1.0.5-tendina-giorno.png" alt="Riquadro «Spegni la vettura» nella tendina · «Turn off the car» tile" width="100%"><br>
+<sub><b>«Spegni la vettura» nella tendina, giorno</b> · <i>«Turn off the car» in the top panel, day</i></sub></td>
+<td width="50%" valign="top"><img src="screenshots/MG4Launcher-SWI69-1.0.5-tendina-notte.png" alt="Riquadro «Spegni la vettura» nella tendina · «Turn off the car» tile" width="100%"><br>
+<sub><b>«Spegni la vettura» nella tendina, notte</b> · <i>«Turn off the car» in the top panel, night</i></sub></td>
 </tr>
 </table>
 
@@ -142,7 +148,7 @@ Le impostazioni si aprono tenendo premuta l'auto.
 **Da computer, con [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI69-1.0.4.apk
+adb install -r -f MG4Launcher-SWI69-1.0.5.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -186,13 +192,13 @@ MG4 Launcher è e resterà **gratuito**. Se ti è utile puoi lasciare un'offerta
 
 ### Versioni
 
-#### 1.0.4
+#### 1.0.5
+Novità
+- Gli indicatori di direzione si vedono sulla figura dell'auto anche in marcia, con la voce «Luci e gomme sulla figura dell'auto» attiva
+- Nuovo riquadro «Spegni la vettura» per la tendina dall'alto, spento di serie: si sceglie in Impostazioni → Gesti. Chiede sempre conferma e funziona solo in P
+
 Correzioni
-- I fari accesi si vedono di nuovo sulla figura dell'auto, con la voce «Luci e gomme sulla figura dell'auto» attiva: l'auto segnala solo la luce di posizione, ora basta quella per disegnare i fari
-- La temperatura delle gomme, se attivata, si aggiorna anche in marcia (ogni 10 secondi con la home davanti)
-- Il grafico dei consumi non si interrompe più a bassa velocità: un punto si disegna da circa 2 km/h (prima solo sopra i 18 km/h). Corretto da rocchellid
-- Musica USB: copertine dei brani, quando l'auto le fornisce, e titoli in turco corretti («Çakıl Taşları» invece di «Çakýl Taþlarý», con il launcher in turco)
-- Levetta del volante: i codici della rotella del volume non si possono più imparare come avanti o indietro; se erano stati imparati si tolgono da soli
+- Il tasto del riscaldamento della batteria nella Guida non si disattiva più da solo quando si cambiano gli altri tasti
 
 Le versioni precedenti sono in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -238,7 +244,7 @@ Press and hold the car to open the settings.
 **From a computer, with [adb](https://developer.android.com/tools/releases/platform-tools)**
 
 ```bash
-adb install -r -f MG4Launcher-SWI69-1.0.4.apk
+adb install -r -f MG4Launcher-SWI69-1.0.5.apk
 adb shell cmd package set-home-activity com.mg4.launcher/.MainActivity
 ```
 
@@ -282,13 +288,13 @@ even **€2** is a precious help. So are a star on the repository or a bug repor
 
 ### Changelog
 
-#### 1.0.4
+#### 1.0.5
+New
+- The turn signals now show on the car picture while driving too, with the «Lights and tyres on the car picture» option on
+- New «Turn off the car» tile for the top panel, off by default: choose it in Settings → Gestures. It always asks for confirmation and works only in P
+
 Fixes
-- Headlights that are on show again on the car picture, with the «Lights and tyres on the car picture» option on: the car only reports the position light, now that is enough to draw the headlights
-- Tyre temperature, if turned on, now updates while driving too (every 10 seconds with the home in front)
-- The consumption chart no longer breaks off at low speed: a point is drawn from about 2 km/h (before only above 18 km/h). Fixed by rocchellid
-- USB music: track covers, when the car provides them, and Turkish titles fixed («Çakıl Taşları» instead of «Çakýl Taþlarý», with the launcher in Turkish)
-- Steering-wheel stalk: the volume wheel codes can no longer be learned as next or previous; if they had been learned they are removed automatically
+- The battery heating button in the Drive group no longer turns itself off when the other buttons are changed
 
 Earlier versions are in [`CHANGELOG.md`](CHANGELOG.md).
 

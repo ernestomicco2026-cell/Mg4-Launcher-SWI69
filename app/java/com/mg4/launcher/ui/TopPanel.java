@@ -498,6 +498,7 @@ public final class TopPanel {
             case Prefs.TP_GESTURE: return R.drawable.ic_swipe;
             case Prefs.TP_NAVVOICE: return R.drawable.ic_volume;
             case Prefs.TP_SCREEN: return R.drawable.ic_screen_off;
+            case Prefs.TP_POWER: return R.drawable.ic_power;
             default: return R.drawable.ic_brightness_auto;
         }
     }
@@ -512,6 +513,7 @@ public final class TopPanel {
             case Prefs.TP_GESTURE: return L.s(R.string.tp_gesture);
             case Prefs.TP_NAVVOICE: return L.s(R.string.tp_nav_voice);
             case Prefs.TP_SCREEN: return L.s(R.string.tp_screen_off);
+            case Prefs.TP_POWER: return L.s(R.string.power_off);
             default: return L.s(R.string.tp_auto_brightness);
         }
     }
@@ -782,6 +784,11 @@ public final class TopPanel {
             }
             case Prefs.TP_SCREEN:
                 return new Object[]{SysSettings.saicSystem(c) ? 0 : -1, ""};
+            case Prefs.TP_POWER: {
+                // 1.0.5 (punto 4): solo se l'auto ha il servizio dello spegnimento (sola lettura, nessun comando)
+                com.mg4.launcher.svc.VehicleClient v = com.mg4.launcher.svc.SelfCheck.vehicle();
+                return new Object[]{v != null && v.powerOffAvailable() != null ? 0 : -1, ""};
+            }
             default: {
                 int a = SysSettings.autoBrightness();
                 return new Object[]{a, a == 1 ? L.s(R.string.tile_on_f) : a == 0 ? L.s(R.string.tile_off_f) : ""};
@@ -851,6 +858,14 @@ public final class TopPanel {
 
     private static void tap(Context c, Tile tile) {
         if (tile.busy) return;
+        if (Prefs.TP_POWER.equals(tile.id)) {
+            // 1.0.5 (punto 4): il tocco non spegne mai. Chiude la tendina e apre la conferma di sempre (PowerOff)
+            AccessibilityService svc = owner;
+            if (svc == null || closing) return;   // secondo tocco mentre si chiude: una sola conferma
+            close("spegni la vettura");
+            MAIN.postDelayed(() -> PowerOffWindow.open(svc), ANIM_MS + 50);
+            return;
+        }
         if (Prefs.TP_SCREEN.equals(tile.id)) {
             Diag.put("tendina.riquadro", "spegni schermo → comando inviato al sistema (si riaccende toccando lo schermo)");
             close("spegni schermo");

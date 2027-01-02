@@ -1167,6 +1167,9 @@
     <string name="news_v103_2" formatted="false">MG4 Radio bağlantısı: ana ekran ve uygulama aynı istasyonu, logoları ve favorileri gösterir. Daha doğru logolar.</string>
     <string name="news_v103_3" formatted="false">Tüketim grafiği (rocchellid): Tüketim sekmesi, araç paneli veya medya paneli, seçime göre. USB parça listesi.</string>
     <string name="news_v103_4" formatted="false">Alt çubuk: müzik zaten ana ekrandaysa gizlenebilir. Tüm MG4 uygulamaları için tek servis modu.</string>
+    <string name="news_v105_1" formatted="false">«Işıklar ve lastikler» açıkken sinyaller sürüş sırasında da araç resminde görünüyor.</string>
+    <string name="news_v105_2" formatted="false">Üst panel için yeni «Aracı kapat» kutusu, ayarlardan seçilir.</string>
+    <string name="news_v105_3" formatted="false">Sürüş bölümündeki ısıtma düğmesi artık kendiliğinden kapanmıyor.</string>
     <string name="tab_consumption" formatted="false">Tüketim</string>
     <string name="chart_in_tab" formatted="false">«Tüketim» sekmesi</string>
     <string name="chart_now" formatted="false">Şimdi</string>

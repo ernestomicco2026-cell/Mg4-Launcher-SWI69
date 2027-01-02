@@ -212,7 +212,7 @@ public final class Diag {
     private static String crashes(Context c) {
         String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
         if (t.isEmpty()) {
-            put("verifica.crashRecenti", "✓ nessun arresto");
+            put("verifica.crashRecenti", "✓ nessun arresto · launcher 0");
             return "nessuno\n";
         }
         // 1.0.3 (aggiunta, come la SWI68 2.0.3): arresti di prima dell'ultimo aggiornamento in fondo, contati
@@ -235,7 +235,7 @@ public final class Diag {
             at.add(a);
         }
         List<CrashSplit.Block> bs = CrashSplit.blocks(tx, at);
-        put("verifica.crashRecenti", CrashSplit.verify(bs, upd, ver));
+        put("verifica.crashRecenti", CrashSplit.verify(bs, upd, ver, c.getPackageName()));
         return CrashSplit.format(bs, upd, ver);
     }
 
