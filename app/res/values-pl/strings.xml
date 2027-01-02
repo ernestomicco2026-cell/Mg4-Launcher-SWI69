@@ -1167,6 +1167,10 @@
     <string name="news_v103_2" formatted="false">Połączenie z MG4 Radio: ekran główny i aplikacja pokazują tę samą stację, loga i ulubione. Dokładniejsze loga.</string>
     <string name="news_v103_3" formatted="false">Wykres zużycia (od rocchellid): karta Zużycie, w panelu auta lub w panelu multimediów, do wyboru. Lista utworów z pendrive’a.</string>
     <string name="news_v103_4" formatted="false">Dolny pasek: muzykę można ukryć, gdy jest już na ekranie głównym. Jeden tryb serwisowy dla wszystkich aplikacji MG4.</string>
+    <string name="news_v105_1" formatted="false">Kierunkowskazy widać na rysunku auta także w czasie jazdy, gdy opcja «Światła i opony» jest włączona.</string>
+    <string name="news_v105_2" formatted="false">Nowy kafelek «Wyłącz samochód» w panelu u góry, do wybrania w ustawieniach.</string>
+    <string name="news_v105_3" formatted="false">Przycisk ogrzewania w sekcji Jazda nie wyłącza się już sam.</string>
+    <string name="news_v105_4" formatted="false">Wysyłane logi zawierają też wartości techniczne o zużyciu danych przez samochód, bez danych osobowych.</string>
     <string name="tab_consumption" formatted="false">Zużycie</string>
     <string name="chart_in_tab" formatted="false">Karta „Zużycie”</string>
     <string name="chart_now" formatted="false">Teraz</string>

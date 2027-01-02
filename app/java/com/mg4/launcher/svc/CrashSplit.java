@@ -72,14 +72,72 @@ public final class CrashSplit {
         return sb.toString();
     }
 
-    public static String verify(List<Block> bs, long updateMs, String version) {
-        int nOld = 0, nNew = 0, nUnsure = 0;
+    private static final java.util.regex.Pattern PROCESS = java.util.regex.Pattern.compile("Process: ([^,\\s]+)"),
+            TOMB = java.util.regex.Pattern.compile(">>> (.+?) <<<"), PID_NAME = java.util.regex.Pattern.compile("pid (\\d+) \\(([^)]*)\\)"),
+            TOMB_PID = java.util.regex.Pattern.compile("pid: (\\d+), tid:");
+
+    private static String find(java.util.regex.Pattern p, CharSequence s, int g) {
+        java.util.regex.Matcher m = p.matcher(s);
+        return m.find() ? m.group(g) : null;
+    }
+
+    /** 1.0.5 (punto 5): app dell'arresto (pacchetto, senza il nome del processo dopo i due punti). */
+    public static String app(Block b) {
+        String t = b.text.toString(), n = find(PROCESS, t, 1);
+        if (n == null) n = find(TOMB, t, 1);
+        if (n == null) n = find(PID_NAME, t, 2);   // nome tagliato dal sistema a 15 caratteri: meglio di niente
+        if (n == null && t.contains("FATAL EXCEPTION IN SYSTEM PROCESS")) n = "system_server";
+        if (n == null || n.trim().isEmpty()) return "app non riconosciuta";
+        n = n.trim();
+        if (n.startsWith("/")) n = n.substring(n.lastIndexOf('/') + 1);
+        int k = n.indexOf(':');
+        return k > 0 ? n.substring(0, k) : n;
+    }
+
+    /** Un arresto nativo scrive due blocchi («Fatal signal» e poi il rapporto «*** ***») con lo stesso pid: è uno solo. */
+    static List<Block> single(List<Block> bs) {
+        List<Block> out = new ArrayList<>();
+        java.util.Set<String> reports = new java.util.HashSet<>();
         for (Block b : bs) {
-            if (beforeUpdate(b, updateMs)) nOld++;
-            else if (b.at <= 0) nUnsure++;
-            else nNew++;
+            String pid = find(TOMB_PID, b.text, 1);
+            if (pid != null) reports.add(pid);
         }
-        return "✓ " + nNew + " dopo l'aggiornamento a " + version + " · " + nOld + " di prima (in fondo, contati)"
+        for (Block b : bs) {
+            String t = b.text.toString(), pid = find(PID_NAME, t, 1);
+            if (t.contains("Fatal signal") && find(TOMB, t, 1) == null && pid != null && reports.contains(pid)) continue;
+            out.add(b);
+        }
+        return out;
+    }
+
+    /**
+     * verifica.crashRecenti. 1.0.5 (punto 5): di chi sono gli arresti dopo l'ultimo aggiornamento. ✗ solo se tra questi
+     * c'è il launcher, · se sono di altre app, ✓ se non ce ne sono. Quelli con ora non affidabile (orologio non ancora
+     * impostato all'accensione) contano tra questi, e lo si scrive.
+     */
+    public static String verify(List<Block> bs, long updateMs, String version, String launcher) {
+        int nOld = 0, nUnsure = 0, ours = 0, others = 0;
+        java.util.Map<String, Integer> who = new java.util.LinkedHashMap<>();
+        for (Block b : single(bs)) {
+            if (beforeUpdate(b, updateMs)) {
+                nOld++;
+                continue;
+            }
+            if (b.at <= 0) nUnsure++;
+            String a = app(b);
+            if (a.equals(launcher)) ours++;
+            else {
+                others++;
+                who.put(a, who.containsKey(a) ? who.get(a) + 1 : 1);
+            }
+        }
+        List<java.util.Map.Entry<String, Integer>> l = new ArrayList<>(who.entrySet());
+        l.sort((x, y) -> y.getValue() - x.getValue());
+        StringBuilder names = new StringBuilder();
+        for (java.util.Map.Entry<String, Integer> e : l) names.append(names.length() == 0 ? "" : ", ").append(e.getKey()).append(" ×").append(e.getValue());
+        return (ours > 0 ? "✗ " : others > 0 ? "· " : "✓ ")
+                + (others == 0 ? "nessun arresto di altre app" : others + (others == 1 ? " arresto" : " arresti") + " di altre app: " + names)
+                + " · launcher " + ours + " · versione " + version + " · prima dell'aggiornamento " + nOld
                 + (nUnsure > 0 ? " · " + nUnsure + " con ora non affidabile (orologio non sincronizzato)" : "")
                 + (updateMs > 0 ? "" : " · ora dell'aggiornamento non letta");
     }

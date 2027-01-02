@@ -1167,6 +1167,10 @@
     <string name="news_v103_2" formatted="false">Lien avec MG4 Radio : l’accueil et l’app affichent la même station, les mêmes logos et favoris. Logos plus précis.</string>
     <string name="news_v103_3" formatted="false">Graphique de consommation (de rocchellid) : onglet Consommation, dans l’encadré voiture ou le panneau média, au choix. Liste des titres de la clé USB.</string>
     <string name="news_v103_4" formatted="false">Barre du bas : la musique peut disparaître quand elle est déjà sur l’accueil. Un seul mode atelier pour toutes les apps MG4.</string>
+    <string name="news_v105_1" formatted="false">Les clignotants se voient sur le dessin de la voiture aussi en roulant, avec l’option «Feux et pneus» activée.</string>
+    <string name="news_v105_2" formatted="false">Nouvelle tuile «Éteindre la voiture» pour le volet du haut, à choisir dans les réglages.</string>
+    <string name="news_v105_3" formatted="false">La touche du chauffage dans Conduite ne se désactive plus toute seule.</string>
+    <string name="news_v105_4" formatted="false">Les journaux envoyés contiennent aussi des valeurs techniques sur la consommation de données de la voiture, sans données personnelles.</string>
     <string name="tab_consumption" formatted="false">Consommation</string>
     <string name="chart_in_tab" formatted="false">Onglet « Consommation »</string>
     <string name="chart_now" formatted="false">Maintenant</string>

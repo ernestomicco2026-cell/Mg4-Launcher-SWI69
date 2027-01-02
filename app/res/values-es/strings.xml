@@ -1167,6 +1167,10 @@
     <string name="news_v103_2" formatted="false">Conexión con MG4 Radio: la home y la app muestran la misma emisora, logos y favoritos. Logos más precisos.</string>
     <string name="news_v103_3" formatted="false">Gráfico de consumo (de rocchellid): pestaña Consumo, en el panel del coche o en el panel multimedia, a elegir. Lista de canciones del USB.</string>
     <string name="news_v103_4" formatted="false">Barra inferior: la música se puede quitar cuando ya está en la home. Un solo modo taller para todas las apps MG4.</string>
+    <string name="news_v105_1" formatted="false">Los intermitentes se ven en la figura del coche también en marcha, con la opción «Luces y neumáticos» activada.</string>
+    <string name="news_v105_2" formatted="false">Nuevo botón «Apagar el coche» para el panel superior, que se elige en los ajustes.</string>
+    <string name="news_v105_3" formatted="false">El botón de la calefacción en Conducción ya no se desactiva solo.</string>
+    <string name="news_v105_4" formatted="false">Los registros enviados incluyen también valores técnicos sobre el consumo de datos del coche, sin datos personales.</string>
     <string name="tab_consumption" formatted="false">Consumo</string>
     <string name="chart_in_tab" formatted="false">Pestaña «Consumo»</string>
     <string name="chart_now" formatted="false">Ahora</string>

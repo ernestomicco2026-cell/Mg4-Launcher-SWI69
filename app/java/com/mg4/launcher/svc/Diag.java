@@ -138,7 +138,7 @@ public final class Diag {
         try {
             File dir = c.getExternalFilesDir(null);
             if (dir == null) return;
-            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + dump();
+            String text = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss", Locale.US).format(new Date()) + "\n\n" + outgoing(dump());
             try (FileOutputStream o = new FileOutputStream(new File(dir, "diagnostica.txt"))) {
                 o.write(text.getBytes("UTF-8"));
             }
@@ -212,7 +212,7 @@ public final class Diag {
     private static String crashes(Context c) {
         String t = CrashLog.text(CrashLog.bootWall() - 10 * 60_000L, 150_000);
         if (t.isEmpty()) {
-            put("verifica.crashRecenti", "✓ nessun arresto");
+            put("verifica.crashRecenti", "✓ nessun arresto · launcher 0");
             return "nessuno\n";
         }
         // 1.0.3 (aggiunta, come la SWI68 2.0.3): arresti di prima dell'ultimo aggiornamento in fondo, contati
@@ -235,7 +235,7 @@ public final class Diag {
             at.add(a);
         }
         List<CrashSplit.Block> bs = CrashSplit.blocks(tx, at);
-        put("verifica.crashRecenti", CrashSplit.verify(bs, upd, ver));
+        put("verifica.crashRecenti", CrashSplit.verify(bs, upd, ver, c.getPackageName()));
         return CrashSplit.format(bs, upd, ver);
     }
 
@@ -285,6 +285,21 @@ public final class Diag {
         return sb.length() == 0 ? "nessuna riga RadioFix nel logcat\n" : sb.toString();
     }
 
+    /** 1.0.5: valori nascosti da LogShield nell'ultimo log preparato (per verifica.studioDati). */
+    private static volatile int hiddenInLastLog;
+
+    static int hiddenInLastLog() {
+        return hiddenInLastLog;
+    }
+
+    /**
+     * 1.0.5 (punto 5): TUTTO il testo che esce dal launcher passa di qui o da buildLog (stessa funzione, LogShield): log,
+     * rapporti, diagnostica salvata e file rimasti in coda da una versione precedente.
+     */
+    static String outgoing(String text) {
+        return LogShield.clean(text, null);
+    }
+
     /** Testo completo del log: versione, valori attuali, eventi recenti, logcat del launcher (stesso formato della SWI69). */
     public static String buildLog(Context c) {
         StringBuilder sb = new StringBuilder();
@@ -304,7 +319,10 @@ public final class Diag {
         sb.append("===== AVVIO PRECEDENTE (scatola nera) =====\n").append(BlackBox.previousSection()).append('\n');
         sb.append("===== RadioFix =====\n").append(radioFix(c)).append('\n');
         sb.append("===== LOGCAT DEL LAUNCHER =====\n").append(logcat());
-        return sb.toString();
+        int[] n = {0};
+        String out = LogShield.clean(sb.toString(), n);
+        hiddenInLastLog = n[0];
+        return out;
     }
 
     /** Risultato del salvataggio del log: percorsi scritti e testo da mostrare. */

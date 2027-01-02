@@ -1383,7 +1383,10 @@ public final class HomeView extends LinearLayout {
         // Prima i fari del disegno 0.4.2 restavano anche a interruttore spento.
         // 1.0.4 (punto 6, SWI68 #92): posizione 3 = fari accesi (livello 2), vedi FigureRule.level
         int beamRead = FigureRule.level(s.highBeam, s.lowBeam, s.lightSwitch, s.sideLight);
-        FigureRule.Draw fd = FigureRule.draw(figure, beamRead, s.lever, prefs.tyreTemp());
+        // 1.0.5 (punto 2): la leva vale dalla fonte più recente (avviso dell'auto, AVM, lettura in P, telecamera)
+        com.mg4.launcher.svc.FigureLever.offer(s.lever, s.leverAt, s.leverParked);
+        int leverNow = com.mg4.launcher.svc.FigureLever.active(figureLever) ? com.mg4.launcher.svc.FigureLever.value() : -1;
+        FigureRule.Draw fd = FigureRule.draw(figure, beamRead, leverNow, prefs.tyreTemp());
         car.setLights(false);
         car.setFigure(fd.beam, fd.lever);
         if (fd.tyreTemp) showTyreTemp(s.tireTemp);
@@ -3242,6 +3245,24 @@ public final class HomeView extends LinearLayout {
         radioShownUpdate();
     }
 
+    /** 1.0.5 (punto 2): la figura dell'auto, per le frecce che arrivano dall'avviso. */
+    private final com.mg4.launcher.svc.FigureLever.Figure figureLever = new com.mg4.launcher.svc.FigureLever.Figure() {
+        @Override
+        public void lever(int position) {
+            if (car != null && figure) car.setLever(position);
+        }
+
+        @Override
+        public int painted() {
+            return car == null ? 0 : car.turnPaints();
+        }
+
+        @Override
+        public boolean visible() {
+            return car != null && car.isShown() && car.getGlobalVisibleRect(new android.graphics.Rect());   // non se si è scorsi alle app
+        }
+    };
+
     /**
      * 1.0.3 (punto 3, scelta di Ernesto 28/12): la rilettura di MG4 Radio ogni 30 s c'è solo quando la home è davanti
      * (finestra visibile e col fuoco) e il riquadro media o la barra mostrano la radio.
@@ -3251,6 +3272,10 @@ public final class HomeView extends LinearLayout {
         boolean shown = isAttachedToWindow() && getWindowVisibility() == VISIBLE && hasWindowFocus();
         com.mg4.launcher.svc.ConsumptionLog.setVisible(shown);
         com.mg4.launcher.svc.VehicleClient.homeShown = shown;   // 1.0.4 (punto 5): temperature gomme in marcia solo con la home davanti
+        // 1.0.5 (punto 2): frecce sulla figura anche in marcia, solo con la voce accesa e la home davanti. Conta la finestra
+        // visibile, non il fuoco: toccando la mappa nel riquadro il fuoco passa al navigatore ma la home si vede ancora
+        if (figure && isAttachedToWindow() && getWindowVisibility() == VISIBLE) com.mg4.launcher.svc.FigureLever.start(getContext(), figureLever);
+        else com.mg4.launcher.svc.FigureLever.stop(figureLever);
         boolean radio = media != null && media.last().source == MediaClient.SRC_RADIO;
         com.mg4.launcher.svc.RadioLink.setRadioShown(radio && isAttachedToWindow() && getWindowVisibility() == VISIBLE && hasWindowFocus());
     }
@@ -4588,6 +4613,7 @@ public final class HomeView extends LinearLayout {
     protected void onDetachedFromWindow() {
         com.mg4.launcher.svc.RadioLink.setRadioShown(false);   // 1.0.3 (punto 3): home non visibile, niente letture
         com.mg4.launcher.svc.ConsumptionLog.setVisible(false);
+        com.mg4.launcher.svc.FigureLever.stop(figureLever);   // 1.0.5: home chiusa, nessun ascolto rimasto
         if (com.mg4.launcher.svc.AaConnect.homeRetry == aaRetry) com.mg4.launcher.svc.AaConnect.homeRetry = null;
         removeCallbacks(simTick);
         removeCallbacks(progressTick);
@@ -5112,7 +5138,8 @@ public final class HomeView extends LinearLayout {
                     + " · tasti mostrati " + (tiles.isEmpty() ? "nessuno" : android.text.TextUtils.join(", ", tiles))
                     + " · abbaglianti automatici " + (s.ihc < 0 ? "non letti" : s.ihc == 1 ? "accesi" : "spenti")
                     + " · cartelli " + (s.signs < 0 ? "non letti" : s.signs == 1 ? "accesi" : "spenti")
-                    + " · profilo, modalità di guida e recupero come prima";
+                    + " · profilo, modalità di guida e recupero come prima"
+                    + (SettingsView.heatKept ? " · " + SettingsView.HEAT_KEPT : "");
             if (line.equals(lastGuidaLog)) return;
             lastGuidaLog = line;
             com.mg4.launcher.svc.Diag.put("verifica.guida", line);

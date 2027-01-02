@@ -338,7 +338,7 @@ public final class LogUploader {
                 String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(captured);
                 String time = new SimpleDateFormat("HH-mm-ss", Locale.US).format(captured);
                 String path = FOLDER + "/" + u.installId() + "/" + day + "/" + time + "-" + prefix + ".txt";
-                byte[] bytes = body.getBytes("UTF-8");
+                byte[] bytes = Diag.outgoing(body).getBytes("UTF-8");   // 1.0.5: prima del taglio, così un codice non resta a metà
                 // 700 kB al massimo (in Base64 resta sotto 1 MB per GitHub); si tiene l'inizio, dove c'è il rapporto
                 if (bytes.length > REPORT_MAX_BYTES) bytes = Arrays.copyOfRange(bytes, 0, REPORT_MAX_BYTES);
                 if (!u.enqueue(path, bytes)) throw new Exception("non salvato in coda");
@@ -590,6 +590,7 @@ public final class LogUploader {
      */
     private int put(String path, byte[] data) throws Exception {
         if (!validPath(path)) throw new IllegalArgumentException("percorso non accettato dal ponte");
+        data = Diag.outgoing(new String(data, "UTF-8")).getBytes("UTF-8");   // 1.0.5: anche i file in coda delle versioni vecchie
         JSONObject body = new JSONObject();
         body.put("message", "log " + path);
         body.put("content", Base64.encodeToString(data, Base64.NO_WRAP));

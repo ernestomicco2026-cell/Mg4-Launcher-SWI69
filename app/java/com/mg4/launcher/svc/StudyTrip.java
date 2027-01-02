@@ -6,24 +6,16 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
-import android.os.SystemClock;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 /**
- * 1.0.3 (aggiunta finale, punti 4 e 5): due studi in SOLA LETTURA. Nessun comando all'auto o alla T-Box, nessun avviso,
+ * 1.0.3 (aggiunta finale, punto 5): studio in SOLA LETTURA (quello dei dati 4G sta in DataStudy). Nessun comando, nessun avviso,
  * nessun suono, nessuna impostazione, nessuna finestra. Solo dopo lo sblocco, mai in retromarcia o con una telecamera
  * davanti. Nomi e codici presi dal firmware SWI69 R45 (SystemUI_eh32_ll, CarAdapterService_eh32_ll), non inventati.
  * <ul>
- *   <li><b>studio.dati4g</b>: il pannello MG (SystemUI R45, SignalController) legge la rete 4G dalla T-Box con
- *   com.saicmotor.carapi.tbox.ITboxService (hub CarAdapterService, servizio 16): isServiceReady 3, isConnected 4,
- *   getCSQ 8 (segnale), getWANStatus 9 (0 nessuna rete, 1 circuit switch, 2..4 = 2G..4G). L'interruttore dei dati non
- *   passa da Android (TelephonyManager): la SystemUI e l'app ECall scrivono Settings.System DATA_SWITCH_CONFIG e
- *   PRIVACY_POLICY_CONFIG e mandano alla T-Box apnAllowedRequest(int) (codice 6) e isAgree(int) (codice 7). Qui si
- *   leggono solo 3, 4, 8, 9 e le due impostazioni: 6 e 7 hanno un argomento e cambiano lo stato, quindi MAI chiamati.
- *   Una riga per avvio, 30 s dopo lo sblocco.</li>
  *   <li><b>studio.fineViaggio</b> (issue SWI68 #91): all'uscita da READY e poi a 5, 20 e 60 s: tergicristalli
  *   (FRT_WIPER_MD_STS 0x2140d72f, WIPER_SW_STS 0x2140d727, sensibilità FRT_WIPER_INTMT_SNSTVT_SW_STS 0x2140d72e),
  *   leva delle luci (LIGHT_SWITCH_POS_STS 0x21409337: 0 spente, 1 auto, 2 posizione, 3 anabbaglianti, 4 sconosciuta; e
@@ -36,9 +28,6 @@ import java.util.Locale;
 public final class StudyTrip {
     private StudyTrip() {}
 
-    // T-Box (ITboxService, hub 16): solo letture senza argomenti
-    static final int HUB_TBOX = 16, TB_READY = 3, TB_CONNECTED = 4, TB_CSQ = 8, TB_WAN = 9;
-    static final String TBOX = "com.saicmotor.carapi.tbox.ITboxService";
     // proprietà del CarService (YFVehicleProperty / VehicleProperty del firmware R45)
     static final int FRT_WIPER_MD_STS = 0x2140d72f, WIPER_SW_STS = 0x2140d727, FRT_WIPER_INTMT_SNSTVT_SW_STS = 0x2140d72e;
     static final int LIGHT_SWITCH_POS_STS = 0x21409337, SEAT_BELT_BUCKLED = 0x15200b82, DLOCK_DOOR_OPEN_STS = 0x2640c623;
@@ -50,7 +39,6 @@ public final class StudyTrip {
 
     private static volatile Context app;
     private static volatile Handler h;
-    private static volatile boolean dataDone;
     private static int tripLines, lastReady = Integer.MIN_VALUE;
     private static String first;   // prima lettura della serie (per «cambiato sì/no»)
 
@@ -61,7 +49,6 @@ public final class StudyTrip {
         HandlerThread t = new HandlerThread("mg4-studio-viaggio");
         t.start();
         h = new Handler(t.getLooper());
-        h.postDelayed(StudyTrip::dati4g, 30_000);
     }
 
     private static String ms() {
@@ -70,68 +57,6 @@ public final class StudyTrip {
 
     private static boolean blocked(Context c) {
         return c == null || !StartGuard.unlocked(c) || SafetyPause.reverse() || Front.reverse();
-    }
-
-    // ---- studio.dati4g --------------------------------------------------------------------------------------------
-    static void dati4g() {
-        Context c = app;
-        if (dataDone || c == null || !StartGuard.unlocked(c)) return;
-        dataDone = true;
-        StringBuilder sb = new StringBuilder("pannello MG: SystemUI R45 SignalController → ITboxService (servizio 16) · ");
-        VehicleClient v = SelfCheck.vehicle();
-        IBinder b = v == null ? null : v.subService(HUB_TBOX);
-        if (b == null) sb.append("T-Box: servizio 16 non raggiungibile");
-        else {
-            sb.append("isServiceReady ").append(bool(b, TBOX, TB_READY)).append(" · isConnected ").append(bool(b, TBOX, TB_CONNECTED));
-            int csq = num(b, TBOX, TB_CSQ), wan = num(b, TBOX, TB_WAN);
-            sb.append(" · getCSQ ").append(csq == Integer.MIN_VALUE ? "nessuna risposta" : String.valueOf(csq))
-                    .append(" · getWANStatus ").append(wan == Integer.MIN_VALUE ? "nessuna risposta" : wan + " (" + wanText(wan) + ")");
-        }
-        sb.append(" · DATA_SWITCH_CONFIG ").append(sys(c, "DATA_SWITCH_CONFIG")).append(" · PRIVACY_POLICY_CONFIG ").append(sys(c, "PRIVACY_POLICY_CONFIG"));
-        sb.append(" · Android: ").append(androidNet(c)).append(" · dati mobili Android ").append(NetToggles.state(c, NetToggles.DATA) < 0 ? "non disponibili (nessuna SIM vista)" : "sì")
-                .append(" · hotspot ").append(SysSettings.hotspot() == 1 ? "acceso" : SysSettings.hotspot() == 0 ? "spento" : "non letto");
-        sb.append(" · comandi apnAllowedRequest (6) e isAgree (7) NON chiamati");
-        Diag.put("studio.dati4g", sb.toString());
-    }
-
-    static String wanText(int w) {
-        return w == 0 ? "nessuna rete" : w == 1 ? "circuit switch" : w >= 2 && w <= 4 ? w + "G" : "fuori scala";
-    }
-
-    private static String sys(Context c, String key) {
-        try {
-            return String.valueOf(android.provider.Settings.System.getInt(c.getContentResolver(), key));
-        } catch (Throwable e) {
-            return "assente";
-        }
-    }
-
-    private static String androidNet(Context c) {
-        try {
-            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
-            if (cm == null) return "rete non leggibile";
-            StringBuilder sb = new StringBuilder();
-            for (android.net.Network n : cm.getAllNetworks()) {
-                android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(n);
-                if (nc == null) continue;
-                String t = nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi"
-                        : nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) ? "ethernet (T-Box)"
-                        : nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) ? "cellulare" : "altra";
-                sb.append(sb.length() == 0 ? "" : ", ").append(t)
-                        .append(nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) ? " con internet" : " senza internet");
-            }
-            return sb.length() == 0 ? "nessuna rete" : "reti " + sb;
-        } catch (Throwable e) {
-            return "rete non leggibile (" + e.getClass().getSimpleName() + ")";
-        }
-    }
-
-    private static String bool(IBinder b, String d, int code) {
-        try {
-            return Rpc.callBool(b, d, code) ? "sì" : "no";
-        } catch (Throwable e) {
-            return "errore " + e.getClass().getSimpleName();
-        }
     }
 
     private static int num(IBinder b, String d, int code) {

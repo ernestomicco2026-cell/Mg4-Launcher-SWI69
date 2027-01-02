@@ -36,6 +36,16 @@ class V103Test(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("TUTTE OK", out)
 
+    def test_v105(self):
+        """1.0.5: frecce sulla figura in marcia, riscaldamento nella Guida, tendina, arresti col nome dell'app."""
+        code, out = run(["com/mg4/launcher/svc/FigureLeverRule.java", "com/mg4/launcher/svc/CrashSplit.java",
+                         "com/mg4/launcher/svc/LeverRoute.java", "com/mg4/launcher/svc/FavCycle.java",
+                         "com/mg4/launcher/ui/GuidaChoice.java", "com/mg4/launcher/svc/V105Check.java"],
+                        "com.mg4.launcher.svc.V105Check")
+        print(out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("TUTTE OK", out)
+
 
 if __name__ == "__main__":
     unittest.main()

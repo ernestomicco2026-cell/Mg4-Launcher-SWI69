@@ -203,7 +203,8 @@ public final class BootAccessibility extends AccessibilityService {
         StartGuard.a11yConnected = true;
         VehicleEvents.start();   // 0.6.9 (come SWI68 1.3.8): marcia e ricarica wireless anche con il launcher in secondo piano
         Studio.start(this);   // 0.6.8 (come SWI68 1.3.7, punti 8A, 8B, 9): studi in sola lettura
-        StudyTrip.start(this);   // 1.0.3 (aggiunta finale, punti 4 e 5): studio.dati4g e studio.fineViaggio, solo letture
+        StudyTrip.start(this);   // 1.0.3 (aggiunta finale, punto 5): studio.fineViaggio, solo letture
+        DataStudy.start(this);   // 1.0.5: studio dei dati 4G (studio.dati4g…), solo letture
         RetroNet.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 6): rete di sicurezza della retromarcia
         Front.start();   // 0.7.1 (come SWI68 1.4.0, punto 1): regola «mai sopra una telecamera» (uscita dalla R anche in secondo piano)
         WirelessCharge.start(this);   // 0.6.9 (come SWI68 1.3.8, punto 4A): icona della ricarica wireless

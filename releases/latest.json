@@ -1,7 +1,7 @@
 {
-  "version": "1.0.4",
-  "apk": "releases/MG4Launcher-SWI69-1.0.4.apk",
-  "size": 3646743,
-  "notes": "Fari accesi di nuovo visibili sulla figura dell'auto (con «Luci e gomme» attiva), temperatura delle gomme aggiornata anche in marcia, grafico dei consumi senza interruzioni a bassa velocità, copertine della musica USB quando l'auto le fornisce e titoli in turco corretti.",
-  "sha256": "03d48e560550a67cb7ad241356e2ef7d330d058609926de7734e3805f55a9271"
+  "version": "1.0.5",
+  "apk": "releases/MG4Launcher-SWI69-1.0.5.apk",
+  "size": 3667223,
+  "notes": "Indicatori di direzione visibili sulla figura dell'auto anche in marcia (con «Luci e gomme» attiva), nuovo riquadro «Spegni la vettura» per la tendina, da scegliere nelle impostazioni, e tasto del riscaldamento nella Guida che non si disattiva più da solo. I log inviati contengono anche valori tecnici sul consumo dei dati dell'auto, senza dati personali.",
+  "sha256": "64f687d03be2c527456b14afc9ade5183f8edc1e7cf6a960b837bdacf8843d7f"
 }

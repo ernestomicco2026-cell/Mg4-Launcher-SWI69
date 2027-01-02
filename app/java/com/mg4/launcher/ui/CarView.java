@@ -89,6 +89,19 @@ public final class CarView extends View {
     private boolean brake;
     private final Paint brakePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean blinkOn;
+    /** 1.0.5 (punto 2): frecce davvero disegnate (una per accensione), per verifica.frecceFigura. */
+    private int turnPaints;
+    private boolean turnPainted;
+
+    public int turnPaints() {
+        return turnPaints;
+    }
+
+    /** 1.0.5: solo la leva, subito (avviso dell'auto), senza toccare i fari. */
+    public void setLever(int leverNow) {
+        setFigure(beamLevel, leverNow);
+    }
+
     private final Paint turnPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final android.graphics.Path arrow = new android.graphics.Path();
     private static final long BLINK_MS = 500;
@@ -257,6 +270,7 @@ public final class CarView extends View {
         if (lever > 0 && !was) {
             removeCallbacks(blink);
             blinkOn = true;
+            turnPainted = false;
             postDelayed(blink, BLINK_MS);
         } else if (lever == 0) {
             removeCallbacks(blink);
@@ -345,7 +359,13 @@ public final class CarView extends View {
             drawLights(c, s, left, top);
         }
         if (brake) drawBrake(c, s, left, top);
-        if (lever > 0 && blinkOn) drawTurn(c, s, left, top);
+        if (lever > 0 && blinkOn) {
+            drawTurn(c, s, left, top);
+            if (!turnPainted) {
+                turnPainted = true;
+                turnPaints++;
+            }
+        }
     }
 
     /** 1.0.2 (allineamento, punto 3): luce di stop, bagliore rosso sul fanale posteriore (coda a destra). */
